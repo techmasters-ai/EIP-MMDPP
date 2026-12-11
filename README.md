@@ -436,7 +436,7 @@ Per-directory `poll_interval_seconds` respected (directories only scanned when e
 |---|---|---|
 | `POST` | `/v1/graph/ingest/entity` | Create/update an entity node |
 | `POST` | `/v1/graph/ingest/relationship` | Create/update a relationship edge |
-| `POST` | `/v1/graph/query` | Search knowledge graph by entity name with hop traversal |
+| `POST` | `/v1/graph/query` | Search knowledge graph by entity name (full-text, ranked by relevance across entity types) with hop traversal |
 | `POST` | `/v1/graph/neighborhood` | Get entity's full neighborhood graph for visualization |
 
 ```python

@@ -108,8 +108,9 @@ class TestEntityCRUD:
         assert results
         assert results[0].name == name
         assert results[0].entity_type == "RADAR_SYSTEM"
-        # CONTAINSTEXT doesn't produce $score; extraction_confidence comes from the vertex
-        assert results[0].extraction_confidence is not None
+        # SEARCH_FIELDS exposes the native relevance ($score) as the result score
+        assert results[0].score is not None
+        assert results[0].score_type == "fulltext"
 
 
 # ---------------------------------------------------------------------------

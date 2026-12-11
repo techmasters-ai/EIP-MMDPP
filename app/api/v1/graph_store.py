@@ -130,7 +130,13 @@ async def query_graph(
         results.append(
             QueryResultItem(
                 document_id=first_doc_id,
-                score=match.extraction_confidence or 0.5,
+                # Full-text relevance when the search provides it; else the
+                # entity's ingestion confidence (legacy shape).
+                score=(
+                    match_score
+                    if (match_score := getattr(match, "score", None)) is not None
+                    else match.extraction_confidence or 0.5
+                ),
                 modality="graph_node",
                 content_text=first_text or name,
                 page_number=first_page,

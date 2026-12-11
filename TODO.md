@@ -350,6 +350,30 @@ Raised 2026-12-11 while fixing the trusted-data search bug (indexing task upsert
 
 ---
 
+### Graph Search (Open)
+
+Raised 2026-12-11 while fixing Graph Explorer search returning no equipment entities. Root symptom: the `RADAR_SYSTEM[name]` / `MISSILE_SYSTEM[name]` FULL_TEXT indexes held 0% of their records while reporting `valid`; a manual `REBUILD INDEX` restored 100%. Code fix: search via `SEARCH_FIELDS` ranked by native `$score`, per-type failures logged, user text reduced to plain terms, and `check_fulltext_coverage` warns at schema sync.
+
+**#92. Find what emptied the entity FULL_TEXT name indexes**
+**Status:** Open — likely one-time, unconfirmed.
+**Observation:** A scratch-type probe showed the pipeline's write patterns (CREATE, UPDATE, COALESCE name, sqlscript `LET … UPSERT RETURN AFTER @rid`, new and existing records) all keep full-text entries. Every affected record was last written 2026-06-27–30; the 2026-07-01 case-insensitive key migration (`scripts/migrate_entity_key_dedup.py`: merge → backfill → index) rewrote exactly these types, so it is the prime suspect — but it also touched SECTION, whose index stayed intact. ArcadeDB is a source-built `27.1.1-SNAPSHOT`, so an engine-side cause is also possible.
+**Fix sketch:** After the next real ingest, check the schema-sync / API startup log for `Full-text index … is missing records` (or run the dry-run coverage script). If coverage drops again, reproduce on a scratch DB with concurrent multi-worker upserts (the probe was single-threaded) and with the migration's merge path, then report upstream or add a post-merge `REBUILD INDEX` for affected types.
+**Files:** `scripts/migrate_entity_key_dedup.py`, `app/services/arcadedb_schema.py` (`check_fulltext_coverage`)
+
+**#93. Cross-type relevance scores are not directly comparable**
+**Status:** Open (minor).
+**Observation:** BM25 `$score` is computed per type index (term statistics differ per type), so merging types by raw score lets short structural names outrank entities: "S-75" ranks TEXT_BLOCK `#/texts/75` (6.09) above MISSILE_SYSTEM "S-75" (5.86). Much better than the previous confidence ordering, but not ideal.
+**Fix sketch:** Rank domain entity types ahead of structural types (`STRUCTURAL_TYPES` in `arcadedb_schema.py`) at equal-ish scores, or normalize each type's scores (e.g. divide by that type's top score) before merging; or let the Graph Explorer filter structural types by default. Decide with a small labelled query set.
+**Files:** `app/services/arcadedb_graph.py` (`_rank_fulltext_rows`)
+
+**#94. 16 separate MISSILE_SYSTEM vertices named "Guideline"**
+**Status:** Open — needs investigation.
+**Observation:** Graph search for "Guideline" returns 16 MISSILE_SYSTEM vertices with the same display `name`. Identity is keyed on `system_name_key` (not `name`), so these are distinct identities sharing a display name — possibly legitimate variants whose `system_name` differs, or duplicates the dedup should have merged.
+**Fix sketch:** List their `system_name` / `system_name_key` / `canonical_name` / source documents; if they are the same system, trace why the upsert key differs (normalization gap, cf. #83 surface-form drops) and merge; if they are variants, make `name` carry the distinguishing designation.
+**Files:** `app/services/arcadedb_graph.py` (`_build_node_upsert_clauses`, `_key_fields`)
+
+---
+
 ### Pipeline / Soft-Fail Cleanup (Deferred)
 
 **#77. Bump `TRANSLATION_TIMEOUT` to match worst-case graph-extraction queueing**

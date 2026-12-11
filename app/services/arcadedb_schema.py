@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
@@ -308,6 +309,60 @@ async def _backfill_merged_chunk_columns(client: Any, database: str) -> None:
             )
 
 
+_COVERAGE_SAMPLE = 10
+
+
+async def check_fulltext_coverage(
+    client: Any,
+    database: str,
+    entity_types: list[str],
+    sample: int = _COVERAGE_SAMPLE,
+) -> dict[str, tuple[int, int]]:
+    """Find ``<type>[name]`` full-text indexes that are missing records.
+
+    ArcadeDB can report such an index as valid while it holds no entries for
+    records the type contains, which makes graph search return nothing with no
+    error (seen 2026-12-11: RADAR_SYSTEM / MISSILE_SYSTEM at 0%). For a sample
+    of each type's records, search the index for a word of the record's own
+    name and check the record comes back. Read-only; never raises.
+
+    Returns ``{type: (found, tested)}`` for every type below full coverage.
+    Types without word-bearing names (e.g. SECTION "2") are not testable and
+    are skipped.
+    """
+    gaps: dict[str, tuple[int, int]] = {}
+    for etype in entity_types:
+        try:
+            rows = await client.query(
+                database, "sql",
+                f"SELECT @rid AS rid, name FROM {etype} WHERE name IS NOT NULL LIMIT {sample}",
+            )
+            tested = found = 0
+            for row in rows:
+                words = re.findall(r"[^\W\d_]{3,}", str(row.get("name") or ""))
+                if not words:
+                    continue
+                tested += 1
+                hits = await client.query(
+                    database, "sql",
+                    f"SELECT @rid AS rid FROM {etype} WHERE SEARCH_INDEX('{etype}[name]', :w)",
+                    {"w": words[0].lower()},
+                )
+                if any(str(h.get("rid")) == str(row.get("rid")) for h in hits):
+                    found += 1
+        except Exception as exc:
+            logger.warning("Full-text coverage check for %s failed: %s", etype, exc)
+            continue
+        if found < tested:
+            gaps[etype] = (found, tested)
+            logger.warning(
+                "Full-text index %s[name] is missing records: %d/%d sampled names found; "
+                "graph search will miss them. Repair with: REBUILD INDEX `%s[name]`",
+                etype, found, tested, etype,
+            )
+    return gaps
+
+
 async def sync_schema_from_ontology(
     client: Any,  # ArcadeDBClient
     database: str,
@@ -451,6 +506,13 @@ async def sync_schema_from_ontology(
     ]
     await _run_ddl_batch(client, database, fulltext_ddl, phase="fulltext_indexes", report=report)
     report.indexes_created += len(fulltext_ddl)
+    coverage_gaps = await check_fulltext_coverage(
+        client, database, [_safe_type_name(e["name"]) for e in ontology.get("entity_types", [])],
+    )
+    report.errors.extend(
+        f"fulltext_coverage: {t}[name] found {f}/{n} sampled records"
+        for t, (f, n) in coverage_gaps.items()
+    )
 
     # --- Phase 6b: composite UNIQUE indexes for UPSERT on entity types ---
     # ArcadeDB UPSERT requires a UNIQUE index on the WHERE fields.

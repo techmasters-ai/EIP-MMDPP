@@ -54,7 +54,7 @@ Before writing custom logic, check whether the library already provides the capa
 | **Graph traversal** (neighborhood, path, pattern) | `MATCH` syntax, `out()`/`in()`/`both()` with depth, Cypher | ArcadeDB Manual §4.13.6, §6.3.1 |
 | **Schema & indexes** | `CREATE TYPE IF NOT EXISTS`, LSM_VECTOR, FULL_TEXT, UNIQUE, BucketSelectionStrategy | ArcadeDB Manual §4.8, §4.9, §5.5.24 |
 | **Graph algorithms** (community, centrality, similarity) | `algo.louvain`, `algo.leiden`, PageRank, Node2Vec | ArcadeDB Manual Appendix 8.1 |
-| **Text search** (fulltext, fuzzy) | FULL_TEXT index with CONTAINSTEXT keyword, `text.levenshteinDistance()` | ArcadeDB Manual §4.9, §6.3.1 |
+| **Text search** (fulltext, fuzzy) | FULL_TEXT index queried with `SEARCH_FIELDS(['name'], …)` ranked by native `$score`, `text.levenshteinDistance()` | ArcadeDB Manual §4.9, §6.3.1 |
 | **Entity/relationship extraction** | `run_pipeline()`, `PipelineConfig`, delta/staged extraction, entity merge | Docling-Graph library API |
 | **Document conversion** (PDF, images, tables) | Docling service `/convert` endpoint, `DoclingDocument` JSON | Docling library API |
 
@@ -62,7 +62,7 @@ Before writing custom logic, check whether the library already provides the capa
 - Custom Python-side score fusion when ArcadeDB has `vectorCosineSimilarity()` or `$distance`
 - Custom graph traversal loops when a single MATCH query with depth control would suffice
 - Custom entity dedup logic when Docling-Graph's delta normalizer handles entity merge
-- Custom fulltext scoring when ArcadeDB's CONTAINSTEXT and `extraction_confidence` field are available
+- Custom fulltext scoring when ArcadeDB's `SEARCH_FIELDS` / `$score` relevance is available
 - Custom batch insert loops when ArcadeDB's `sqlscript` or batch endpoint handles multiple statements
 - Custom concurrency gating when ArcadeDB's MVCC and BucketSelectionStrategy handle parallel writes
 
@@ -71,7 +71,7 @@ Before writing custom logic, check whether the library already provides the capa
 - [ ] No custom vector scoring that ignores `$distance` or `vectorCosineSimilarity()`
 - [ ] No custom traversal that could be a single MATCH with directed edges and depth bounds
 - [ ] No custom extraction pipeline that bypasses `run_pipeline()` / `PipelineConfig`
-- [ ] Graph fulltext results carry `extraction_confidence` from vertex properties
+- [ ] Graph fulltext results carry `extraction_confidence` from vertex properties AND the native `$score` relevance as `score` (ranked by `score`, not confidence)
 - [ ] Filters are pushed into ArcadeDB/Postgres WHERE clauses, not post-filtered in Python
 
 ---
@@ -502,7 +502,7 @@ These features have broken before and should be tested carefully after any chang
 20. **Membership hash stability** (3.0) — Hash must use `(entity_type, name)` tuples to prevent cross-type collisions and remain stable through canonical_name changes.
 21. **Per-role Ollama URL fallback** (3.1) — Blank specialized URL must fall back to `OLLAMA_BASE_URL`. Test by setting only `OLLAMA_BASE_URL` and verifying all LLM/VLM/embedding calls work.
 22. **ArcadeDB UPSERT RETURN AFTER** (3.1) — All UPSERT statements must use `RETURN AFTER @rid` to get the RID back. Without this, upserts return `{count: 1}` instead of the RID, breaking downstream operations.
-23. **ArcadeDB CONTAINSTEXT** (3.1) — Fulltext search must use `CONTAINSTEXT` keyword, NOT `LUCENE`. Per-type iteration required since ArcadeDB has no abstract `V` base type.
+23. **ArcadeDB full-text search** (3.1, revised 2026-12-11) — Entity-name search uses `SEARCH_FIELDS(['name'], :query)` (not `LUCENE`, and no longer `CONTAINSTEXT`, which exposes no `$score`), ranked by native `$score` across types. User text is reduced to plain word terms first (Lucene syntax like `SA-2`, `OR`, `*` must never reach the parser). Per-type iteration required since ArcadeDB has no abstract `V` base type; a failing type is logged, never silently skipped. Schema sync runs `check_fulltext_coverage`: a FULL_TEXT index can report valid while missing records (RADAR_SYSTEM / MISSILE_SYSTEM were at 0% on 2026-12-11) — a coverage warning means run ``REBUILD INDEX `<TYPE>[name]` ``. Verify: Graph Explorer search for "SA-2" returns RADAR_SYSTEM "SA-2 FC" ahead of SECTION/IMAGE nodes; "Fan Song" returns the RADAR_SYSTEM.
 24. **upsert_relationship param collision** (3.1) — from_identity and to_identity params must use `f_`/`t_` prefixes to avoid key collision when both contain `name`.
 25. **Bundle coverage checker rule 8** (3.2) — extraction schema field names must be a subset of ontology properties (SYSTEM_FIELDS exempt). Drift between hand-authored schemas and ontology.yaml silently produces empty extraction results.
 26. **Bridge entity consistency across passes** (3.2) — PlatformEntity and SpecificationEntity must be structurally identical in radar_domain, missile_domain, and other_systems (checker rule 13).

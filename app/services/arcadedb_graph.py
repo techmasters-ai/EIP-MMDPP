@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import time
 from typing import Any
 
@@ -28,6 +29,9 @@ from app.services.graph_store import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Projection alias carrying the native full-text relevance ($score) per row.
+_FULLTEXT_SCORE = "_fulltext_score"
 
 # Maximum retries for ensure_ready
 _READY_MAX_RETRIES = 5
@@ -777,41 +781,58 @@ def _build_resolve_root_entity_sql(
     return sql, params
 
 
-def _build_fulltext_search_sql(
-    query: str,
-    entity_types: list[str] | None = None,
-    limit: int = 20,
-) -> tuple[str, dict[str, Any]] | tuple[list[str], dict[str, Any]]:
-    """Build full-text search query/queries.
+def _fulltext_terms(query: str) -> str:
+    """Reduce user text to plain lowercase word terms for a full-text query.
 
-    ArcadeDB doesn't have an abstract 'V' base type — queries must target
-    concrete vertex types. For a single type, returns one SQL string.
-    For multiple types, returns a list of SQL strings (one per type) to
-    be executed and merged by the caller.
+    The full-text functions parse their argument as Lucene syntax, so raw input
+    such as ``SA-2``, ``"Fan"``, ``OR`` or ``*`` would be read as operators or
+    rejected. Keeping only word tokens (any script) gives the OR-of-terms query
+    the index's analyzer would produce anyway, with no syntax to break.
     """
-    params: dict[str, Any] = {"query": query, "limit": limit}
+    return " ".join(token.lower() for token in re.findall(r"\w+", query))
 
-    types = entity_types or []
-    if len(types) == 1:
-        sql = (
-            f"SELECT *, @rid AS node_id FROM {types[0]} "
-            f"WHERE name CONTAINSTEXT :query "
-            f"LIMIT :limit"
-        )
-        return sql, params
-    elif len(types) > 1:
-        # Multiple specified types — query each and merge
-        sqls = [
-            f"SELECT *, @rid AS node_id FROM {t} "
-            f"WHERE name CONTAINSTEXT :query "
-            f"LIMIT :limit"
-            for t in types
-        ]
-        return sqls, params
-    else:
-        # No type filter — must query all known entity types.
-        # Return a sentinel that the caller handles by loading ontology types.
-        return [], params
+
+def _fulltext_entity_types(entity_types: list[str] | None) -> list[str]:
+    """The concrete vertex types to search: the given ones, else every ontology type.
+
+    ArcadeDB has no abstract base vertex type to search across, so a cross-type
+    search runs one query per concrete type and merges the results.
+    """
+    if entity_types:
+        return list(entity_types)
+    from app.services.ontology_templates import load_ontology
+
+    return [_safe_type_name(e["name"]) for e in load_ontology().get("entity_types", [])]
+
+
+def _build_fulltext_search_sql(entity_type: str) -> str:
+    """Full-text search of one type's ``name`` index, best relevance first.
+
+    ``SEARCH_FIELDS`` queries the ``<type>[name]`` FULL_TEXT index and exposes
+    the native relevance as ``$score`` (``CONTAINSTEXT`` does not), so results
+    can be ranked by how well they match rather than by stored confidence.
+    """
+    return (
+        f"SELECT *, @rid AS node_id, $score AS {_FULLTEXT_SCORE} FROM {entity_type} "
+        f"WHERE SEARCH_FIELDS(['name'], :query) = true "
+        f"ORDER BY $score DESC LIMIT :limit"
+    )
+
+
+def _rank_fulltext_rows(rows: list[dict[str, Any]], limit: int) -> list[GraphEntityResult]:
+    """Merge per-type rows into one list ranked by full-text relevance.
+
+    Relevance goes in ``score``; ``extraction_confidence`` keeps the vertex's
+    own ingestion confidence (``_to_entity`` would otherwise overwrite it).
+    """
+    entities: list[GraphEntityResult] = []
+    for row in rows:
+        row["$score"] = row.pop(_FULLTEXT_SCORE, None)
+        entity = _to_entity(row)
+        entity.extraction_confidence = row.get("extraction_confidence")
+        entities.append(entity)
+    entities.sort(key=lambda e: (-(e.score or 0.0), e.name or "", e.node_id))
+    return entities[:limit]
 
 
 def _build_search_by_alias_sql(
@@ -1463,47 +1484,25 @@ class ArcadeDBGraphStore:
         entity_types: list[str] | None = None,
         limit: int = 20,
     ) -> list[GraphEntityResult]:
-        """Full-text search across entity types using CONTAINSTEXT.
+        """Full-text search of entity names, ranked by native relevance.
 
-        ArcadeDB doesn't have an abstract V base type, so cross-type
-        searches query each concrete entity type and merge results.
+        Queries each concrete type's ``name`` FULL_TEXT index and merges the
+        rows by ``$score``. A type whose query fails is logged and skipped, so
+        one broken index cannot silently empty the whole search.
         """
-        result = _build_fulltext_search_sql(query, entity_types, limit)
-
-        if isinstance(result[0], str):
-            # Single SQL string
-            sql, params = result
-            rows = await self._client.query(self._database, "sql", sql, params)
-            return [_to_entity(r) for r in rows]
-
-        sqls, params = result
-        if not sqls:
-            # No type filter — load all ontology entity types
+        terms = _fulltext_terms(query)
+        if not terms:
+            return []
+        params = {"query": terms, "limit": limit}
+        rows: list[dict[str, Any]] = []
+        for etype in _fulltext_entity_types(entity_types):
             try:
-                from app.services.ontology_templates import load_ontology
-                from app.services.arcadedb_schema import _safe_type_name
-                ont = load_ontology()
-                sqls = [
-                    f"SELECT *, @rid AS node_id FROM {_safe_type_name(e['name'])} "
-                    f"WHERE name CONTAINSTEXT :query LIMIT :limit"
-                    for e in ont.get("entity_types", [])
-                ]
-            except Exception:
-                return []
-
-        # Query each type and merge (use asyncio.gather for parallelism)
-        all_rows: list[dict] = []
-        for sql in sqls:
-            try:
-                rows = await self._client.query(self._database, "sql", sql, params)
-                all_rows.extend(rows)
-            except Exception:
-                continue  # Skip types that error (empty types, etc.)
-
-        # Sort by extraction_confidence descending, cap at limit
-        entities = [_to_entity(r) for r in all_rows]
-        entities.sort(key=lambda e: e.extraction_confidence or 0, reverse=True)
-        return entities[:limit]
+                rows.extend(await self._client.query(
+                    self._database, "sql", _build_fulltext_search_sql(etype), params,
+                ))
+            except Exception as exc:
+                logger.warning("fulltext_search: %s query failed: %s", etype, exc)
+        return _rank_fulltext_rows(rows, limit)
 
     async def get_neighborhood(
         self,
@@ -3833,39 +3832,20 @@ class ArcadeDBGraphStore:
         entity_types: list[str] | None = None,
         limit: int = 20,
     ) -> list[GraphEntityResult]:
-        """Synchronous full-text search across entity types."""
-        result = _build_fulltext_search_sql(query, entity_types, limit)
-
-        if isinstance(result[0], str):
-            sql, params = result
-            rows = self._client.query_sync(self._database, "sql", sql, params)
-            return [_to_entity(r) for r in rows]
-
-        sqls, params = result
-        if not sqls:
+        """Synchronous twin of :meth:`fulltext_search` (same SQL and ranking)."""
+        terms = _fulltext_terms(query)
+        if not terms:
+            return []
+        params = {"query": terms, "limit": limit}
+        rows: list[dict[str, Any]] = []
+        for etype in _fulltext_entity_types(entity_types):
             try:
-                from app.services.ontology_templates import load_ontology
-                from app.services.arcadedb_schema import _safe_type_name
-                ont = load_ontology()
-                sqls = [
-                    f"SELECT *, @rid AS node_id FROM {_safe_type_name(e['name'])} "
-                    f"WHERE name CONTAINSTEXT :query LIMIT :limit"
-                    for e in ont.get("entity_types", [])
-                ]
-            except Exception:
-                return []
-
-        all_rows: list[dict] = []
-        for sql in sqls:
-            try:
-                rows = self._client.query_sync(self._database, "sql", sql, params)
-                all_rows.extend(rows)
-            except Exception:
-                continue
-
-        entities = [_to_entity(r) for r in all_rows]
-        entities.sort(key=lambda e: e.extraction_confidence or 0, reverse=True)
-        return entities[:limit]
+                rows.extend(self._client.query_sync(
+                    self._database, "sql", _build_fulltext_search_sql(etype), params,
+                ))
+            except Exception as exc:
+                logger.warning("fulltext_search_sync: %s query failed: %s", etype, exc)
+        return _rank_fulltext_rows(rows, limit)
 
     def search_by_alias_sync(
         self,

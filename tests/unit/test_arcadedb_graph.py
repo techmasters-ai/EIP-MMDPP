@@ -204,7 +204,7 @@ class TestUpsertRelationshipIncludesDocumentIds:
 
 class TestSearchNodesUsesLucene:
     async def test_fulltext_search_uses_lucene(self):
-        """Fulltext search SQL should use LUCENE keyword."""
+        """Fulltext search queries the name FULL_TEXT index via SEARCH_FIELDS."""
         client = _make_client(query_result=[
             {"@rid": "#1:0", "name": "APG-77", "entity_type": "RADAR_SYSTEM"},
         ])
@@ -214,7 +214,7 @@ class TestSearchNodesUsesLucene:
 
         client.query.assert_called_once()
         sql = client.query.call_args.args[2]
-        assert "CONTAINSTEXT" in sql.upper()
+        assert "SEARCH_FIELDS(['name'], :query)" in sql
 
     async def test_fulltext_search_filters_entity_types(self):
         """When entity_types given, SQL should filter by them."""
