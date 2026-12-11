@@ -157,12 +157,18 @@ async def reindex_proposal(
     proposal_id: uuid.UUID,
     db: AsyncSession = Depends(get_async_session),
 ) -> TrustedDataResponse:
-    """Re-enqueue indexing for a failed or pending submission."""
+    """Re-enqueue indexing for any approved submission.
+
+    APPROVED_INDEXED is allowed so a row whose vector is missing or stale can be
+    repaired; the indexing upsert is idempotent on chunk_id.
+    """
     submission = await db.get(TrustedDataSubmission, proposal_id)
     if not submission:
         raise HTTPException(status_code=404, detail="Submission not found")
 
-    if submission.status not in ("INDEX_FAILED", "APPROVED_PENDING_INDEX"):
+    if submission.status not in (
+        "INDEX_FAILED", "APPROVED_PENDING_INDEX", "APPROVED_INDEXED",
+    ):
         raise HTTPException(
             status_code=409,
             detail=f"Cannot reindex submission with status {submission.status}",
@@ -203,9 +209,11 @@ async def query_trusted_data(
     vectors = embed_texts([body.query], query=True)
     graph_store = get_graph_store()
 
-    # Search TextChunk vertices that have modality=trusted_text
+    # Restrict to trusted_text BEFORE ranking; post-filtering a global top_k
+    # lets document chunks crowd every trusted chunk out of the results.
     hits = await graph_store.vector_search(
         "TextChunk", "text_embedding", vectors[0], body.top_k,
+        filters={"modality": "trusted_text"},
     )
 
     results = []

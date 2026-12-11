@@ -1,6 +1,6 @@
 # TODO — Remaining Work
 
-**Last updated:** 2026-06-29
+**Last updated:** 2026-12-11
 
 ---
 
@@ -323,6 +323,30 @@ The platform has solid bones (ArcadeDB migration done, OllamaPool refactor shipp
 **Estimated lift:** Cannot estimate until decisions 1 and 2 are answered. Audit step alone is ~1 day. Full hardening pass for a single-tenant on-prem deployment could be 2–4 weeks; for an air-gapped CUI environment, 2–3× that.
 
 **When to revisit:** As soon as the user is ready to answer decisions 1 and 2.
+
+---
+
+### Trusted Data Governance (Open)
+
+Raised 2026-12-11 while fixing the trusted-data search bug (indexing task upserted the `TextChunk` without `RETURN AFTER @rid`, so the embedding was silently never attached while the row was marked `APPROVED_INDEXED`/`COMPLETE`; fixed by folding the embedding into one idempotent upsert via `create_text_chunk_vertex_sync`, pushing the `modality` filter into the vector search, and allowing reindex from `APPROVED_INDEXED`). The only entry point is `POST /v1/trusted-data/ingest` → curator approve → `index_trusted_submission`; the gaps below are in how that gate is enforced. Related to the access-control/audit bullet of #79.
+
+**#89. Trusted data has no authentication and no separation of duties**
+**Status:** Open.
+**Observation:** Proposer and approver are both the hard-coded `_PLACEHOLDER_USER` (`00000000-…-0001`) in `app/api/v1/trusted_data.py`, so `proposed_by == reviewed_by` on every row. Anyone who can reach the API on :8005 can propose and approve their own content, making the "human-curated" guarantee nominal.
+**Fix sketch:** Resolve the caller from real auth (shared with #79 API access controls). Record the authenticated identity in `proposed_by`/`reviewed_by`; require a curator role for approve/reject/reindex; reject approval when `reviewed_by == proposed_by` (409). Add tests for self-approval rejection and role enforcement.
+**Files:** `app/api/v1/trusted_data.py`, `app/models/trusted_data.py`
+
+**#90. Direct ArcadeDB writes bypass the trusted-data gate**
+**Status:** Open.
+**Observation:** `query_trusted_data` trusts any `TextChunk` whose vertex properties say `modality == "trusted_text"` and `status == "APPROVED_INDEXED"`. Anyone with ArcadeDB credentials can write a vertex with those two properties and it is served as trusted, with no `governance.trusted_data_submissions` row behind it. The governance record (Postgres) and the searchable copy (ArcadeDB) are never cross-checked.
+**Fix sketch:** At query time, join hits back to Postgres: collect `submission_id`s from hits and keep only those whose submission row exists with `status = 'APPROVED_INDEXED'` (one `IN` query). Treat Postgres as the authority and the vertex props as a cache. Optionally add a periodic reconciliation that flags orphan `trusted_text` vertices and approved rows missing a vector. Restrict ArcadeDB write credentials to the worker service accounts.
+**Files:** `app/api/v1/trusted_data.py` (`query_trusted_data`), `app/workers/trusted_data_tasks.py`
+
+**#91. No way to revoke a trusted-data entry**
+**Status:** Open.
+**Observation:** Once indexed, nothing removes or un-approves an entry: there is no revoke/retract endpoint, no `REVOKED` state, and no task that deletes or demotes the `trusted:{submission_id}` `TextChunk`. A wrong or superseded fact stays searchable indefinitely.
+**Fix sketch:** Add `POST /v1/trusted-data/proposals/{id}/revoke` (curator-only, requires notes) → status `REVOKED` with `revoked_by/revoked_at`; enqueue a task that deletes the vertex by `chunk_id = 'trusted:{id}'` (idempotent). With #90's Postgres join, revocation also takes effect immediately, before the vertex delete runs. Keep the Postgres row for audit. Update the model state-machine docstring and the UI panel.
+**Files:** `app/api/v1/trusted_data.py`, `app/workers/trusted_data_tasks.py`, `app/models/trusted_data.py` (+ alembic migration for revoke columns), `frontend/src/components/TrustedDataPanel.tsx`
 
 ---
 

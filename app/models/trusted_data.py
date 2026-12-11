@@ -14,7 +14,7 @@ class TrustedDataSubmission(Base, TimestampMixin):
 
     State machine:
         PROPOSED → APPROVED_PENDING_INDEX → APPROVED_INDEXED
-                                          → INDEX_FAILED → (reindex) → APPROVED_PENDING_INDEX
+                                          → INDEX_FAILED / APPROVED_INDEXED → (reindex) → APPROVED_PENDING_INDEX
         PROPOSED → REJECTED
     """
 

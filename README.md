@@ -475,7 +475,7 @@ for node in resp.json():
 | `GET` | `/v1/trusted-data/proposals` | List submissions (filterable by `?status=`) |
 | `POST` | `/v1/trusted-data/proposals/{id}/approve` | Curator approves → enqueues Celery task to embed + index in ArcadeDB |
 | `POST` | `/v1/trusted-data/proposals/{id}/reject` | Curator rejects submission |
-| `POST` | `/v1/trusted-data/proposals/{id}/reindex` | Re-enqueue failed/pending indexing |
+| `POST` | `/v1/trusted-data/proposals/{id}/reindex` | Re-enqueue indexing for any approved submission (`INDEX_FAILED`, `APPROVED_PENDING_INDEX`, or `APPROVED_INDEXED` to repair a missing vector; idempotent upsert) |
 | `POST` | `/v1/trusted-data/query` | Search approved trusted data (ArcadeDB vector search) |
 
 ```python

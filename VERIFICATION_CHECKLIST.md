@@ -382,7 +382,7 @@ Key behavioral differences from the legacy monolithic path: (1) a single bad pas
 | Feature | What breaks without it | Verify | Phase |
 |---|---|---|---|
 | Trusted data proposal workflow (PROPOSED -> APPROVED -> INDEXED) | Untrusted data indexed without oversight | Submit via `/v1/trusted-data/ingest`; status is PROPOSED until curator approves | 2.6 |
-| Trusted data search via ArcadeDB TrustedTextChunk vertices | Cannot distinguish human-reviewed from extracted knowledge | `/v1/trusted-data/query` returns only approved data via `vector_search("TrustedTextChunk", ...)` | 3.0 |
+| Trusted data search via ArcadeDB `TextChunk` vertices with `modality=trusted_text` | Cannot distinguish human-reviewed from extracted knowledge; approved knowledge silently unsearchable | Indexing writes text + `text_embedding` in ONE `UPSERT RETURN AFTER @rid` (no RID → task fails, never marked `APPROVED_INDEXED`); `/v1/trusted-data/query` filters `modality=trusted_text` BEFORE ranking and returns only `status=APPROVED_INDEXED`; a just-approved fact queried verbatim returns score ≈1.0 | 3.0 |
 | Feedback endpoint (auto-creates patch) | No mechanism to report extraction errors | `/v1/feedback` with correction creates patch | 2 |
 | Governance re-embed path uses GraphStore | Chunk embeddings updated via legacy Qdrant/pgvector writes | Patch apply flow calls `graph_store.set_vertex_embedding()` instead of `chunk.embedding = ...` | 3.0 |
 | Dual-approval for graph mutations | Single curator can corrupt graph | Graph patch with one approval rejected | Planned |

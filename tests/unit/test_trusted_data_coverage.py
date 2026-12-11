@@ -3,7 +3,7 @@
 import sys
 import types as _types_mod
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -132,7 +132,7 @@ class TestTrustedDataSchemas:
 class TestTrustedDataStateMachine:
     """Test the state transitions documented in the model docstring:
     PROPOSED → APPROVED_PENDING_INDEX → APPROVED_INDEXED
-                                      → INDEX_FAILED → (reindex) → APPROVED_PENDING_INDEX
+                                      → INDEX_FAILED / APPROVED_INDEXED → (reindex) → APPROVED_PENDING_INDEX
     PROPOSED → REJECTED
     """
 
@@ -154,14 +154,76 @@ class TestTrustedDataStateMachine:
         for invalid_status in ["APPROVED_PENDING_INDEX", "APPROVED_INDEXED", "REJECTED", "INDEX_FAILED"]:
             assert invalid_status != "PROPOSED"
 
-    def test_reindex_only_from_failed_or_pending(self):
-        """Reindex allowed from INDEX_FAILED and APPROVED_PENDING_INDEX only."""
-        allowed = {"INDEX_FAILED", "APPROVED_PENDING_INDEX"}
-        disallowed = {"PROPOSED", "APPROVED_INDEXED", "REJECTED"}
-        for s in allowed:
-            assert s in allowed
-        for s in disallowed:
-            assert s not in allowed
+    @pytest.mark.parametrize(
+        "status", ["INDEX_FAILED", "APPROVED_PENDING_INDEX", "APPROVED_INDEXED"],
+    )
+    async def test_reindex_allowed_for_approved_states(self, status):
+        """Any approved submission can be reindexed.
+
+        APPROVED_INDEXED is included so a row marked indexed without a usable
+        vector (the pre-fix silent-embedding-skip bug) can be repaired; the
+        upsert is idempotent on chunk_id, so re-running it is safe.
+        """
+        from unittest.mock import AsyncMock
+
+        from app.api.v1.trusted_data import reindex_proposal
+
+        sub = _review_ready_submission(status)
+        db = MagicMock()
+        db.get = AsyncMock(return_value=sub)
+        db.commit = AsyncMock()
+        db.refresh = AsyncMock()
+
+        with patch("app.workers.trusted_data_tasks.index_trusted_submission") as task:
+            await reindex_proposal(sub.id, db=db)
+
+        assert sub.status == "APPROVED_PENDING_INDEX"
+        assert sub.index_status is None
+        task.delay.assert_called_once_with(str(sub.id))
+
+    @pytest.mark.parametrize("status", ["PROPOSED", "REJECTED"])
+    async def test_reindex_rejected_for_unapproved_states(self, status):
+        """Unapproved content must never reach the index via reindex."""
+        from unittest.mock import AsyncMock
+
+        from fastapi import HTTPException
+
+        from app.api.v1.trusted_data import reindex_proposal
+
+        sub = _review_ready_submission(status)
+        db = MagicMock()
+        db.get = AsyncMock(return_value=sub)
+
+        with (
+            patch("app.workers.trusted_data_tasks.index_trusted_submission") as task,
+            pytest.raises(HTTPException) as exc_info,
+        ):
+            await reindex_proposal(sub.id, db=db)
+
+        assert exc_info.value.status_code == 409
+        task.delay.assert_not_called()
+
+
+def _review_ready_submission(status: str) -> MagicMock:
+    """A submission mock carrying every field _to_response reads."""
+    now = datetime.now(UTC)
+    sub = MagicMock()
+    sub.id = uuid.uuid4()
+    sub.content = "fact"
+    sub.source_context = None
+    sub.proposed_by = uuid.uuid4()
+    sub.confidence = 0.8
+    sub.status = status
+    sub.reviewed_by = None
+    sub.review_notes = None
+    sub.reviewed_at = now
+    sub.created_at = now
+    sub.updated_at = now
+    sub.index_status = "COMPLETE"
+    sub.index_error = None
+    sub.embedding_model = None
+    sub.embedded_at = None
+    return sub
 
 
 # ---------------------------------------------------------------------------
@@ -220,17 +282,56 @@ class TestIndexTrustedSubmission:
         from app.workers.trusted_data_tasks import index_trusted_submission
 
         mock_graph_store = MagicMock()
-        # UPSERT returns a list with the RID
-        mock_graph_store._client.command_sync.return_value = [{"@rid": "#99:0"}]
-        mock_graph_store._database = "testdb"
+        mock_graph_store.create_text_chunk_vertex_sync.return_value = "#99:0"
         with patch("app.db.session.get_graph_store", return_value=mock_graph_store):
             index_trusted_submission.run(str(mock_sub.id))
 
         assert mock_sub.status == "APPROVED_INDEXED"
         assert mock_sub.index_status == "COMPLETE"
-        # UPSERT via command_sync instead of create_text_chunk_vertex_sync
-        mock_graph_store._client.command_sync.assert_called()
-        mock_graph_store.set_vertex_embedding_sync.assert_called_once()
+        # Text, governance props AND the embedding land in ONE idempotent upsert,
+        # so the vertex can never be marked indexed without its vector.
+        mock_graph_store.create_text_chunk_vertex_sync.assert_called_once()
+        kwargs = mock_graph_store.create_text_chunk_vertex_sync.call_args.kwargs
+        assert kwargs["chunk_id"] == f"trusted:{mock_sub.id}"
+        assert kwargs["text"] == "SA-2 uses Fan Song radar"
+        assert kwargs["embedding"] == [0.1] * 1024
+        assert kwargs["properties"]["modality"] == "trusted_text"
+        assert kwargs["properties"]["status"] == "APPROVED_INDEXED"
+
+    @patch("app.services.embedding.embed_texts")
+    @patch("app.workers.trusted_data_tasks._get_db")
+    def test_upsert_without_rid_is_not_marked_indexed(self, mock_get_db, mock_embed):
+        """Regression: an upsert that yields no vertex RID must fail loudly.
+
+        Previously the task read @rid from an UPDATE…UPSERT that returned only
+        {"count": 1}, silently skipped the embedding, and still reported
+        COMPLETE — leaving the knowledge unsearchable.
+        """
+        mock_sub = MagicMock()
+        mock_sub.id = uuid.uuid4()
+        mock_sub.status = "APPROVED_PENDING_INDEX"
+        mock_sub.content = "SA-2 uses Fan Song radar"
+        mock_sub.confidence = 0.85
+        mock_sub.reviewed_at = None
+
+        mock_db = MagicMock()
+        mock_db.get.return_value = mock_sub
+        mock_get_db.return_value = mock_db
+        mock_embed.return_value = [[0.1] * 1024]
+
+        from app.workers.trusted_data_tasks import index_trusted_submission
+
+        mock_graph_store = MagicMock()
+        mock_graph_store.create_text_chunk_vertex_sync.return_value = ""
+        with (
+            patch("app.db.session.get_graph_store", return_value=mock_graph_store),
+            pytest.raises(RuntimeError, match="no vertex RID"),
+        ):
+            index_trusted_submission.run(str(mock_sub.id))
+
+        assert mock_sub.index_status == "FAILED"
+        assert mock_sub.status != "APPROVED_INDEXED"
+
 
     @patch("app.services.embedding.embed_texts")
     @patch("app.workers.trusted_data_tasks._get_db")
@@ -259,6 +360,64 @@ class TestIndexTrustedSubmission:
 
         # After exception, the except block should have set index_status
         assert mock_sub.index_status == "FAILED"
+
+
+class TestBuildTextChunkSql:
+    def test_upsert_returns_rid_and_folds_embedding(self):
+        """The upsert the trusted task relies on returns @rid and carries the vector."""
+        from app.services.arcadedb_graph import TextChunkRecord, _build_text_chunk_sql
+
+        sql, params = _build_text_chunk_sql(
+            TextChunkRecord(
+                chunk_id="trusted:x", text="t", document_id="trusted:x",
+                properties={"modality": "trusted_text"}, embedding=[0.5, 0.5],
+            )
+        )
+        assert "UPSERT RETURN AFTER @rid" in sql
+        assert params["text_embedding"] == [0.5, 0.5]
+        assert params["modality"] == "trusted_text"
+
+
+class TestQueryTrustedData:
+    @pytest.mark.asyncio
+    async def test_filters_to_trusted_text_before_ranking(self):
+        """Regression: the modality filter must be pushed into the vector search.
+
+        Post-filtering a global top_k lets thousands of document chunks crowd
+        every trusted chunk out of the result set.
+        """
+        from app.api.v1.trusted_data import query_trusted_data
+        from app.schemas.trusted_data import TrustedDataQueryRequest
+
+        hit = MagicMock()
+        hit.name = None
+        hit.extraction_confidence = 0.91
+        hit.properties = {
+            "modality": "trusted_text",
+            "status": "APPROVED_INDEXED",
+            "text": "SA-2 uses Fan Song radar",
+            "submission_id": str(uuid.uuid4()),
+            "confidence": 0.8,
+            "classification": "UNCLASSIFIED",
+        }
+        mock_graph_store = MagicMock()
+
+        async def _vs(*args, **kwargs):
+            return [hit]
+
+        mock_graph_store.vector_search = MagicMock(side_effect=_vs)
+
+        with patch("app.services.embedding.embed_texts", return_value=[[0.1] * 1024]), \
+             patch("app.db.session.get_graph_store", return_value=mock_graph_store):
+            resp = await query_trusted_data(
+                TrustedDataQueryRequest(query="Fan Song", top_k=5), db=MagicMock(),
+            )
+
+        kwargs = mock_graph_store.vector_search.call_args.kwargs
+        assert kwargs.get("filters") == {"modality": "trusted_text"}
+        assert resp.total == 1
+        assert resp.results[0].content_text == "SA-2 uses Fan Song radar"
+        assert resp.results[0].score == 0.91
 
 
 # ---------------------------------------------------------------------------
