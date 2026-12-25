@@ -31,3 +31,20 @@ def test_blend_alpha(monkeypatch):
     # 0.6*1.0 + 0.4*0.4 = 0.76
     assert abs(a.score - 0.76) < 1e-6
     get_settings.cache_clear()
+
+
+def test_reranker_gets_full_passage(monkeypatch):
+    """The answer can sit anywhere in a passage: never cut it by characters."""
+    from app.config import get_settings
+    monkeypatch.setenv("RERANKER_ENABLED", "true")
+    get_settings.cache_clear()
+    text = "Background sentence. " * 300 + "The reload time is 12 minutes."
+    item = QueryResultItem(chunk_id=uuid.uuid4(), score=0.8, modality="text", content_text=text)
+    seen = []
+    def fake_rerank(query, candidates, top_k=10):
+        seen.extend(c["content_text"] for c in candidates)
+        return []
+    with patch("app.services.reranker.rerank", fake_rerank):
+        R._apply_reranker([item], UnifiedQueryRequest(query_text="q", top_k=2))
+    assert seen == [text]
+    get_settings.cache_clear()
