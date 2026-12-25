@@ -236,10 +236,7 @@ async def _project_edge_fields(
 
     Traverses the field's edge via ``graph_store.get_edge_neighbors`` — a
     native single-hop directed ArcadeDB MATCH over the field's ``edge_label``
-    in the field's direction. (The section-kind ``get_directed_traversal`` is
-    NOT reused here: its variable-depth ``while:`` clause mis-binds to the root
-    for a single hop on this ArcadeDB build, so it cannot fetch the edge's
-    target.) No raw SQL is issued here.
+    in the field's direction. No raw SQL is issued here.
 
     When *source_id* is set, the traversed targets are filtered to that source
     the same way root/associated candidates are (via

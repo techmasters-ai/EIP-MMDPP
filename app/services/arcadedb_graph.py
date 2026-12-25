@@ -1670,7 +1670,11 @@ class ArcadeDBGraphStore:
         #     The `class:` keyword is rejected by the parser here.
         #   * The `while:` predicate for variable-depth traversal goes
         #     inside the *target node* alias spec, not inside the edge
-        #     traversal call.
+        #     traversal call. It decides at every vertex, the start vertex
+        #     (depth 0) included, whether to walk on: a lower bound in it is
+        #     false at depth 0, the walk never starts and the alias binds to
+        #     the root. So `while:` holds the upper bound only and `where:`
+        #     the lower one; a single hop needs neither.
         type_rows = await self._client.query(
             self._database, "sql",
             f"SELECT @type AS node_type FROM {rid}",
@@ -1695,27 +1699,20 @@ class ArcadeDBGraphStore:
             dir_fn = "out" if direction == "out" else "in" if direction == "in" else "both"
             # Rel type filter as positional string args
             rel_args = ",".join(f"'{t}'" for t in rel_types) if rel_types else ""
-            # Variable-depth `while:` belongs in the alias spec
-            while_clause = f", while: ($depth >= {min_hops} AND $depth <= {max_hops})"
-            match_parts.append(
-                f".{dir_fn}({rel_args}) "
-                f"{{as: step{i}{while_clause}}}"
-            )
+            spec = [f"as: step{i}"]
+            conditions: list[str] = []
+            if (min_hops, max_hops) != (1, 1):
+                spec.append(f"while: ($depth < {max_hops})")
+                conditions.append(f"$depth >= {min_hops}")
+            if target_entity_types and i == len(steps) - 1:
+                type_list = ", ".join(f"'{t}'" for t in target_entity_types)
+                conditions.append(f"entity_type IN [{type_list}]")
+            if conditions:
+                spec.append(f"where: ({' AND '.join(conditions)})")
+            match_parts.append(f".{dir_fn}({rel_args}) {{{', '.join(spec)}}}")
 
         # The last step alias is the target
         last_alias = f"step{len(steps) - 1}"
-
-        # Type filter on the final target — inject into the last alias
-        # spec, which already carries `while:`. Match `{as: stepN, while: ...}`
-        # and slot in `where: (...)` after the alias name.
-        if target_entity_types and match_parts:
-            type_list = ", ".join(f"'{t}'" for t in target_entity_types)
-            type_filter = f"where: (entity_type IN [{type_list}]), "
-            last_part = match_parts[-1]
-            match_parts[-1] = last_part.replace(
-                f"{{as: {last_alias}, ",
-                f"{{as: {last_alias}, {type_filter}",
-            )
 
         sql = (
             f"MATCH {''.join(match_parts)} "
@@ -1739,12 +1736,8 @@ class ArcadeDBGraphStore:
         """Return entities one *edge_label* hop from *node_id* in *direction*.
 
         A plain, native single-hop directed MATCH over one edge label —
-        deliberately WITHOUT the variable-depth ``while:`` clause that
-        ``get_directed_traversal`` emits. On this ArcadeDB build that
-        ``while: ($depth >= 1 AND $depth <= 1)`` clause mis-binds the target
-        alias to the ROOT vertex for a single hop (verified live: it returns
-        the source node instead of its neighbours), which makes it unusable for
-        projecting an edge-typed field's target. This method mirrors the proven
+        deliberately without the multi-step, variable-depth machinery of
+        ``get_directed_traversal``. This method mirrors the proven
         pattern of ``get_associated_systems`` (typed seed + vertex traversal +
         ``@rid <> root`` self-exclusion) but directed and parameterised on the
         edge label.
