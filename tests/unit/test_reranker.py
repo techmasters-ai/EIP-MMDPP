@@ -77,3 +77,21 @@ def test_rerank_unscorable_appended():
     assert len(result) == 2
     assert result[0]["chunk_id"] == "a"
     assert result[1]["chunk_id"] == "b"
+
+
+def test_model_is_loaded_with_token_limit():
+    """The length limit belongs to the model, in tokens (question + passage)."""
+    from app.services import reranker
+
+    mock_settings = MagicMock()
+    mock_settings.reranker_model = "some/model"
+    mock_settings.reranker_device = "cpu"
+
+    reranker._get_reranker_model.cache_clear()
+    try:
+        with patch("app.services.reranker.get_settings", return_value=mock_settings), \
+             patch("sentence_transformers.CrossEncoder") as cross_encoder:
+            reranker._get_reranker_model()
+        cross_encoder.assert_called_once_with("some/model", device="cpu", max_length=2048)
+    finally:
+        reranker._get_reranker_model.cache_clear()

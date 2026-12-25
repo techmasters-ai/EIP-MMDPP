@@ -243,7 +243,6 @@ def _apply_reranker(
 
     alpha = _s.retrieval_rerank_blend_alpha
     score_floor = _s.retrieval_reranker_score_floor
-    _RERANK_MAX_CHARS = 512
     # Rerank (and gate) at least as many candidates as we intend to return,
     # and up to the configured pool size. If fewer were scored, the tail would
     # be returned with raw (flat ~0.5) cosine, un-gated and un-sorted — which
@@ -273,7 +272,7 @@ def _apply_reranker(
         by_key[key] = r
         rerank_input.append({
             "chunk_id": key,
-            "content_text": (r.content_text or "")[:_RERANK_MAX_CHARS],
+            "content_text": r.content_text or "",
             "score": r.score,
         })
 

@@ -16,6 +16,9 @@ from app.config import get_settings
 
 logger = logging.getLogger(__name__)
 
+# Tokens per (query, passage) pair; the tokenizer truncates anything longer.
+RERANKER_MAX_TOKENS = 2048
+
 
 @lru_cache(maxsize=1)
 def _get_reranker_model():
@@ -26,7 +29,7 @@ def _get_reranker_model():
     model_name = settings.reranker_model
     device = settings.reranker_device
     logger.info("Loading reranker model: %s (device=%s)", model_name, device)
-    model = CrossEncoder(model_name, device=device)
+    model = CrossEncoder(model_name, device=device, max_length=RERANKER_MAX_TOKENS)
     logger.info("Reranker model loaded")
     return model
 
