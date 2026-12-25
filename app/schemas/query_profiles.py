@@ -6,6 +6,7 @@ are the flat CRUD payloads. ``QueryProfileDefinition`` remains the canonical
 shape validator (``validate_shape`` + the RADAR/MISSILE root frozenset) used to
 enforce profile well-formedness on the write path."""
 
+import re
 import uuid
 from datetime import datetime
 from typing import Any, Literal, Optional
@@ -14,6 +15,14 @@ from pydantic import Field, field_validator, model_validator
 
 from app.schemas.common import APIModel
 from app.schemas.graph_store import GraphEntityResult
+
+
+def _type_names(names: list[str]) -> list[str]:
+    """Ontology type names go into graph queries as text: bare identifiers only."""
+    for name in names:
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
+            raise ValueError(f"{name!r} is not a valid type name")
+    return names
 
 
 class QueryProfileStep(APIModel):
@@ -28,7 +37,7 @@ class QueryProfileStep(APIModel):
         cleaned = [item.strip() for item in value if item and item.strip()]
         if not cleaned:
             raise ValueError("At least one relationship type is required")
-        return cleaned
+        return _type_names(cleaned)
 
     @model_validator(mode="after")
     def validate_hops(self):
@@ -111,6 +120,11 @@ class QueryProfileDefinition(APIModel):
     @classmethod
     def strip_string_lists(cls, value: list[str]) -> list[str]:
         return [item.strip() for item in value if item and item.strip()]
+
+    @field_validator("root_entity_types", "target_entity_types")
+    @classmethod
+    def check_type_names(cls, value: list[str]) -> list[str]:
+        return _type_names(value)
 
     @model_validator(mode="after")
     def validate_shape(self):

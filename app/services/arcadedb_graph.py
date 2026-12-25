@@ -792,6 +792,21 @@ def _fulltext_terms(query: str) -> str:
     return " ".join(token.lower() for token in re.findall(r"\w+", query))
 
 
+_TYPE_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def _type_names(names: list[str]) -> list[str]:
+    """*names* (vertex or edge types) as they may stand in SQL text: bare identifiers only.
+
+    ArcadeDB takes no parameter where a type name stands, so a crafted name would change
+    the query. One bad name refuses the call: leaving it out could widen the search.
+    """
+    for name in names:
+        if not isinstance(name, str) or not _TYPE_NAME.fullmatch(name):
+            raise ValueError(f"{name!r} is not a valid type name")
+    return list(names)
+
+
 def _fulltext_entity_types(entity_types: list[str] | None) -> list[str]:
     """The concrete vertex types to search: the given ones, else every ontology type.
 
@@ -799,7 +814,7 @@ def _fulltext_entity_types(entity_types: list[str] | None) -> list[str]:
     search runs one query per concrete type and merges the results.
     """
     if entity_types:
-        return list(entity_types)
+        return _type_names(entity_types)
     from app.services.ontology_templates import load_ontology
 
     return [_safe_type_name(e["name"]) for e in load_ontology().get("entity_types", [])]
@@ -1522,7 +1537,7 @@ class ArcadeDBGraphStore:
         # ArcadeDB doesn't support MATCH without a concrete type or
         # both(){depth} syntax. Build nested expand for multi-hop.
         if rel_types:
-            edge_list = ", ".join(f"'{t}'" for t in rel_types)
+            edge_list = ", ".join(f"'{t}'" for t in _type_names(rel_types))
             traversal = f"both({edge_list})"
         else:
             traversal = "both()"
@@ -1600,7 +1615,7 @@ class ArcadeDBGraphStore:
         #    Batch the RID list to bound each query. Previously only the root's
         #    own bothE() was returned, so neighbours appeared disconnected.
         if rel_types:
-            edge_list = ", ".join(f"'{t}'" for t in rel_types)
+            edge_list = ", ".join(f"'{t}'" for t in _type_names(rel_types))
             edge_traversal = f"bothE({edge_list})"
         else:
             edge_traversal = "bothE()"
@@ -1698,14 +1713,14 @@ class ArcadeDBGraphStore:
             # Direction: .out() / .in() / .both()
             dir_fn = "out" if direction == "out" else "in" if direction == "in" else "both"
             # Rel type filter as positional string args
-            rel_args = ",".join(f"'{t}'" for t in rel_types) if rel_types else ""
+            rel_args = ",".join(f"'{t}'" for t in _type_names(rel_types)) if rel_types else ""
             spec = [f"as: step{i}"]
             conditions: list[str] = []
             if (min_hops, max_hops) != (1, 1):
                 spec.append(f"while: ($depth < {max_hops})")
                 conditions.append(f"$depth >= {min_hops}")
             if target_entity_types and i == len(steps) - 1:
-                type_list = ", ".join(f"'{t}'" for t in target_entity_types)
+                type_list = ", ".join(f"'{t}'" for t in _type_names(target_entity_types))
                 conditions.append(f"entity_type IN [{type_list}]")
             if conditions:
                 spec.append(f"where: ({' AND '.join(conditions)})")
