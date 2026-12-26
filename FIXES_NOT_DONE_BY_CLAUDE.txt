@@ -1,0 +1,233 @@
+FIXES IN EIP-MMDPP THAT CLAUDE COULD NOT CARRY OUT
+Graph extraction and graph-only queries, compared with agentic-mmdp
+Written 26 December 2026
+
+
+1. WHY THEY WERE NOT DONE
+=========================
+
+On 25 December 2026 the six fixes in section 4 were approved and about to be
+built on a branch (feat/extraction-accuracy). The first step, a review of the
+graph extraction code, was stopped by Claude's safeguards:
+
+    category    general_harms (no further reason given)
+    request id  req_011CiP7wp5GZeiAmuXaJSrrz
+    message     "This sometimes happens with safe, normal conversations."
+
+No code was changed. The branch was empty and has been deleted. Claude did not
+try the fixes in smaller pieces, because that would have been a way around the
+stop. A developer can build them from this list. If you think the stop was a
+mistake, report it with /feedback and the request id.
+
+What this list rests on:
+  - measured: both stored graphs were exported on 25 December, and 480 facts
+    were looked up in the original PDFs by two readers. The readers were AI
+    models, not people; they agreed on 77 of 80 facts that both checked.
+  - measured: 40 benchmark questions, each asked three times.
+  - NOT done: a review of the extraction code. Where a cause is a guess, the
+    text says so. Check it in the code before you build.
+
+
+2. ALREADY FIXED (on main since 25 December, nothing to do)
+===========================================================
+
+  - Query profiles return the linked systems, not only the starting one.
+  - Type names from a query profile are checked before they reach a graph
+    query. Before, a crafted name could change the query.
+  - The reranker reads whole passages, up to 2048 tokens.
+
+
+3. THE FIGURES
+==============
+
+Stored facts                        EIP-MMDPP          agentic-mmdp
+  numbers stored                    213                151
+    right                           95  (45 %)         81 (54 %)
+    partly right                    27  (13 %)         64 (42 %)
+    wrong                           91  (43 %)          6 (4 %)
+  relations: right / partly / wrong 17 / 3 / 19        11 / 0 / 6
+  text fields, sample of 60: wrong  23                 not sampled
+  numbers linked to a passage       65 of 213          all (exact quote)
+
+Of 363 values in 12 complete lists  EIP-MMDPP          agentic-mmdp
+  fully stored                      43  (12 %)         49 (13 %)
+  partly stored                     23  (6 %)          34 (9 %)
+  missing                           297 (82 %)         280 (77 %)
+  fully stored in both: 12. In at least one of the two: 80 (22 %).
+
+Questions answered from the graph   values  disagree  lists  answers with a
+                                                             wrong value
+  EIP System Dossier                0.10    0.20      0.06   24 of 111
+  EIP Global Research               0.05    0.22      0.13   11 of 111
+  agentic-mmdp, graph only          0.00    0.09      0.01   not comparable:
+                                    only 11 of 120 answers stated anything
+  for comparison: EIP Basic (text)  0.90    0.58      0.40    6 of 111
+
+What this says:
+  - Neither graph can answer such questions today. Both lack about 80 % of the
+    values. Text search is far better in both systems.
+  - EIP's graph is more often wrong; agentic-mmdp's is more often silent,
+    because most of its facts still wait for a name to be approved.
+
+
+4. THE SIX FIXES, IN ORDER
+==========================
+
+FIX 1. Reject a value that its passage does not support
+-------------------------------------------------------
+Seen:     91 of 213 numbers are wrong. 56 of them are one and the same mass,
+          stored for 56 different systems. The documents give that number only
+          as the weight of a component of two systems.
+Cause:    EIP does check evidence, but only whether the number appears anywhere
+          in the batch of text being read. It does not ask whether the number
+          belongs to that system and that property.
+Change:   Tighten the existing check. Keep a value only if ONE passage holds
+          the number, its unit, and a name or alias of that system. Prefer the
+          same table row or the same sentence.
+          Second rule: hold back a value of the same property that appears for
+          more than five systems, until a person has looked at it.
+Expected: Tried on the rated facts, both rules together cut wrong numbers from
+          91 to 15. They also held back 21 of the 95 right ones. The rules were
+          chosen after seeing these errors, so expect less on new documents.
+Start at: app/services/field_value_grounding.py. It already finds a number with
+          its unit in a passage, with spelling variants.
+Test:     a component's weight never becomes the total mass; a value in a
+          passage that names only another system is rejected; "45 km" found as
+          "45,000 m" is kept.
+Size:     small. No change to the data model.
+
+FIX 2. Reject relations without support
+---------------------------------------
+Seen:     19 of 39 relations are wrong. Ten link a system to itself.
+Change:   Refuse a relation whose two ends are the same entity, also after
+          names have been merged. Require one passage that names both ends.
+Test:     A to A is refused; A to an alias of A is refused; two systems named
+          only in different passages are refused.
+Size:     small.
+
+FIX 3. Add the missing fields
+-----------------------------
+Seen:     There is no field for the weight of a component. The number probably
+          went into the nearest field that existed, the total mass (a guess).
+          Ranges need both ends.
+Change:   Add the missing fields in the ontology bundle, not in code: one for
+          each measured property the documents name, and a minimum and a maximum
+          where ranges occur. Give each a description that says what does NOT
+          belong in it.
+          Also add a place for a value that fits no field ("other property",
+          with its printed name). A value without a place ends up in a wrong one.
+Size:     medium. Documents must be processed again.
+
+FIX 4. Allow several values for one property
+--------------------------------------------
+Seen:     The graph keeps one value per property and system. When two documents
+          disagree, or a value depends on the variant or the mode, all but one
+          are lost.
+Change:   Store each value as an entry of its own, with number, unit, variant or
+          condition, document, page and quote. Never overwrite; show them side
+          by side.
+Compare:  agentic-mmdp does this. It is the reason it can answer "the documents
+          disagree" better (0.67 against 0.58 for the full searches).
+Size:     large. Changes the data model, the queries and the display.
+
+FIX 5. Name variants by their designation
+-----------------------------------------
+Seen:     16 entries have the same family name, so searching for a designation
+          opens an empty entry or none, and searching for the family name opens
+          only one of the sixteen. Right values in the graph cannot be reached.
+Change:   Use the designation as the name. Keep the family name and every
+          spelling as aliases, and search them all. When a name fits several
+          entries, return all of them, not the first.
+Test:     each designation finds exactly its entry; the family name finds all.
+Size:     medium. Stored entries need a one-time renaming (back up first).
+
+FIX 6. Read parameter tables row by row, in code
+------------------------------------------------
+Seen:     About 80 % of the values are missing, most of them in tables. This is
+          the only fix here that can make the graph much more complete.
+Change:   For each cell take the name from its row, the variant from its column
+          and the unit from the head, and store it with page and quote. EIP
+          already holds code that reads tables row by row; it is switched off as
+          experimental. Find out why before you build on it.
+Learned in agentic-mmdp since then:
+  - Where the PDF parser scrambles a table, let a vision model transcribe the
+    page into a grid, from the page picture AND the page's text with positions.
+    Then let code confirm every cell by its place on the page.
+    Measured on key pages: 552 of 552 confirmed cells right.
+  - Ask the model to name the system each table is about. Without that, titles
+    became the document's name and the values lost their system.
+  - An empty cell the model leaves out shifts all later values by one column.
+    Never use a row with too few cells without a warning.
+  - The heading of a group ("Accuracy") must go into each row of its group.
+  - When a table is cut or goes on over a page, repeat its column names.
+Size:     large. Do it last; without fixes 1 and 5 it adds more wrong values.
+
+
+5. IMPROVEMENTS FOR GRAPH-ONLY QUERIES
+======================================
+
+  Q1. Say when the graph has no answer. System Dossier gave 24 of 111 answers
+      with a wrong value. If no stored fact fits the question, the answer should
+      be "not in the graph", not the nearest value.
+  Q2. Show the source of every value: document, page and quote. Today only 65
+      of 213 numbers are linked to a passage. Mark the others as unsupported.
+  Q3. Look names up through aliases and spelling variants (hyphens, spaces,
+      Cyrillic letters) before the query starts. See fix 5.
+  Q4. Return ranges and conflicting values as such, with their documents.
+  Q5. Do not use Global Research for single values. It answers from summaries of
+      topics (0.05 on values). Send such questions to System Dossier or to text.
+  Q6. Best effect for the least work: use the graph to FIND the right document
+      and page, and let text search answer from there. agentic-mmdp does this;
+      each fact keeps the passage it came from.
+  Q7. Do not trust the stored extraction confidence. It was 1.0 for 132 of 133
+      facts rated wrong. Do not filter or sort by it. A score from checks (is
+      the system named? is the unit right? is it one end of a range?) is worth
+      more.
+
+
+6. WHERE AGENTIC-MMDP HAS THE SAME PROBLEMS
+===========================================
+
+So nobody copies these:
+  - Exponents were lost (10^-13 became 10) in three of its six wrong numbers.
+  - Ends of a range were stored as two separate values, not linked.
+  - "Part of" relations were stored as "variant of".
+  - Most facts wait for a person to approve a name, so searches cannot use them.
+
+
+7. KEEP IT GENERAL
+==================
+
+The pipelines should work for other subjects; only the ontology changes per
+subject. So field names, descriptions, units, name patterns and lists of special
+words belong in the ontology bundle. The checks in fixes 1, 2 and 6 should go by
+place on the page and by the shape of a value, not by lists of known units or
+systems.
+
+
+8. HOW TO CHECK THE RESULT
+==========================
+
+  1. Back up the graph. Process ONE document again in a copy, and compare old
+     and new facts side by side before you touch the rest.
+  2. Rate the numbers again: right, partly right, wrong. Today: 45 / 13 / 43 %.
+  3. Count the 363 list values again. Today: 43 fully stored.
+  4. Ask the 40 questions again with the graph-only profiles:
+     benchmarks/rag-comparison (README.md explains how).
+  5. Then test documents of another subject, to see whether it generalizes.
+
+Suggested order: 1 and 2 (small, fewer wrong values at once), then 5 and Q1 to
+Q3 (what is stored becomes reachable), then 3 and 4 together (one change of the
+data model, one reprocessing), then 6.
+
+
+9. WHERE THE EVIDENCE IS
+========================
+
+In the repository agentic-mmdp (the two reports are on main):
+  docs/superpowers/ledgers/2026-12-25-graph-extraction-comparison.md
+  docs/superpowers/ledgers/2026-12-25-parameter-questions-results.md
+  reports/graph-compare-20261225/   exports, rating rules, verdicts, and
+      eip_rules.py, the trial of fix 1 (local only, not in git)
+In this repository:
+  benchmarks/rag-comparison/        questions, answers, scoring
