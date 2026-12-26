@@ -1,6 +1,6 @@
-# Copied unchanged but for its imports from agentic-mmdp, branch feat/parameter-questions, commit
-# 8084c5de with the correction of 2026-12-26 (`_Scorer.of_part`),
-# packages/evaluation/src/mmdp_eval/entries.py. Do not edit: the stored figures rest on it.
+# Copied from agentic-mmdp, commit 4f2928f1 (2026-12-25), packages/evaluation/src/mmdp_eval/
+# entries.py; only the imports differ, and `_Index`, written for Python 3.11. Do not edit: the
+# stored figures rest on it.
 """Scoring the parameters an answer states against the key (parameter questions design §5, §6).
 
 A judge model splits an answer into stated entries and pairs each with a key entry. Its word is
@@ -13,8 +13,11 @@ contradicts the key: another number, or a value given for another parameter, var
 has its own (`_OUTCOMES`). It is found when its numbers and names agree by the code. Where the
 names, the words beside the numbers or a text without any number (`C-Pol`) are worded otherwise,
 that rests on the judge, and the entry is also listed `for_a_person`. Everything between is
-`unsettled` until a person rules on it. In the key's own unit a value may be rounded, never changed;
-a converted one may differ by half its last digit before trailing zeros, and by 1 % at most.
+`unsettled` until a person rules on it: a value without a readable unit where the key has one,
+whatever its number and names, and a value that does not stand in the text it was read from
+(`Passage`), which is never found and never wrong on the judge's word. In the key's own unit a
+value may be rounded, never changed; a converted one may differ by half its last digit before
+trailing zeros, and by 1 % at most.
 """
 from __future__ import annotations
 
@@ -22,18 +25,21 @@ import itertools
 import math
 import re
 import unicodedata
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Hashable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
+from decimal import Decimal
 from enum import IntEnum
 from functools import lru_cache
-from typing import Literal, NamedTuple, get_args
+from typing import Generic, Literal, NamedTuple, TypeVar, get_args
 
 from ragbench.benchmark import BenchmarkItem, KeyEntry
 from ragbench.values import normalize_text
 
 Ruling = Literal["wrong", "not_a_parameter", "in_key"]
-# The outcomes of the code a person may rule on; `to_check`: found, but listed `for_a_person`
-Open = Literal["unsettled", "to_check", "wrong"]
+# The outcomes of the code a person may rule on; `not_in_text`: unsettled, as the value does not
+# stand in the text it was read from; `to_check`: found, but listed `for_a_person`
+Open = Literal["unsettled", "not_in_text", "to_check", "wrong"]
+NOT_IN_TEXT = "not found in the text"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -41,7 +47,8 @@ class StatedEntry:
     """One value an answer states, as the judge read it. `own`: the text gives the value to the
     system asked about (`_Scorer.of_part` corrects it for a part of that system). `key`: the key
     entry of the same parameter, if any; `same`: the judge finds value, unit, variant and mode all
-    equal to it."""
+    equal to it. `written`: the value stands in the segment (`Passage.states`), as far as that was
+    checked: true for an entry read before the check."""
 
     segment: int
     verified: bool
@@ -54,13 +61,21 @@ class StatedEntry:
     unit: str | None
     key: str | None
     same: bool
+    written: bool = True
+
+    @property
+    def open_as(self) -> Open:
+        """The outcome an unsettled entry waits under: a ruling on a value some answer states
+        says nothing of one the judge read where the text does not have it."""
+        return "unsettled" if self.written else "not_in_text"
 
 
 @dataclass(frozen=True)
 class Settled:
     """A person's ruling on a stated entry of one item, for its own variant and mode only, and
     only where the code's outcome is `outcome`: one on an unsettled value never clears the same
-    value where another answer states it in a way the code finds wrong."""
+    value where another answer states it in a way the code finds wrong. `key`: the key entry an
+    `in_key` ruling means, needed where the code cannot tell it (`_Scorer.in_key`)."""
 
     item: str
     parameter: str
@@ -70,17 +85,20 @@ class Settled:
     variant: str | None = None
     mode: str | None = None
     outcome: Open = "unsettled"
+    key: str | None = None
 
 
 @dataclass(frozen=True)
 class Ruled:
     """A stated entry a ruling was given for, with the code's outcome. `applied` is false for an
-    `in_key` ruling that fits no one key entry: the code's outcome stands."""
+    `in_key` ruling that fits no one key entry: the code's outcome stands. `credited`: the key
+    entry an applied one found."""
 
     entry: StatedEntry
     outcome: Open
     ruling: Ruling
     applied: bool
+    credited: str | None = None
 
 
 @dataclass(frozen=True)
@@ -97,11 +115,12 @@ class EntryScore:
     missing: list[str]
     wrong: list[StatedEntry]
     unsettled: list[StatedEntry]  # for a person: while any is left, `wrong` is not final
-    others: list[StatedEntry]  # values the answer gives to another system: neither right nor wrong
+    others: list[StatedEntry]  # values of a system that is no part of the asked one: neither way
     for_a_person: list[ForAPerson]  # to check: found if verified, but not on the code's word alone
     share: float
     complete: bool
     ruled: list[Ruled] = field(default_factory=list)
+    uncovered: int = 0  # numbers of the answer no entry covers (`Passage.uncovered`): a note only
 
 
 # --- units -------------------------------------------------------------------------------------
@@ -267,6 +286,7 @@ class _Number(NamedTuple):
     step: float  # one unit of its last written digit: how exactly it is given
     unit: _Unit | None = None
     times: bool = False  # `x` stands before it: `10 x 2`
+    exact: Decimal = Decimal(0)  # as written, for the text check: a float holds 15 digits or so
 
 
 _NUMBER_WORDS = {w: n for n, w in enumerate(
@@ -310,12 +330,13 @@ def _clean(text: str) -> str:
                             if m[2] < m[3] else m[0], text)
 
 
-def _decimal(written: str) -> tuple[float, float]:
-    """A written number and the step of its last digit."""
+def _decimal(written: str, power: int = 0) -> tuple[Decimal, float]:
+    """A written number, times ten to the `power`, and the step of its last digit."""
     if re.fullmatch(r"0,\d+|\d+,\d{1,2}", written):
         written = written.replace(",", ".")
     written = re.sub(r"[, ]", "", written)
-    return float(written), 10.0 ** -len(written.partition(".")[2])
+    # built from its text: arithmetic on a Decimal would round it to 28 digits
+    return Decimal(f"{written}e{power}"), 10.0 ** (power - len(written.partition(".")[2]))
 
 
 def _stem(word: str) -> str:
@@ -355,7 +376,8 @@ def _read(value: str, unit: str | None) -> tuple[list[_Number], tuple[str, ...]]
             continue
         read = _number_at(text, pos)
         if read is not None:
-            (number, step), pos = read
+            (exact, step), pos = read
+            number, opposite = float(exact), exact.copy_negate()
             gap = _UNIT_GAP_RE.match(text, pos)
             found = _unit_at(text, gap.end())
             if found and (gap["mark"] or "")[:1] in ("(", "[") and _LABEL_RE.match(text, gap.end()):
@@ -366,9 +388,11 @@ def _read(value: str, unit: str | None) -> tuple[list[_Number], tuple[str, ...]]
             else:
                 own, after = _Unit("mach") if mach else None, "number"
             if plus_minus:
-                out += [_Number(-number, step, own, times), _Number(number, step, own)]
+                out += [_Number(-number, step, own, times, opposite),
+                        _Number(number, step, own, exact=exact)]
             else:
-                out.append(_Number(-number if minus else number, step, own, times))
+                out.append(_Number(-number, step, own, times, opposite) if minus
+                           else _Number(number, step, own, times, exact))
             brackets += [inside] * (len(out) - len(brackets))
             minus = plus_minus = times = False
             continue
@@ -403,23 +427,19 @@ def _read(value: str, unit: str | None) -> tuple[list[_Number], tuple[str, ...]]
     return out, tuple(words)
 
 
-def _number_at(text: str, pos: int) -> tuple[tuple[float, float], int] | None:
+def _number_at(text: str, pos: int) -> tuple[tuple[Decimal, float], int] | None:
     if m := _WORD_RE.match(text, pos):
         word = _NUMBER_WORDS.get(m.group().casefold())
-        return None if word is None else ((float(word), 1.0), m.end())
+        return None if word is None else ((Decimal(word), 1.0), m.end())
     m = _NUMBER_RE.match(text, pos)
     if m is None:
         return None
     if m["power"] is not None:
-        number, step = _decimal(m["times"]) if m["times"] else (1.0, 1.0)
-        scale = 10.0 ** int(m["power"])
-        return (number * scale, step * scale), m.end()
+        return _decimal(m["times"] or "1", int(m["power"])), m.end()
     glued = _NAME_WITH_DIGITS_RE.match(text, pos)
     if glued and m["exp"] is None and _unit_at(text, m.end()) is None:
         return None
-    number, step = _decimal(m["plain"])
-    scale = 10.0 ** int(m["exp"] or 0)
-    return (number * scale, step * scale), m.end()
+    return _decimal(m["plain"], int(m["exp"] or 0)), m.end()
 
 
 # --- agreement ---------------------------------------------------------------------------------
@@ -432,9 +452,10 @@ class _Match(IntEnum):
     """How far a stated value is a key entry's, the better the higher."""
 
     OTHER = 0
-    UNSURE = 1  # the code cannot tell: a missing or unread unit, another designation
-    REWORDED = 2  # both are texts without a number, in different words
-    EQUAL = 3
+    UNREAD = 1  # the key has a unit and the statement none that can be read: not to be compared
+    UNSURE = 2  # the code cannot tell: another designation, a number for a text
+    REWORDED = 3  # both are texts without a number, in different words
+    EQUAL = 4
 
 
 def _readable(unit: _Unit | None) -> bool:
@@ -482,22 +503,6 @@ def _same_numbers(key: Sequence[_Number], said: Sequence[_Number],
     if 1 < len(key) <= 4 and all(n.times for n in (*key[1:], *said[1:])):
         orders = itertools.permutations(said)  # `10 x 2` is `2 x 10`
     return any(all(map(same, key, order)) for order in orders)
-
-
-_SIZES: dict[str, set[float]] = {}
-for _unit in (*_SYMBOLS.values(), *_NAMES.values()):
-    _SIZES.setdefault(_unit.dim, set()).add(_unit.factor)
-
-
-def _could_be_same(key: Sequence[_Number], said: Sequence[_Number]) -> bool:
-    """Whether some unit would make the stated numbers the key's, where they have none or one
-    that cannot be read. A number no unit can make right is just wrong."""
-    if not any(_readable(k.unit) for k in key) or all(_readable(n.unit) for n in said):
-        return False
-    units = {k.unit for k in key if _readable(k.unit)}
-    units |= {_Unit(u.dim, size) for u in units for size in _SIZES.get(u.dim, ())}
-    return any(_same_numbers(key, [n if _readable(n.unit) else n._replace(unit=u) for n in said])
-               for u in units)
 
 
 def _same_notation(a: _Number, b: _Number) -> bool:
@@ -570,19 +575,20 @@ def _compare(key: _Value, said: _Value, nautical: bool) -> tuple[_Match, bool]:
     (ours, our_words), (theirs, their_words) = _read(*key), _read(*said)
     if not ours and not theirs:
         return (_Match.EQUAL if _same_text(key, said) else _Match.OTHER), True
-    if not ours or not theirs or {_bound(key[0]), _bound(said[0])} == {"<", ">"}:
+    if not ours or not theirs:
         return _Match.OTHER, False
     ours = _nautical(ours)
     if nautical:
         theirs = _nautical(theirs)
-    match = _Match.OTHER
+    match = (_Match.UNREAD if any(_readable(n.unit) for n in ours)
+             and not all(_readable(n.unit) for n in theirs) else _Match.OTHER)
+    if {_bound(key[0]), _bound(said[0])} == {"<", ">"}:
+        return match, False
     for a, b in itertools.product(_notations(ours), _notations(theirs)):
         if _same_numbers(a, b):
             match = _Match.EQUAL
-        elif _could_be_same(a, b):
-            match = max(match, _Match.UNSURE)
-    if match and not _designations(their_words) <= _designations(our_words):
-        match = _Match.UNSURE
+    if not _designations(their_words) <= _designations(our_words):
+        match = min(match, _Match.UNSURE)
     return match, our_words == their_words
 
 
@@ -627,6 +633,62 @@ def numbers_agree(key: KeyEntry, stated: StatedEntry) -> bool:
     designation (`NMF-2`, `NDSI-2`); `score` lists an entry whose words differ for a person. A
     value without a readable unit does not agree with one the page gives in a unit."""
     return _match(key, stated)[0] is _Match.EQUAL
+
+
+# --- the text an entry was read from -------------------------------------------------------------
+
+_LIST_MARK_RE = re.compile(r"\s*(?:[-*•+]|\d{1,2}[.)])\s+")
+_NUMBER_WORD_RE = re.compile(rf"\b(?:{'|'.join(_NUMBER_WORDS)})\b", re.IGNORECASE)
+_SPACED_RE = re.compile(r"(?<![\d.,])\d{1,3}(?: \d{3})+(?![\d.,])")
+
+
+def _numbers_in(text: str) -> set[Decimal]:
+    """The numbers as `_read` takes them, to the last digit written."""
+    return {n.exact for n in _read(text, None)[0]}
+
+
+def _apart(text: str) -> str:
+    """The text with `13 110` as two numbers: a page and a value may stand side by side."""
+    return re.sub(r"(?<=\d) (?=\d)", " ; ", _clean(text))
+
+
+def _words_in(text: str) -> set[str]:
+    """The words, in either spelling: a judge writes `polarised` for the text's `polarized`."""
+    return {_stem(w).replace("iz", "is") for w in re.findall(r"[^\W_]+", _clean(text).casefold())}
+
+
+class Passage:
+    """One segment of an answer, to check what a judge says it read there. Its numbers are read as
+    a value's are (thousands signs, decimal forms, exponents), line by line, without list marks."""
+
+    def __init__(self, text: str) -> None:
+        self._lines = [_LIST_MARK_RE.sub("", line, count=1) if _LIST_MARK_RE.match(line) else line
+                       for line in text.splitlines()]
+        self._numbers = {n for line in self._lines for n in _numbers_in(line)
+                         | _numbers_in(_apart(line))}
+        self._words = _words_in(text)
+
+    def states(self, value: str) -> bool:
+        """Whether every number of the value stands in the text, or, for a value without one,
+        every word."""
+        numbers = _numbers_in(value)
+        return numbers <= self._numbers if numbers else _words_in(value) <= self._words
+
+    def uncovered(self, entries: Iterable[StatedEntry]) -> int:
+        """How many different numbers in digits stand in no entry, be it in its value, its unit or
+        a name: a page, a date, or a value the judge left out."""
+        covered = {n.copy_abs() for e in entries for text in (
+            e.value, e.unit, e.parameter, e.variant, e.mode, e.system) if text
+            for n in _numbers_in(text)}
+
+        def spaced(m: re.Match[str]) -> str:  # `32 000`, unless an entry has it as one number
+            return "_" if Decimal(m[0].replace(" ", "")) in covered else m[0].replace(" ", " ; ")
+
+        left: set[Decimal] = set()
+        for line in self._lines:
+            line = _SPACED_RE.sub(spaced, _clean(_NUMBER_WORD_RE.sub("_", line)))
+            left |= {n.copy_abs() for n in _numbers_in(line)} - covered
+        return len(left)
 
 
 # --- scoring -----------------------------------------------------------------------------------
@@ -900,7 +962,9 @@ class _Scorer:
             _naming(self.names[b.id, dim], self.names[a.id, dim])) for dim in _DIMS)
 
     def doubles(self, entry: KeyEntry) -> set[str]:
-        """The entry and every other that holds the same value: it is stated once."""
+        """The entry and every other line of the same parameter, variant and mode with the same
+        value. The key gives one value twice there, so a statement of it finds every one of them,
+        also where a ruling names only one."""
         return {e.id for e in self.item.entries if e.id == entry.id or (
             self._twins(entry, e)
             and _equal((entry.value, entry.unit), (e.value, e.unit), nautical=True))}
@@ -914,6 +978,8 @@ class _Scorer:
         vouched = s.same and (e.id == paired.id or self._twins(e, paired))
         if match is _Match.OTHER:
             return _Outcome.WRONG, []
+        if match is _Match.UNREAD:
+            return _Outcome.UNSETTLED, []
         if match is _Match.REWORDED:
             if e.id != paired.id and relations["parameter"] is not _Relation.SAME:
                 return _Outcome.WRONG, []
@@ -976,23 +1042,98 @@ class _Scorer:
                    for some in itertools.permutations(group, count))
 
     def of_part(self, s: StatedEntry, paired: KeyEntry | None) -> bool:
-        """Whether a value given to another system belongs to the question all the same: the judge
-        finds it the `paired` entry's, and the system it names holds a designation of that
-        entry's own variant. A question about the 1S31 whose item names the 1S91, of which it is
-        a part, has a key of 1S31 values, and an answer that says 1S31 means the asked radar."""
-        return paired is not None and s.same and bool(
-            _designations(_name_words(normalize_text(s.system or "")))
-            & _designations(_name_words(normalize_text(paired.variant or ""))))
+        """Whether a value given to another system belongs to the question all the same: the
+        system it names holds a designation of the own variant of the `paired` entry, or of any
+        entry when it is paired with none and the item asks for it. A question about the 1S31
+        whose item names the 1S91, of which it is a part, has a key of 1S31 values, and an answer
+        that says 1S31 means the asked radar. Whether the value is right is not asked here:
+        `score` checks it, so a wrong one counts as a right one does."""
+        if paired is None and not self.asks_for(s):
+            return False
+        named = _designations(_name_words(normalize_text(s.system or "")))
+        return any(named & _designations(_name_words(normalize_text(e.variant or "")))
+                   for e in ([paired] if paired is not None else self.item.entries))
 
-    def in_key(self, s: StatedEntry) -> KeyEntry | None:
-        """The entry a person says the key holds, when the judge paired it with none and only one
-        value can be meant."""
-        fitting = [e for e in self.item.entries if _match(e, s)[0] is _Match.EQUAL and all(
-            self._name_relation(s, e, dim) > _Relation.UNCLEAR for dim in _DIMS)]
-        fitting = [e for e in fitting if _same_parameter(e.parameter, s.parameter)] or fitting
-        if fitting and {e.id for e in fitting} <= self.doubles(fitting[0]):
-            return fitting[0]
+    def asks_for(self, s: StatedEntry) -> bool:
+        """Whether the item asks for the stated parameter: a list asks for every one."""
+        return self.item.answer != "values" or any(
+            _same_parameter(s.parameter, e.parameter) for e in self.item.entries)
+
+    def in_key(self, s: StatedEntry, named: str | None) -> KeyEntry | None:
+        """The entry a person's `in_key` ruling means: the one it names, else the only one that
+        can be meant: it has the value, or its parameter where the code cannot compare the
+        value, under names that are no other entry's, and no other such entry is closer in value
+        or in names. The judge's pairing does not count: it may be what the person corrects."""
+        if named is not None:
+            return next(e for e in self.item.entries if e.id == named)
+        fitting = []
+        for e in self.item.entries:
+            match, parameter = _match(e, s)[0], self._parameter_relation(s, e)
+            names = min(parameter, *(self._name_relation(s, e, dim) for dim in _DIMS))
+            if names > _Relation.UNCLEAR and (match is _Match.EQUAL or (
+                    match >= _Match.UNSURE and parameter >= _Relation.PART)):
+                fitting.append((e, match, names))
+        if any(_match(e, s)[0] is _Match.EQUAL for e in self.item.entries):
+            # a text the key gives elsewhere is no rewording of this entry's
+            fitting = [f for f in fitting if f[1] is not _Match.REWORDED]
+        best = [e for e, match, names in fitting
+                if all(match >= m and names >= n for _, m, n in fitting)]
+        if best and {e.id for e in best} <= self.doubles(best[0]):
+            return best[0]
         return None
+
+
+_Slots = frozenset[Hashable]
+_WIDTH = 2 * _TOLERANCE  # of a slot, in the logarithm: equal numbers are at most one slot apart
+
+
+@lru_cache(maxsize=16384)
+def _places(value: _Value) -> tuple[_Slots, _Slots]:
+    """Where a value is filed, and where a value equal to it (`_equal`) may be: by its largest
+    number in base units, the dimensions and the words, or by its text. Comparing only within
+    these keeps the work in step with the number of entries, not its square."""
+    numbers, words = _read(*value)
+    if not numbers:
+        slots = frozenset(("text", _plain_text(v))
+                          for v in (value[0], f"{value[0]} {value[1] or ''}"))
+        return slots, slots
+    home, near = set(), set()
+    for one in _notations(_nautical(numbers)):
+        # logarithms added, not sizes multiplied: a number too large for a float is `inf` here,
+        # and that, like zero (`-inf`), is a slot of its own
+        top = max((math.log(abs(n.value)) + math.log(n.unit.factor if _readable(n.unit) else 1.0)
+                   for n in one if n.value), default=-math.inf)
+        dims = tuple(sorted(n.unit.dim if _readable(n.unit) else "" for n in one))
+        at = top if math.isinf(top) else math.floor(top / _WIDTH)
+        home.add((dims, words, at))
+        near |= {(dims, words, at + step) for step in (-1, 0, 1)}
+    return frozenset(home), frozenset(near)
+
+
+def _home(value: _Value) -> _Slots:
+    return _places(value)[0]
+
+
+def _near(value: _Value) -> _Slots:
+    return _places(value)[1]
+
+
+_T = TypeVar("_T")
+
+
+class _Index(Generic[_T]):
+    """Entries or rulings by group and value, to compare one with those only that may equal it."""
+
+    def __init__(self) -> None:
+        self._at: dict[Hashable, list[_T]] = {}
+
+    def add(self, what: _T, groups: Iterable[Hashable], value: _Value) -> None:
+        for place in itertools.product(groups, _home(value)):
+            self._at.setdefault(place, []).append(what)
+
+    def near(self, groups: Iterable[Hashable], value: _Value) -> Iterator[_T]:
+        for place in itertools.product(groups, _near(value)):
+            yield from self._at.get(place, ())
 
 
 @dataclass
@@ -1002,62 +1143,80 @@ class _Seen:
     scorer: _Scorer
     by_system: bool = False
     entries: list[StatedEntry] = field(default_factory=list)
+    index: _Index[StatedEntry] = field(default_factory=_Index)
 
     def add(self, entry: StatedEntry) -> bool:
-        new = not any(self._repeats(entry, seen) for seen in self.entries)
+        groups, value = self._groups(entry), (entry.value or "", entry.unit)
+        new = not any(self._repeats(entry, seen) for seen in self.index.near(groups, value))
         if new:
             self.entries.append(entry)
+            self.index.add(entry, groups, value)
         return new
 
+    def _groups(self, a: StatedEntry) -> list[Hashable]:
+        """What two entries must share one of to be one: the names, and the parameter or key."""
+        names = (*(self.scorer.read_names(a, dim) for dim in _DIMS),
+                 normalize_text(a.system or "") if self.by_system else None)
+        return [(names, _parameter(a.parameter)), *([(names, a.key)] if a.key is not None else [])]
+
     def _repeats(self, a: StatedEntry, b: StatedEntry) -> bool:
-        if not ((a.key is not None and a.key == b.key)
-                or _same_parameter(a.parameter, b.parameter)):
-            return False
-        if any(self.scorer.read_names(a, dim) != self.scorer.read_names(b, dim) for dim in _DIMS):
-            return False
-        if self.by_system and normalize_text(a.system or "") != normalize_text(b.system or ""):
-            return False
         return _equal((a.value or "", a.unit), (b.value or "", b.unit))
 
 
-def _covers(scorer: _Scorer, ruled: Settled, entry: StatedEntry | Settled) -> bool:
-    return (_same_parameter(ruled.parameter, entry.parameter)
-            and _equal((ruled.value, ruled.unit), (entry.value or "", entry.unit))
-            and all(scorer.read_names(ruled, dim) == scorer.read_names(entry, dim)
-                    for dim in _DIMS))
-
-
-def _rulings(scorer: _Scorer, settled: Iterable[Settled]) -> list[Settled]:
+class _Rulings:
     """The item's rulings: one covers its value in every notation, for its outcome."""
-    item = scorer.item
-    out: list[Settled] = []
-    for s in settled:
-        if s.ruling not in get_args(Ruling):
-            raise ValueError(f"unknown ruling: {s.ruling!r}")
-        if s.outcome not in get_args(Open):
-            raise ValueError(f"unknown outcome: {s.outcome!r}")
-        if s.item != item.id:
-            continue
-        if any(o.outcome == s.outcome and o.ruling != s.ruling and _covers(scorer, o, s)
-               for o in out):
-            raise ValueError(f"item {item.id!r} has two different rulings on one entry")
-        out.append(s)
-    return out
+
+    def __init__(self, scorer: _Scorer, settled: Iterable[Settled]) -> None:
+        self.scorer = scorer
+        self._index: _Index[tuple[int, Settled]] = _Index()
+        item, ids = scorer.item, {e.id for e in scorer.item.entries}
+        for n, s in enumerate(settled):
+            if s.ruling not in get_args(Ruling):
+                raise ValueError(f"unknown ruling: {s.ruling!r}")
+            if s.outcome not in get_args(Open):
+                raise ValueError(f"unknown outcome: {s.outcome!r}")
+            if s.item != item.id:
+                continue
+            if s.key is not None and (s.ruling != "in_key" or s.key not in ids):
+                raise ValueError(f"item {item.id!r}: a ruling names a key entry the item does not "
+                                 "have, or is not `in_key`")
+            if any((o.ruling, o.key) != (s.ruling, s.key)
+                   for _, o in self._covering(s, s.outcome)):
+                raise ValueError(f"item {item.id!r} has two different rulings on one entry")
+            self._index.add((n, s), self._groups(s, s.outcome), (s.value, s.unit))
+
+    def on(self, entry: StatedEntry, outcome: Open) -> Settled | None:
+        """The first ruling given that covers the entry: near values may have one each."""
+        return min(self._covering(entry, outcome), key=lambda r: r[0], default=(0, None))[1]
+
+    def _groups(self, s: Settled | StatedEntry, outcome: Open) -> list[Hashable]:
+        return [(outcome, _parameter(s.parameter),
+                 *(self.scorer.read_names(s, dim) for dim in _DIMS))]
+
+    def _covering(self, s: Settled | StatedEntry, outcome: Open
+                  ) -> Iterator[tuple[int, Settled]]:
+        value = (s.value or "", s.unit)
+        return ((n, r) for n, r in self._index.near(self._groups(s, outcome), value)
+                if _equal((r.value, r.unit), value))
 
 
 def score(item: BenchmarkItem, stated: Iterable[StatedEntry],
           settled: Iterable[Settled]) -> EntryScore:
     """How much of the item's key an answer states, and what it states wrongly. Only a verified
-    entry is found; a wrong one counts wherever the answer shows it. A value the answer gives to
-    another system counts neither way, unless that system is the part of the asked one its key
-    entry is about (`_Scorer.of_part`): it is then checked like any other."""
+    entry is found; a wrong one counts wherever the answer shows it. One whose value its text does
+    not have (`StatedEntry.written`) is unsettled, whatever the judge says of it. A value the
+    answer gives to another system counts neither way, unless that system is a part of the asked
+    one the key is about (`_Scorer.of_part`): it is then checked like any other, and listed
+    `for_a_person` when found, as the judge said otherwise."""
     if not item.entries:
         raise ValueError(f"item {item.id!r} has no entries to score")
     key = {e.id: e for e in item.entries}
     scorer = _Scorer(item)
-    rulings = _rulings(scorer, settled)
+    rulings = _Rulings(scorer, settled)
     found: set[str] = set()
-    wrong, unsettled, listed = _Seen(scorer), _Seen(scorer), _Seen(scorer)
+    wrong, listed = _Seen(scorer), _Seen(scorer)
+    open_as = {True: _Seen(scorer), False: _Seen(scorer)}  # by `written`: two different questions
+    unsettled: list[StatedEntry] = []
     others = _Seen(scorer, by_system=True)
     seen_ruled = {name: _Seen(scorer) for name in get_args(Open)}
     ruled: list[Ruled] = []
@@ -1066,36 +1225,37 @@ def score(item: BenchmarkItem, stated: Iterable[StatedEntry],
         if _is_blank(s.value):
             continue
         paired = key.get(s.key) if s.key is not None else None
-        if not s.own and not scorer.of_part(s, paired):
+        # a misread value may be anyone's: `own` is as doubtful as the rest
+        misread = not s.written and (s.key is not None or scorer.asks_for(s))
+        if not misread and not s.own and not scorer.of_part(s, paired):
             others.add(s)
             continue
-        if s.key is None and item.answer == "values" and not any(
-                _same_parameter(s.parameter, e.parameter) for e in item.entries):
+        if s.key is None and not scorer.asks_for(s):
             continue  # only what was asked for counts
-        outcome, right, reason = (scorer.check(s, paired) if paired is not None
+        outcome, right, reason = (scorer.check(s, paired) if paired is not None and s.written
                                   else (_Outcome.UNSETTLED, None, ""))
+        if outcome is _Outcome.FOUND and not s.own:
+            reason = "; ".join(filter(None, [reason, "the judge gave it to another system"]))
         if outcome is not _Outcome.FOUND or reason:  # a person rules on all but the code's yes
             code: Open = ("wrong" if outcome is _Outcome.WRONG
-                          else "to_check" if outcome is _Outcome.FOUND else "unsettled")
-            ruling = next((r.ruling for r in rulings
-                           if r.outcome == code and _covers(scorer, r, s)), None)
+                          else "to_check" if outcome is _Outcome.FOUND else s.open_as)
+            given = rulings.on(s, code)
+            ruling = given.ruling if given is not None else None
             if ruling == "wrong":
                 outcome = _Outcome.WRONG
-            elif ruling == "in_key" and code == "to_check":
-                reason = ""  # confirmed
-            elif ruling == "in_key":
-                # the entry it was paired with, unless its value is another
-                right = (paired if paired is not None and _match(paired, s)[0]
-                         else scorer.in_key(s))
-                outcome = _Outcome.FOUND if right else outcome
+            meant = scorer.in_key(s, given.key) if given and ruling == "in_key" else None
+            if meant is not None:
+                outcome, right, reason = _Outcome.FOUND, meant, ""
             if ruling is not None and seen_ruled[code].add(s):
-                ruled.append(Ruled(s, code, ruling, ruling != "in_key" or right is not None))
+                ruled.append(Ruled(s, code, ruling, ruling != "in_key" or meant is not None,
+                                   meant.id if meant else None))
             if ruling == "not_a_parameter":
                 continue
         if outcome is _Outcome.WRONG:
             wrong.add(s)
         elif outcome is _Outcome.UNSETTLED:
-            unsettled.add(s)
+            if open_as[s.written].add(s):
+                unsettled.append(s)
         elif right is not None:
             if reason and listed.add(s):
                 for_a_person.append(ForAPerson(s, reason))
@@ -1103,6 +1263,6 @@ def score(item: BenchmarkItem, stated: Iterable[StatedEntry],
                 found |= scorer.doubles(right)
     missing = [i for i in key if i not in found]
     return EntryScore(found=[i for i in key if i in found], missing=missing, wrong=wrong.entries,
-                      unsettled=unsettled.entries, others=others.entries,
+                      unsettled=unsettled, others=others.entries,
                       for_a_person=for_a_person, share=len(found) / len(key),
-                      complete=not (missing or wrong.entries or unsettled.entries), ruled=ruled)
+                      complete=not (missing or wrong.entries or unsettled), ruled=ruled)

@@ -5,14 +5,15 @@ from __future__ import annotations
 import concurrent.futures as cf
 import hashlib
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Any
 
 from ragbench.benchmark import BenchmarkItem, SetFact, StringFact
 from ragbench.client import CallFailed, Model
-from ragbench.entries import EntryScore, StatedEntry, score
+from ragbench.entries import EntryScore, Passage, Settled, StatedEntry, score
 from ragbench.prompts import (
     DECLINED,
+    ENTRIES_CONTEXT_MAX_CHARS,
     ENTRIES_MAX,
     ENTRIES_MAX_TOKENS,
     ENTRIES_REF,
@@ -37,27 +38,61 @@ def fingerprint(item: BenchmarkItem, answer: Row) -> str:
 
 # --- parameter questions -----------------------------------------------------------------------
 
+# What one answer may cost: one call per part, and every value compared. The longest stored answer
+# has 12 parts, the fullest 51 values. An answer over it is not scored, never cut short.
+MAX_SEGMENTS = 60
+MAX_ENTRIES = 500
+
+
+def over_budget(answer: Row, stated: int) -> str | None:
+    """Why the answer is more than is read, if it is."""
+    if (parts := len(answer["segments"])) > MAX_SEGMENTS:
+        return f"the answer has {parts} parts, and at most {MAX_SEGMENTS} are read"
+    if stated > MAX_ENTRIES:
+        return f"the answer states more than {MAX_ENTRIES} values"
+    return None
+
+
 def read_entries(judge: Model, item: BenchmarkItem, answer: Row) -> Row:
     """Every parameter value the answer states, part by part, each paired with the key. A list
     that may not be whole is an error, never a shorter list."""
     ids = [e.id for e in item.entries]
     out: list[Row] = []
+    before: list[str] = []
+    if over := over_budget(answer, 0):
+        raise CallFailed(over)
     for n, segment in enumerate(answer["segments"]):
         if not segment["text"].strip():
             continue
-        found = judge.json(entries_messages(item, segment["text"]), name="parameter_entries",
-                           schema=entries_schema(ids), max_tokens=ENTRIES_MAX_TOKENS, whole=True)
+        if sum(map(len, before)) > ENTRIES_CONTEXT_MAX_CHARS:
+            raise CallFailed("the answer's text before a part does not fit the call")
+        found = judge.json(entries_messages(item, segment["text"], before),
+                           name="parameter_entries", schema=entries_schema(ids),
+                           max_tokens=ENTRIES_MAX_TOKENS, whole=True)
+        before.append(segment["text"])
         found = found["entries"]
         if len(found) >= ENTRIES_MAX or any(
                 e["key"] is not None and e["key"] not in ids for e in found):
             raise CallFailed("the judge's list is full or names an unknown key")
         out += [{"segment": n, "verified": counts(segment), **e} for e in found]
+        if over := over_budget(answer, len(out)):
+            raise CallFailed(over)
     return {"entries": out}
 
 
-def entry_score(item: BenchmarkItem, scored: Row) -> EntryScore:
-    """What the code makes of a stored reading, before a person's rulings."""
-    return score(item, [StatedEntry(**e) for e in scored["entries"]], [])
+def entry_score(item: BenchmarkItem, answer: Row, scored: Row,
+                settled: Iterable[Settled] = ()) -> EntryScore:
+    """What the code makes of a stored reading, whichever version of the prompt it was made with,
+    and of the rulings in `settled`. Every value is first looked for in the part of the answer it
+    was read from. A value the answer repeats is listed once: as a checked part states it, where
+    one does."""
+    passages = [Passage(s["text"]) for s in answer["segments"]]
+    stated = [StatedEntry(**e, written=passages[e["segment"]].states(e["value"] or ""))
+              for e in scored["entries"]]
+    got = score(item, sorted(stated, key=lambda s: not s.verified), settled)
+    got.uncovered = sum(p.uncovered(s for s in stated if s.segment == n)
+                        for n, p in enumerate(passages))
+    return got
 
 
 # --- fact questions ----------------------------------------------------------------------------
@@ -129,12 +164,17 @@ def score_run(run: Run, judge: Model, *, systems: list[str] | None = None,
             raise Stop(f"{name} was scored by {', '.join(sorted(judges))}, not {judge.name}: two "
                        "judges must not mix. Use the same model, or --again (without --items) to "
                        "score all anew")
+        prompts = {r["prompt"] for r in scored.rows.values() if "error" not in r}
+        if prompts - {ref} and (not again or only is not None):
+            raise Stop(f"{name} was read with the prompt {', '.join(sorted(prompts))}, now {ref}: "
+                       "the two must not mix. `report` still scores what is stored; --again "
+                       "(without --items) reads all anew")
         todo = []
         for key, answer in answers.rows.items():
             if key[0] not in items or "error" in answer or answer.get("text_left_out"):
                 continue
             old, mark = scored.rows.get(key), fingerprint(items[key[0]], answer)
-            fits = old and "error" not in old and old["input"] == mark and old["prompt"] == ref
+            fits = old and "error" not in old and old["input"] == mark
             if again or not fits:
                 todo.append((answer, mark))
 

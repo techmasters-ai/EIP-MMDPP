@@ -4,11 +4,13 @@ from __future__ import annotations
 import random
 import statistics
 from collections import Counter, defaultdict
+from dataclasses import replace
 from typing import Any
 
 from ragbench.benchmark import BenchmarkItem
-from ragbench.entries import EntryScore, Settled, StatedEntry, score
-from ragbench.settle import KEY_NAMES, loose, ruling_key, value_key
+from ragbench.entries import EntryScore, Open, Settled, StatedEntry, score
+from ragbench.scoring import entry_score, over_budget
+from ragbench.settle import KEY_NAMES, loose, rulings_of, value_key
 from ragbench.store import GROUPS, Row, Run, Stop, kind_of, text_of
 from ragbench.values import key_text
 
@@ -26,35 +28,53 @@ def _s(value: float | None) -> str:
 
 # --- parameter questions -----------------------------------------------------------------------
 
-def _score(item: BenchmarkItem, scored: Row, rulings: dict) -> EntryScore:
+def _score(item: BenchmarkItem, answer: Row, scored: Row, rulings: dict) -> EntryScore:
     """The code's score; a value it counted as found and a person did not is taken out again."""
     against = [Settled(outcome="to_check", ruling="wrong" if r["verdict"] in (
                    "wrong", "test_file") else "not_a_parameter", **{n: r[n] for n in KEY_NAMES[:-1]})
                for k, r in rulings.items()
                if k[0] == item.id and k[-1] == "to_check" and r["verdict"] != "in_key"]
     try:
-        return score(item, [StatedEntry(**e) for e in scored["entries"]], against)
+        return entry_score(item, answer, scored, against)
+    except ValueError as exc:
+        raise Stop(f"rulings.json: {exc}") from None
+
+
+def _credited(item: BenchmarkItem, stated: StatedEntry, outcome: Open, named: str) -> set[str]:
+    """The key lines an `in_key` ruling finds: the one it names, else the only one that can be
+    meant, never the one the judge paired the value with. None when no single line fits."""
+    ruling = Settled(item.id, stated.parameter, stated.value or "", stated.unit, "in_key",
+                     stated.variant, stated.mode, outcome, named.split(",")[0].strip() or None)
+    try:
+        return set(score(item, [replace(stated, verified=True)], [ruling]).found)
     except ValueError as exc:
         raise Stop(f"rulings.json: {exc}") from None
 
 
 def answer_result(item: BenchmarkItem, answer: Row, scored: Row, rulings: dict) -> Row:
     """One answer's figures after the rulings. A value ruled `true_not_in_key` or
-    `not_a_parameter` counts neither way; one from a test file is counted apart. Without a ruling
-    a value the code calls wrong counts as wrong, and an unsettled one as open."""
-    s = _score(item, scored, rulings)
+    `not_a_parameter` counts neither way; one from a test file is counted apart. Without a ruling,
+    or with an `in_key` one that fits no single line, a value the code calls wrong counts as
+    wrong, and an unsettled one as open."""
+    s = _score(item, answer, scored, rulings)
     key = [e.id for e in item.entries]
     found, wrong, from_test, still_open = set(s.found), [], 0, 0
-    for outcome, entries in (("unsettled", s.unsettled), ("wrong", s.wrong)):
+    for outcome, entries in (*((e.open_as, [e]) for e in s.unsettled), ("wrong", s.wrong)):
         for e in entries:
             k = loose(value_key(item.id, vars(e), outcome))
-            ruling = rulings.get(k) or (
-                rulings.get((*k[:-1], "to_check")) if outcome == "wrong" else None)
+            ruling = rulings.get(k)
+            if ruling is None and outcome == "wrong":  # found by the code, and taken back
+                ruling = rulings.get((*k[:-1], "to_check"))
+                if ruling and ruling["verdict"] not in ("wrong", "test_file"):
+                    ruling = None
             verdict = ruling["verdict"] if ruling else None
-            if verdict == "in_key" and e.verified:
-                named = ruling["entry"].split(",")[0].strip()
-                found |= {named} if named in key else {e.key} if e.key else set()
-            elif verdict == "test_file":
+            if verdict == "in_key":
+                credited = _credited(item, e, outcome, ruling["entry"])
+                if not credited:
+                    verdict = None
+                elif e.verified:
+                    found |= credited
+            if verdict == "test_file":
                 from_test += 1
             elif verdict == "wrong" or (verdict is None and outcome == "wrong"):
                 wrong.append((e.parameter, e.value))
@@ -63,13 +83,14 @@ def answer_result(item: BenchmarkItem, answer: Row, scored: Row, rulings: dict) 
     return {"item": item.id, "repeat": answer["repeat"], "seconds": answer.get("seconds"),
             "share": len(found & set(key)) / len(key), "found": len(found & set(key)),
             "key": len(key), "wrong": sorted({(p, str(v)) for p, v in wrong}),
-            "from_test_files": from_test, "stated": len(scored["entries"]), "open": still_open}
+            "from_test_files": from_test, "stated": len(scored["entries"]), "open": still_open,
+            "uncovered": s.uncovered}
 
 
 def parameters(run: Run) -> Row:
     """The figures per system: `groups` (values, disagree, lists), `no_answer` and `missing`."""
     items, out = run.items(), {}
-    rulings = {ruling_key(r): r for r in run.rulings["values"]}
+    rulings = rulings_of(run)
     read = {(r["system"], r["item"], r["repeat"]): r["verdict"] for r in run.rulings["answers"]}
     for name, system in run.systems.items():
         answers, scored = run.answers(name).rows, run.scored(name).rows
@@ -83,11 +104,12 @@ def parameters(run: Run) -> Row:
                 raise Stop(f"{name}: question {item} is no longer in the question file")
             if items[item].expect_no_answer:
                 no_answer[read.get((name, item, repeat), "error" if "error" in a else "unread")] += 1
-            elif "error" in a or "error" in scored.get((item, repeat), {"error": ""}):
+            elif ("error" in a or "error" in (read_as := scored.get((item, repeat), {"error": ""}))
+                  or over_budget(a, len(read_as["entries"]))):
                 missing += 1
             else:
                 groups[GROUPS[item[0]]].append(
-                    answer_result(items[item], a, scored[item, repeat], rulings))
+                    answer_result(items[item], a, read_as, rulings))
         out[name] = {"label": system["label"], "void": system.get("void"), "missing": missing,
                      "groups": {g: _group(rows) for g, rows in groups.items()},
                      "no_answer": dict(no_answer)}
@@ -106,6 +128,7 @@ def _group(rows: list[Row]) -> Row:
         "wrong_values": sum(len(r["wrong"]) for r in rows),
         "from_test_files": sum(r["from_test_files"] for r in rows),
         "stated": sum(r["stated"] for r in rows), "open": sum(r["open"] for r in rows),
+        "uncovered": sum(r["uncovered"] for r in rows),
         "median_seconds": _median(rows), "rows": rows}
 
 
@@ -147,6 +170,10 @@ def parameters_text(run: Run, data: Row) -> str:
     if still_open := sum(g["open"] for s in counted.values() for g in s["groups"].values()):
         notes.append(f"{still_open} stated values wait for a person (`sheet`): these figures are "
                      "not final. The code's `wrong` counts as wrong until then.")
+    if unread := [f"{s['label']} {n}" for s in counted.values()
+                  if (n := sum(g["uncovered"] for g in s["groups"].values()))]:
+        notes.append("numbers of the answers that stand in no value read from them, in no figure "
+                     "above (a page, a date, or a value the judge left out): " + ", ".join(unread))
     notes += [f"{s['label']}: {s['missing']} answers failed or are not scored"
               for s in counted.values() if s["missing"]]
     notes += [f"{s['label']} is void: {s['void']}" for s in data.values() if s["void"]]

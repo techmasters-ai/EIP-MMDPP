@@ -1,4 +1,4 @@
-# Copied unchanged but for its imports from agentic-mmdp, commit 8084c5de (2026-12-25),
+# Copied unchanged but for its imports from agentic-mmdp, commit 4f2928f1 (2026-12-25),
 # packages/evaluation/src/mmdp_eval/values.py. Do not edit: the stored figures rest on it.
 """Values read from claim text by code (spec §7.3; plan Ruling 6; PR reviews E and round 4).
 

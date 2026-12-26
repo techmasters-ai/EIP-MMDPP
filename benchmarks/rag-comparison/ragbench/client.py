@@ -46,7 +46,8 @@ class Model:
 
     def chat(self, messages: list[dict[str, str]], *, max_tokens: int, temperature: float = 0.0,
              schema: tuple[str, dict] | None = None, whole: bool = False) -> str:
-        """The reply's text. `whole`: a reply cut off at the token limit is an error."""
+        """The reply's text. `whole`: a reply that did not end by itself is an error, as whatever
+        ended it (the token limit, a filter) may have cut it short."""
         body: dict[str, Any] = {"model": self.name, "messages": messages,
                                 "temperature": temperature, "max_tokens": max_tokens}
         if schema:
@@ -60,7 +61,7 @@ class Model:
         except (KeyError, IndexError, TypeError):
             raise CallFailed("the model's reply has no answer in it") from None
         if whole and choice.get("finish_reason") != "stop":
-            raise CallFailed("the reply was cut off")
+            raise CallFailed("the reply did not end normally")
         return text or ""
 
     def json(self, messages: list[dict[str, str]], *, name: str, schema: dict, max_tokens: int,

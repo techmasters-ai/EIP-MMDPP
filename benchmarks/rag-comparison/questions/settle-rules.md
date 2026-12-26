@@ -12,6 +12,8 @@ Each row is one value an answer gave: `stated` (parameter | value unit | variant
 - `not_a_parameter`: no technical parameter of the asked system (a date, a count of events, history, a value of another system that the answer clearly gives as such).
 - `test_file`: wrong, but taken from a document that only the system asked holds, such as a test file. It is counted apart, as the other systems could not make that mistake.
 
+Where `passage` starts with `[THE VALUE IS NOT IN THE TEXT]`, the program does not find the value in what follows, the whole text it was read from. Read that text first: `in_key` or `wrong` only if it does state the value, in whatever form; `not_a_parameter` if it does not.
+
 Look every value up in the documents; do not judge by plausibility or from what you know. The same case gets the same verdict in every row. Put document and page in `reason`, in at most 15 words.
 
 ## answers-a.tsv

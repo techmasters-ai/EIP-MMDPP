@@ -1,4 +1,4 @@
-# Copied from agentic-mmdp, commit 8084c5de (2026-12-25), packages/contracts/src/mmdp_contracts/
+# Copied from agentic-mmdp, commit 4f2928f1 (2026-12-25), packages/contracts/src/mmdp_contracts/
 # benchmark.py; only the imports became the three constants below. Do not edit: the stored
 # figures rest on it.
 """The evaluation harness's benchmark contract (sub-project 10 spec): questions with the facts a

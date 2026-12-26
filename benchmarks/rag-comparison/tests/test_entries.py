@@ -1,10 +1,11 @@
 """The scoring code on the cases that matter: a selection of agentic-mmdp's own tests of it
-(packages/evaluation/tests/test_entries.py, commit 8084c5de, with those of the correction of 2026-12-26)."""
+(packages/evaluation/tests/test_entries.py, commit 4f2928f1)."""
+import dataclasses
 
 import pytest
 
 from ragbench.benchmark import BenchmarkItem, KeyEntry
-from ragbench.entries import EntryScore, Settled, StatedEntry, numbers_agree, score
+from ragbench.entries import EntryScore, Passage, Settled, StatedEntry, numbers_agree, score
 
 DOC = "sa2.pdf"
 
@@ -18,6 +19,10 @@ def item(entries, answer="list", system="Fan Song", id="q1"):
     return BenchmarkItem(id=id, question=f"List every parameter given for the {system}.",
                          capability=["table"], answer=answer, system=system, entries=entries,
                          expected_sources=[{"file_name": DOC}])
+
+
+def few(*entries):
+    return item(entries, answer="values")
 
 
 def stated(parameter, value, unit=None, *, key=None, same=False, segment=1, verified=True,
@@ -409,18 +414,22 @@ def test_a_part_the_key_entry_names_is_not_another_system(system):
                   variant="1S31")
     s = score(PART, [said], [])
     assert (s.found, s.wrong, s.unsettled, s.others) == (["e01"], [], [], [])
+    # the code overrules the judge there, so a person always looks
+    assert [f.reason for f in s.for_a_person] == ["the judge gave it to another system"]
 
 
 @pytest.mark.parametrize("kw", [
     {"system": "1S32 Pat Hand"},  # another designation
     {"system": "Straight Flush"},  # none
     {"system": None},
-    {"system": "1S31", "same": False},  # the judge finds another value
-    {"system": "1S31", "key": None, "same": False},
+    {"system": "1S11", "same": False},
+    # a values item asks for its own parameters only
+    {"system": "1S31", "parameter": "weight", "key": None, "same": False},
     {"system": "1S310"},  # only a whole designation counts
 ])
 def test_any_other_value_of_another_system_stays_its_own(kw):
-    said = stated("peak power", "270", "kW", **{"key": "e01", "same": True, "own": False} | kw)
+    said = stated(**{"parameter": "peak power", "value": "270", "unit": "kW", "key": "e01",
+                     "same": True, "own": False} | kw)
     s = score(PART, [said], [])
     assert (s.found, s.wrong, s.unsettled, s.others) == ([], [], [], [said])
 
@@ -430,11 +439,47 @@ def test_a_key_entry_without_a_variant_makes_no_other_system_the_asked_one():
     assert score(PART, [said], []).others == [said]
 
 
-def test_the_judge_s_word_brings_a_part_s_value_in_but_does_not_confirm_it():
-    said = stated("peak power", "720", "kW", key="e01", same=True, own=False, system="1S31",
+@pytest.mark.parametrize("same", [True, False])
+def test_a_wrong_value_of_a_named_part_is_wrong_whatever_the_judge_says(same):
+    # an answer gave the 1S11 the 1S31's 270 kW: the key says 600
+    said = stated("peak power", "270", "kW", key="e01", same=same, own=False,
+                  system="1S11 radar component", variant="1S11")
+    s = score(L08, [said], [])
+    assert (s.found, s.wrong, s.others) == ([], [said], [])
+
+
+def test_a_right_value_of_a_named_part_the_judge_doubts_is_found_and_listed():
+    said = stated("peak power", "600", "kW", key="e01", same=False, own=False, system="1S11",
+                  variant="1S11", mode="acquisition, each of two MTI channels")
+    s = score(L08, [said], [])
+    assert (s.found, s.wrong) == (["e01"], [])
+    assert [f.reason for f in s.for_a_person] == [
+        "the judge found it different; the judge gave it to another system"]
+
+
+def test_a_ruling_confirms_a_value_the_code_took_from_another_system():
+    said = stated("peak power", "270", "kW", key="e01", same=True, own=False, system="1S31",
                   variant="1S31")
-    s = score(PART, [said], [])
-    assert (s.found, s.wrong) == ([], [said])
+    ruled = Settled("q1", "peak power", "270", "kW", "in_key", variant="1S31", outcome="to_check")
+    s = score(PART, [said], [ruled])
+    assert (s.found, s.for_a_person) == (["e01"], [])
+
+
+@pytest.mark.parametrize(("asked", "parameter", "system"), [
+    (0, "gyro type", "1S11 radar component"),  # a list asks for everything
+    (0, "peak power", "1S31"),
+    (1, "peak power", "1S31"),  # a values item for its own parameters
+])
+def test_an_unpaired_value_of_a_named_part_waits(asked, parameter, system):
+    said = stated(parameter, "7", None, own=False, system=system)
+    s = score([L08, PART][asked], [said], [])
+    assert (s.unsettled, s.others) == ([said], [])
+
+
+@pytest.mark.parametrize("system", ["1S32 Pat Hand", "Low Blow", None])
+def test_an_unpaired_value_of_no_part_is_counted_apart(system):
+    said = stated("gyro type", "7", None, own=False, system=system)
+    assert score(L08, [said], []).others == [said]
 
 
 def test_an_unpaired_entry_waits_and_keeps_the_answer_incomplete():
@@ -619,7 +664,7 @@ def test_the_key_s_names_in_another_spelling_need_no_person(asked, parameter, va
 @pytest.mark.parametrize(("parameter", "value", "unit", "names", "key"), [
     ("scan rate", "828-1,440", "Hz", {"variant": "Fan Song C/E; G band", "mode": "search"}, "e02"),
     ("scan rate", "828-1,440", "Hz", {}, "e02"),
-    ("deploy/stow time", "1.5 x 7.5", None, {}, "e12"),
+    ("deploy/stow time", "1.5 x 7.5", "min", {}, "e12"),
     ("Deploy/Stow Time", "1.5 x 7.5", "°", {"variant": "Fan Song C/E"}, "e12"),
 ])
 def test_a_value_under_another_parameter_of_the_key_is_wrong(parameter, value, unit, names, key,
@@ -634,3 +679,162 @@ def test_a_value_under_another_parameter_of_the_key_is_wrong(parameter, value, u
 def test_a_missing_or_unread_unit_waits(value, unit, same):
     said = stated("peak power", value, unit, key="e35", same=same, mode="acquisition radar")
     assert outcome(L04, said) == ([], "unsettled")
+
+
+@pytest.mark.parametrize("same", [True, False])
+@pytest.mark.parametrize(("key", "said"), [
+    (("10", "km"), ("7", None)), (("10", "km"), ("7", "klicks")), (("10", "MW"), ("7", "mw")),
+    (("10 - 20", "km"), ("7", None)), (("15.5 - 17.0", "Hz"), ("828-1,440", None)),
+    (("10 km - 15000 m", None), ("2 - 6", None)), (("10", "km"), ("-7", None)),
+    (("up to 10", "km"), ("over 7", None))])
+def test_a_number_without_a_readable_unit_waits_whatever_it_is(key, said, same):
+    asked = few(entry("e1", "range", *key), entry("e2", "PRF", "7", "Hz", mode="search"))
+    for names in ({}, {"parameter": "PRF"}, {"mode": "search"}):
+        said_as = stated(**{"parameter": "range", "value": said[0], "unit": said[1], "key": "e1",
+                            "same": same} | names)
+        assert outcome(asked, said_as) == ([], "unsettled")
+
+
+BY_MODE = few(entry("search", "polarization", "linear", mode="search"),
+              entry("track", "polarization", "circular", mode="track"))
+BY_NAME = few(entry("s2", "search polarization", "linear"),
+              entry("t2", "track polarization", "circular"))
+
+
+def in_key(asked, said, key=None):
+    """What an `in_key` ruling on `said` finds, and whether it was applied."""
+    before = score(asked, [said], [])
+    assert before.found == []
+    s = score(asked, [said], [Settled(
+        "q1", said.parameter, said.value, said.unit, "in_key", said.variant, said.mode,
+        outcome="wrong" if before.wrong else "unsettled", key=key)])
+    if not s.found:  # the code's outcome stands
+        assert (s.wrong, s.unsettled) == (before.wrong, before.unsettled)
+    assert [r.applied for r in s.ruled] == [bool(s.found)]
+    assert [r.credited for r in s.ruled] == [s.found[0] if s.found else None]
+    return s.found
+
+
+@pytest.mark.parametrize(("asked", "parameter", "mode", "paired", "found"), [
+    (BY_MODE, "polarization", "track", "search", "track"),
+    (BY_NAME, "track polarization", None, "s2", "t2")])
+def test_an_in_key_ruling_credits_the_line_the_answer_names_not_the_paired_one(
+        asked, parameter, mode, paired, found):
+    said = stated(parameter, "circularly polarized", key=paired, mode=mode)
+    assert in_key(asked, said) == [found]
+
+
+def test_an_in_key_ruling_on_a_line_that_cannot_be_told_needs_its_id():
+    said = stated("polarization", "slanted", key="search")
+    assert in_key(BY_MODE, said) == []  # search or track: the judge's pairing does not decide
+    assert in_key(BY_MODE, said, key="track") == ["track"]
+
+
+def test_an_in_key_ruling_is_not_drawn_between_a_value_and_a_name():
+    # the value is the search line's, the mode the track line's
+    said = stated("polarization", "linear", key="search", mode="track")
+    assert in_key(BY_MODE, said) == []
+
+
+def test_an_in_key_ruling_credits_no_line_with_another_number_unless_it_names_it():
+    asked = few(entry("e1", "range", "10", "km"))
+    assert in_key(asked, stated("range", "7", key="e1")) == []
+    assert in_key(asked, stated("range", "7", key="e1"), key="e1") == ["e1"]
+
+
+def test_a_named_line_the_key_gives_twice_is_found_twice():
+    # one value given on two lines: whoever states it states both
+    asked = few(entry("e1", "range", "10", "km"), entry("e2", "range", "10000", "m"))
+    said = stated("reach of it", "10", "km")
+    asked_for = item([*asked.entries, *FAN_SONG.entries[:3]])
+    assert in_key(asked_for, said, key="e1") == ["e1", "e2"]
+
+
+def test_a_ruling_names_a_line_of_the_key_and_only_with_in_key():
+    for ruling, key in (("in_key", "nosuch"), ("wrong", "scan_rate")):
+        with pytest.raises(ValueError, match="key"):
+            score(FAN_SONG, [], [Settled("q1", "p", "1", None, ruling, key=key)])
+    with pytest.raises(ValueError, match="two different rulings"):
+        score(FAN_SONG, [], [Settled("q1", "p", "1", None, "in_key", key=key)
+                             for key in ("scan_rate", "deploy")])
+
+
+@pytest.mark.parametrize(("value", "text"), [
+    ("828-1,440", "PRF: 828 \u2013 1440 Hz"), ("1440", "at **1,440** Hz"), ("32000", "32 000 m"),
+    ("0.72", "0,72 m"), ("5e-7", "0.5 \u00d7 10\u207b\u2076 s"),
+    ("10^-13", "10\u207b\u00b9\u00b3 W"),
+    ("1.0", "1 MW"), ("1234567890123", "1,234,567,890,123 Hz"),
+    ("three", "3 stages"), ("3", "Three stages"), ("7.5", "7\u00bd degrees"),
+    ("\u00b15", "\u00b1 5 degrees"), ("-5 to 75", "from -5\u00b0 to +75\u00b0"),
+    ("5", "- 5 missiles"),
+    ("110", "page 13\n110 km"), ("110", "page 13 110 km"), ("1.5 x 7.5", "| 1.5 | 7.5 |"),
+    ("C-Pol", "it is c pol."), ("X bands", "an X-band radar"), ("AK-20F", "fuel: AK\u201120F"),
+    ("linearly polarised", "Linearly polarized feed"),
+    ("14 tubes of NMF-2", "14 pipes"),  # the numbers decide where there are any
+])
+def test_a_value_that_stands_in_the_text(value, text):
+    assert Passage(text).states(value)
+
+
+@pytest.mark.parametrize(("value", "text"), [
+    ("50", "range: 90 km"), ("50", "range: 150 km"), ("50", "0.50 km, 5.0 km and 500 km"),
+    ("5-75", "from 5 km"), ("5", "at -5 degrees"), ("-5", "at 5 degrees"),
+    ("1234567890124", "at 1234567890123 Hz"), ("0.1234567890123", "0.1234567890124 s"),
+    ("9" * 40, "9" * 39 + "8"),
+    ("36", "the 9S36 radar"), ("circular", "linearly polarised"), ("solid fuel", "liquid fuel"),
+    ("1", ""), ("pesa", ""), ("13110", "page 13\n110 km")])
+def test_a_value_that_does_not_stand_in_the_text(value, text):
+    assert not Passage(text).states(value)
+
+
+@pytest.mark.parametrize("kw", [
+    {}, {"same": True}, {"key": None}, {"value": "864.2"}, {"own": False, "system": "Low Blow"},
+    {"verified": False}])
+def test_a_value_not_in_the_text_is_unsettled_never_found_and_never_wrong(kw):
+    said = dataclasses.replace(perfect(FAN_SONG.entries[2]), written=False, **kw)
+    s = score(FAN_SONG, [said], [])
+    assert (s.found, s.wrong, s.others, listed(s)) == ([], [], [], [])
+    assert s.unsettled == [said] and not s.complete
+
+
+def test_a_ruling_on_a_value_not_in_the_text_is_its_own():
+    said = dataclasses.replace(perfect(FAN_SONG.entries[2]), written=False)
+    args = ("q1", "scan rate", "15.5 - 17.0", "Hz")
+    for other in ("unsettled", "wrong", "to_check"):  # given where an answer does state it
+        s = score(FAN_SONG, [said], [Settled(*args, "in_key", outcome=other)])
+        assert (s.found, s.unsettled, s.ruled) == ([], [said], [])
+    s = score(FAN_SONG, [said], [Settled(*args, "in_key", outcome="not_in_text")])
+    assert (s.found, s.unsettled) == (["scan_rate"], [])
+    s = score(FAN_SONG, [said], [Settled(*args, "not_a_parameter", outcome="not_in_text")])
+    assert (s.found, s.unsettled, s.wrong) == ([], [], [])
+
+
+def test_an_entry_from_before_the_text_check_scores_as_it_did():
+    fields = {k: v for k, v in vars(perfect(FAN_SONG.entries[2])).items() if k != "written"}
+    assert score(FAN_SONG, [StatedEntry(**fields)], []).found == ["scan_rate"]
+
+
+@pytest.mark.parametrize(("text", "said", "count"), [
+    ("PRF: 828-1,440 Hz; range 90 km", [("prf", "828-1440")], 1),
+    ("PRF: 828-1,440 Hz; range 90 km", [("prf", "828-1440"), ("range", "90")], 0),
+    ("Range 90 km against a 1 m\u00b2 target, one of two", [("range", "90")], 1),
+    ("90 km here and 90 km there", [], 1), ("1. The 9S36\n2. The S-75", [], 0),
+    ("range 32 000 m", [("range", "32,000")], 0)])
+def test_numbers_no_entry_covers_are_counted(text, said, count):
+    assert Passage(text).uncovered([stated(p, v) for p, v in said]) == count
+
+
+@pytest.mark.parametrize("flip", [False, True])
+def test_of_two_rulings_that_cover_a_value_the_first_one_counts(flip):
+    # 13 km is 8 mi and 8.1 mi, which are two values
+    rulings = [Settled("q1", "range", "8", "mi", "wrong"),
+               Settled("q1", "range", "8.1", "mi", "not_a_parameter")]
+    said = stated("range", "13", "km")
+    s = score(FAN_SONG, [said], rulings[::-1] if flip else rulings)
+    assert [r.ruling for r in s.ruled] == [rulings[flip].ruling]
+
+
+@pytest.mark.parametrize("value", ["9" * 307, "9" * 400, "0", "0." + "0" * 400 + "1"])
+def test_a_value_of_any_size_has_its_place(value):
+    said = stated("altitude", value, "km")
+    assert score(FAN_SONG, [said, said], []).unsettled[0] == said

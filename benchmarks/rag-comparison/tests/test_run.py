@@ -5,9 +5,10 @@ import json
 import httpx
 import pytest
 
-from ragbench import client, systems
+from ragbench import client, scoring, systems
 from ragbench.__main__ import main
 from ragbench.report import parameters
+from ragbench.settle import doubtful
 from ragbench.store import Lines, Run, Stop
 
 ENV = {"EIP_URL": "http://eip.test/v1", "AGENTIC_URL": "http://agentic.test",
@@ -29,6 +30,7 @@ class Servers:
     def __init__(self):
         self.asked = []
         self.judged = []  # the entries the judge returns next
+        self.end = "stop"  # how the model's replies end
         self.fail = 0  # this many of the next calls fail
 
     def __call__(self, method, url, *, headers=None, params=None, json=None, timeout=None):
@@ -51,7 +53,7 @@ class Servers:
                 name = json["response_format"]["json_schema"]["name"]
                 text = client.json.dumps({"entries": self.judged} if name == "parameter_entries"
                                          else {"verdict": "states", "reason": "r"})
-            return reply({"choices": [{"finish_reason": "stop", "message": {"content": text}}]})
+            return reply({"choices": [{"finish_reason": self.end, "message": {"content": text}}]})
         if url.endswith("/search"):
             return reply({"run_id": "run_1"}, 202)
         if url.endswith("/status"):
@@ -311,4 +313,105 @@ def test_two_readers_share_some_values(tmp_path, capsys):
     write_sheet(run, readers=2)
     ids = [{r["id"] for r in csv.DictReader((tmp_path / "sheet" / f"values-{w}.tsv").open(
         encoding="utf-8", newline=""), delimiter="\t")} for w in "ab"]
-    assert (len(ids[0] | ids[1]), len(ids[0] & ids[1])) == (394 + 130, 60)
+    assert (len(ids[0] | ids[1]), len(ids[0] & ids[1])) == (413 + 130, 60)
+
+
+def scored_one(servers, tmp_path, segments, *judged):
+    """The run of one answer to v01, after `score`; `judged`: the entries read in every part."""
+    main(answers_file(tmp_path, [{"item": "v01", "segments": [
+        {"kind": "claim", "text": t} for t in segments]}]))
+    servers.judged = list(judged)
+    main(["score", str(tmp_path / "run")])
+    return Run(tmp_path / "run")
+
+
+def values(run):
+    return parameters(run)["mine"]["groups"]["values"]
+
+
+RIGHT = stated(value="1750-3500", mode="search", key="e01", same=True)
+
+
+def test_a_value_the_answer_does_not_state_is_neither_found_nor_wrong(servers, tmp_path, capsys):
+    run = scored_one(servers, tmp_path, ["The PRF is 900 Hz in search"], RIGHT,
+                     stated(value="99", mode="track", key="e02"))
+    group = values(run)
+    assert (group["share"], group["wrong_values"], group["open"], group["uncovered"]) == (0, 0, 2, 1)
+    assert "stand in no value read" in report_of(run.folder, capsys)
+    main(["sheet", str(run.folder)])
+    path = run.folder / "sheet" / "values-a.tsv"
+    assert "[THE VALUE IS NOT IN THE TEXT] The PRF is 900 Hz in search" in path.read_text()
+    fill(path, lambda r: {"verdict": "not_a_parameter"})
+    main(["settle", str(run.folder)])
+    run = Run(run.folder)
+    assert {r["outcome"] for r in run.rulings["values"]} == {"not_in_text"}
+    assert (values(run)["share"], values(run)["wrong_values"], values(run)["open"]) == (0, 0, 0)
+
+
+def test_a_value_is_looked_for_in_its_own_part(servers, tmp_path):
+    run = scored_one(servers, tmp_path, ["PRF 1750-3500 Hz in search", "It is a radar"], RIGHT)
+    assert (values(run)["share"], values(run)["open"]) == (0.5, 1)
+
+
+def test_the_judge_reads_a_part_with_the_text_before_it(servers, tmp_path):
+    scored_one(servers, tmp_path, ["In search:", " ", "PRF 1750-3500 Hz", "Good."])
+    title = 'title="text before the passage">\n'
+    sent = [a[4]["messages"][1]["content"] for a in servers.asked]
+    assert [s.count(title) for s in sent] == [0, 1, 2]
+    assert title + "In search:\n" in sent[1] and 'title="passage">\nPRF 1750' in sent[1]
+
+
+def test_an_in_key_ruling_credits_a_line_it_names_or_the_only_one_that_fits(servers, tmp_path):
+    # the judge pairs the value with e01, but nothing in the answer says which line it is
+    odd = stated(value="7", key="e01")
+    run = scored_one(servers, tmp_path, ["PRF 7 Hz"], odd)
+    ruling = {k: odd[k] for k in ("parameter", "value", "unit", "variant", "mode")} | {
+        "item": "v01", "outcome": "wrong", "verdict": "in_key", "reason": ""}
+
+    def ruled(*entries):
+        run.rulings["values"] = [ruling | {"entry": e} for e in entries]
+        group = values(run)
+        return group["share"], group["wrong_values"], group["open"]
+    assert ruled() == ruled("") == (0, 1, 1)
+    assert ruled("e02") == (0.5, 0, 0)
+    assert ruled("", "e02") == (0, 1, 1)  # of two rulings on a value the first in the file counts
+    with pytest.raises(Stop, match="key entry"):
+        ruled("e99")
+
+
+def test_an_answer_over_the_budget_is_not_scored(servers, tmp_path, capsys):
+    run = scored_one(servers, tmp_path, ["PRF 1750-3500 Hz"] * (scoring.MAX_SEGMENTS + 1), RIGHT)
+    assert servers.asked == []
+    assert "at most 60" in run.scored("mine").rows["v01", 1]["error"]
+    assert "1 answers failed or are not scored" in report_of(run.folder, capsys)
+
+
+def test_an_answer_with_too_many_values_is_not_scored(servers, tmp_path):
+    run = scored_one(servers, tmp_path, ["PRF 1750-3500 Hz"] * 8, *[RIGHT] * 79)
+    assert len(servers.asked) == scoring.MAX_ENTRIES // 79 + 1  # and nothing is asked in vain
+    assert "more than 500" in run.scored("mine").rows["v01", 1]["error"]
+
+
+def test_a_stored_reading_is_held_to_the_budget_too(servers, tmp_path, monkeypatch):
+    run = scored_one(servers, tmp_path, ["PRF 1750-3500 Hz"] * 2, RIGHT)
+    monkeypatch.setattr(scoring, "MAX_ENTRIES", 1)
+    assert (parameters(run)["mine"]["missing"], doubtful(run)) == (1, {})
+
+
+@pytest.mark.parametrize("end", ["length", "content_filter", None])
+def test_a_reply_that_did_not_end_by_itself_is_no_reading(servers, tmp_path, end):
+    servers.end = end
+    run = scored_one(servers, tmp_path, ["PRF 1750-3500 Hz"], RIGHT)
+    assert run.scored("mine").rows["v01", 1]["error"] == "the reply did not end normally"
+
+
+def test_readings_of_two_prompt_versions_do_not_mix(servers, tmp_path, capsys):
+    run = scored_one(servers, tmp_path, ["PRF 1750-3500 Hz"], RIGHT)
+    path = run.folder / "scored" / "mine.jsonl"
+    path.write_text(path.read_text().replace("eval_entries@2", "eval_entries@1"))
+    main(answers_file(tmp_path, [{"item": "v02", "text": "7"}]))
+    assert main(["score", str(run.folder)]) == 2
+    assert "--again" in capsys.readouterr().err
+    assert values(Run(run.folder))["share"] == 0.5  # what is stored is scored all the same
+    assert main(["score", str(run.folder), "--again"]) == 0
+    assert {r["prompt"] for r in run.scored("mine").rows.values()} == {"eval_entries@2"}

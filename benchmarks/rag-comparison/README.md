@@ -10,36 +10,36 @@ In December 2026 two document-search systems, EIP-MMDPP and agentic-mmdp, were a
 |---|---|---|---|---|---|---|---|
 | EIP Basic | 0.90 | 51 of 60 | 0.58 | 0.40 | 6 | 9 of 9 | 4 / 8 |
 | EIP Hybrid | 0.78 | 42 of 60 | 0.52 | 0.26 | 3 | 6 of 9 | 10 / 10 |
-| Simple search (offline trial) | 0.83 | 45 of 60 | 0.73 | 0.57 | 9 | 9 of 9 | 2 / 13 |
-| agentic-mmdp, thorough | 0.74 | 36 of 60 | 0.67 | 0.29 | 27 | 2 of 9 | 218 / 142 |
+| Simple search (offline trial) | 0.83 | 45 of 60 | 0.73 | 0.57 | 10 | 9 of 9 | 2 / 13 |
+| agentic-mmdp, thorough | 0.74 | 36 of 60 | 0.67 | 0.29 | 28 | 2 of 9 | 218 / 142 |
 | agentic-mmdp, fast | 0.75 | 39 of 60 | 0.42 | 0.16 | 8 | 4 of 9 | 60 / 52 |
-| EIP Global | 0.04 | 0 of 60 | 0.20 | 0.13 | 9 | 9 of 9 | 44 / 52 |
-| EIP System Dossier | 0.09 | 0 of 60 | 0.20 | 0.06 | 24 | 9 of 9 | 1 / 2 |
+| EIP Global | 0.05 | 0 of 60 | 0.22 | 0.13 | 11 | 9 of 9 | 44 / 52 |
+| EIP System Dossier | 0.10 | 0 of 60 | 0.20 | 0.06 | 24 | 9 of 9 | 1 / 2 |
 | agentic-mmdp, graph only | void: a fault left all 120 answers empty | | | | | | |
 
 *Share found*: how much of the answer key an answer states. *Fully right*: all of it, and nothing wrong. Read "How the scoring works" before you compare two rows. These are the figures as corrected on 26 December:
 
 ### Correction of 26 December
 
-**What.** Question v17 asks about the 1S31 radar, but the key's field `system` named the larger 1S91 Straight Flush, of which the 1S31 is a part. The field was too wide.
+**What was wrong.** Question v17 asks about the 1S31 radar, but the key's field `system` named the larger 1S91 Straight Flush, of which the 1S31 is a part. So the judge took values given for "the 1S31" as another system's, and they counted neither way, for every system asked. The same happened to some values in l08, l03 and d03.
 
-**Why it mattered.** The judge therefore marked right answers about "the 1S31" as values of another system, and they counted neither way, for every system asked. The same happened to some values of the 1S31 and the 1S11 in list l08, and to a few in l03 and d03.
+**The rule now, the same for all.** A value given to another system belongs to the question if the system it names holds a designation, such as `1S31`, of the own variant of the key line it is paired with. The code then checks it like any other, so it can be right or wrong; when it is found, a person should look at it too. A value paired with no line waits for a person if it names a part any line is about.
 
-**The rule now, the same for all.** A value given to another system still belongs to the question if the judge found it equal to a line of the key and the system it names holds a designation of that line's own variant. The code then checks it like any other value.
+**The figures**, first published → now, where they moved:
 
-**How much.** The order of the systems stays the same, as nearly all gain from the same question; the number of answers with a wrong value stays the same.
+| | Values: share | fully right | Disagree: share | Lists: share | Answers with a wrong value |
+|---|---|---|---|---|---|
+| EIP Basic | 0.85 → 0.90 | 48 → 51 | 0.58 | 0.40 | 6 |
+| EIP Hybrid | 0.72 → 0.78 | 39 → 42 | 0.52 | 0.26 | 3 |
+| Simple search | 0.78 → 0.83 | 42 → 45 | 0.73 | 0.57 | 9 → 10 |
+| agentic-mmdp, thorough | 0.69 → 0.74 | 33 → 36 | 0.67 | 0.28 → 0.29 | 27 → 28 |
+| agentic-mmdp, fast | 0.70 → 0.75 | 36 → 39 | 0.42 | 0.16 | 8 |
+| EIP Global | 0.03 → 0.05 | 0 | 0.18 → 0.22 | 0.12 → 0.13 | 9 → 11 |
+| EIP System Dossier | 0.07 → 0.10 | 0 | 0.20 | 0.06 | 24 |
 
-| | Values: share | fully right | Disagree: share | Lists: share |
-|---|---|---|---|---|
-| EIP Basic | 0.85 → 0.90 | 48 → 51 | 0.58 | 0.40 |
-| EIP Hybrid | 0.72 → 0.78 | 39 → 42 | 0.52 | 0.26 |
-| Simple search | 0.78 → 0.83 | 42 → 45 | 0.73 | 0.57 |
-| agentic-mmdp, thorough | 0.69 → 0.74 | 33 → 36 | 0.67 | 0.28 → 0.29 |
-| agentic-mmdp, fast | 0.70 → 0.75 | 36 → 39 | 0.42 | 0.16 |
-| EIP Global | 0.03 → 0.04 | 0 | 0.18 → 0.20 | 0.12 → 0.13 |
-| EIP System Dossier | 0.07 → 0.09 | 0 | 0.20 | 0.06 |
+The rule brought in 20 values without a ruling. Seven took the readers' ruling on the same value; the other 13 were settled from the documents by a model that knew which system had given each. Nine of those are ranges, altitudes and a speed of the missile that agentic-mmdp's thorough search gave to the radar in l02: wrong. Every ruling added later is marked in `rulings.json` (`note`).
 
-`questions/parameters-v2.yaml` is version 2 of the key, with v17's field put right; new runs ask it by default. The stored readings were made with version 1, which stays as it was, and are scored with the rule. One ruling was carried over for this: Global's 66 km in d03, which the readers had accepted with the missile's names in another order (`note` in `rulings.json`).
+`questions/parameters-v2.yaml` is version 2 of the key, with v17's field put right; new runs ask it by default. The stored readings were made with version 1 of the key, which stays as it was.
 
 The other comparisons, each with its own report (commands below):
 
@@ -47,7 +47,7 @@ The other comparisons, each with its own report (commands below):
 - **The same questions, before and after EIP's reranker fix, 25 December:** with 30 passages Basic went from 57 to 77 right of 120, Hybrid from 63 to 69.
 - **The stored graphs, 25 December:** 480 stored facts looked up in the documents, and the 363 values of the key's lists looked up in both graphs. Of EIP's 213 numeric values 45 % are right and 43 % wrong (without one repeated mass of 200 kg: 61 % and 22 %); of agentic-mmdp's 151, 54 % are right and 4 % wrong. Of the 363 values, EIP's graph holds 43 in full, agentic-mmdp's 49.
 
-`report` on the stored files gives the figures published at the time for the first comparison, the reranker rerun with its intervals, and the graphs, and the corrected figures for the parameter questions. The tests check this. Before the correction the scoring code was also compared with the original answer by answer: for the 666 scored answers in the first published table every value ended in the same place.
+`report` on the stored files gives the figures published at the time for the first comparison, the reranker rerun with its intervals, and the graphs, and the corrected figures for the parameter questions. The tests check this. The judge's readings are stored too. They were made with version 1 of its prompt (`eval_entries@1`), and the scoring code here reads them as it reads new ones, which are made with version 2 (`eval_entries@2`).
 
 ## Setup
 
@@ -56,7 +56,7 @@ From this folder, with the repository's own Python environment (it has `httpx`, 
 ```bash
 cd benchmarks/rag-comparison
 source ../../.venv/bin/activate
-python -m pytest                                          # no network, about 20 s
+python -m pytest                                          # no network, under a minute
 python -m ragbench report results/2026-12-25/parameters   # also: facts, facts-reranker, graph
 ```
 
@@ -81,7 +81,7 @@ python -m ragbench ask runs/january agentic-fast
 
 The systems: `eip-basic`, `eip-hybrid`, `eip-global`, `eip-dossier`, `agentic-thorough`, `agentic-fast`, `agentic-graph`, `simple-search`, and `file` for answers you already have. Three answers per question is the default (`--repeats`). To try it out first: `--items v01,l07 --repeats 1`. One question is asked at a time unless you say `--concurrency 2`. In the stored runs all 120 questions took, added up, 12 minutes for EIP Basic, 1.7 hours for Global and 6.5 hours for agentic-mmdp's thorough search.
 
-**3. Score.** The judge model reads each answer once; this can be stopped and repeated too. In a trial three answers took 45 s.
+**3. Score.** The judge model reads each answer once; this can be stopped and repeated too. In a trial three answers took 45 s. Readings of two judges or of two versions of the prompt do not mix: `score` refuses, unless you let it read a system's answers all anew with `--again`. So it refuses the stored parameter runs, which need no new reading.
 
 ```bash
 python -m ragbench score runs/january
@@ -111,10 +111,11 @@ For the fact questions add `--questions facts-v1` to `ask`; the first comparison
 
 **Parameter questions.**
 
-1. The judge model splits an answer into single statements (parameter, value, unit, variant, mode) and pairs each with a line of the key. It is told not to use what it knows.
-2. Code then decides. It compares the numbers after converting units: a value may be rounded, never changed. It also compares the names of parameter, variant and mode. A value that belongs to another variant is wrong, whatever the judge says.
+1. The judge model splits an answer into single statements (parameter, value, unit, variant, mode) and pairs each with a line of the key. It is told not to use what it knows. An answer in several parts is read part by part, and since version 2 of the prompt each part with the text before it, which may say whose values follow. For an answer in one text, as EIP's are, nothing changes but the prompt. A reply that did not end by itself, or an answer of more than 60 parts or 500 values, is an error, never a shorter list.
+2. Code then decides. A value must stand in the text it was read from: its numbers, digit by digit, or its words if it has none. If it does not, it is `not_in_text`: never found and never wrong, until a person reads the answer. The code compares the numbers after converting units: a value may be rounded, never changed. A number without a unit the code can read is never compared with one the key gives in a unit; it waits. The code also compares the names of parameter, variant and mode. A value that belongs to another variant is wrong, whatever the judge says.
 3. What the code cannot decide is `unsettled` and waits for a person. So does everything it calls `wrong`: in the first six systems' runs 70 of 111 such values turned out not to be wrong.
-4. A person's ruling stands above the code's. A value the documents give but the key lacks counts neither way.
+4. A person's ruling stands above the code's, for that outcome of the code only; of two on one value the first in `rulings.json` counts. The ruling `in_key` credits the key line it names, or without a name the only one that fits; if none or several do, the value stays open. A value the documents give but the key lacks counts neither way.
+5. `report` also counts the numbers of the answers that stand in no value read from them: pages, dates, or values the judge left out. They are in no figure.
 
 When the stored runs were judged, 392 doubtful values of the first six systems were ruled on by two readers, along with 130 of the 443 values the code had accepted only with a remark. All 130 were right. On 60 cases both read, they agreed on 57. These two readers were models, not people; they looked every value up in the documents and did not know which system had answered.
 
@@ -123,7 +124,7 @@ When the stored runs were judged, 392 doubtful values of the first six systems w
 **Limits: read these before you quote a figure.**
 
 - **An answer could try to steer the judge.** For the parameter questions the answer stands in a marked block and code confirms each number. The prompt for the fact questions is the original one, without such a block, so that new scores compare with the stored ones; do not use it to rank systems whose answers you do not trust.
-- The judge is a model (Gemma 4 31B in the stored runs), the same one that wrote most of the answers. Another judge gives other readings, so `ragbench` refuses to mix two judges for one system. Compare runs scored by the same one.
+- The judge is a model (Gemma 4 31B in the stored runs), the same one that wrote most of the answers. Another judge gives other readings, so `ragbench` refuses to mix two judges for one system. Compare runs scored by the same one, with the same version of the prompt.
 - **What counts as found differs.** agentic-mmdp checks its statements against the documents, and only checked ones count. EIP and the simple search check nothing, so their whole text counts. A wrong value counts wherever it stands.
 - **Test files.** agentic-mmdp also held files of its own tests, one with a made-up range chart. Wrong values it took from there (11 in thorough, 7 in fast) are shown apart as "from test files", as EIP could not make that mistake.
 - **Times are not measured alike.** For EIP and the simple search: from the question to the finished answer, on the asking side, including the model that writes the answer. For agentic-mmdp: its own server's clock, without the wait for a free place (`waited_seconds` in new runs is the asking side's time). The System Dossier's times leave out building the dossier. The servers were also in use by others.
@@ -189,7 +190,7 @@ A system that marks which of its statements it has checked gives `segments` in p
 | `questions/facts-v1.yaml` | the 40 fact questions with their facts |
 | `questions/documents.json` | the documents, and what only agentic-mmdp held |
 | `questions/reading-task.md`, `settle-rules.md` | the task of the key's readers; the rules for doubtful values |
-| `ragbench/` | the program. `entries.py`, `values.py`, `benchmark.py` and the texts in `prompts.py` are copies from agentic-mmdp, commit `8084c5de`, `entries.py` with the correction of 26 December; do not edit them |
+| `ragbench/` | the program. `entries.py`, `values.py`, `benchmark.py` and the texts in `prompts.py` are copies from agentic-mmdp, commit `4f2928f1`; do not edit them |
 | `results/2026-12-25/<comparison>/` | our runs, in the form below |
 | `tests/` | the scoring on the cases that matter, the published figures, a whole run with stubs |
 
@@ -200,7 +201,7 @@ A run's folder:
 | `run.json` | the question file and, for each system, its settings. `void`: why it does not count |
 | `answers/<system>.jsonl` | `item`, `repeat`, `seconds`, `segments` (`kind`, `text`); where known `search_seconds`, `passages` (how many), `found` (which), `state`, `stop_reason` |
 | `scored/<system>.jsonl` | the judge's reading: `entries` (each with the `segment` it stands in, `verified`: may count as found, `own`: given to the asked system, `key`: the line it was paired with, `same`: the judge finds them equal), or `facts` and `grade`; `input` is a checksum of question and answer |
-| `rulings.json` | `values`: a ruling per stated value, with the reason and, where two read it, the other reader's; `answers`: rulings on whole answers |
+| `rulings.json` | `values`: a ruling per stated value and outcome of the code (`unsettled`, `not_in_text`, `wrong`, `to_check`), with the reason and, where two read it, the other reader's; `answers`: rulings on whole answers |
 | `side-by-side.md` | made by `report --answers` |
 
 `results/2026-12-25/graph/` has its own form, described at the top of `ragbench/graph.py`, and the rules its two readers had.

@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from ragbench.benchmark import BenchmarkItem
-from ragbench.scoring import entry_score
+from ragbench.scoring import entry_score, over_budget
 from ragbench.store import ROOT, Row, Run, Stop, kind_of, text_of
 from ragbench.values import key_text
 
@@ -43,21 +43,31 @@ def ruling_key(ruling: Row) -> ValueKey:
     return loose(tuple(ruling[n] for n in KEY_NAMES))
 
 
+def rulings_of(run: Run) -> dict[ValueKey, Row]:
+    """The run's rulings on values. Of two on one value the first in the file counts."""
+    out: dict[ValueKey, Row] = {}
+    for r in run.rulings["values"]:
+        out.setdefault(ruling_key(r), r)
+    return out
+
+
 def doubtful(run: Run) -> dict[ValueKey, Row]:
     """Every distinct value the code did not settle by itself, with how many answers give it.
-    `unsettled` and `wrong` ones decide the figures; `to_check` ones counted as found, but not on
-    the code's word alone."""
+    `unsettled` ones, `not_in_text` ones (unsettled, as the answer's text does not have them) and
+    `wrong` ones decide the figures; `to_check` ones counted as found, but not on the code's word
+    alone."""
     items, out = run.items(), {}
     for name, system in run.systems.items():
         if system.get("void"):
             continue
         answers = run.answers(name).rows
         for key, scored in run.scored(name).rows.items():
-            if "error" in scored:
+            if "error" in scored or over_budget(answers[key], len(scored["entries"])):
                 continue
-            s = entry_score(items[key[0]], scored)
+            s = entry_score(items[key[0]], answers[key], scored)
             texts = [p["text"] for p in answers[key]["segments"]]
-            for outcome, entries in (("unsettled", s.unsettled), ("wrong", s.wrong),
+            for outcome, entries in (*((e.open_as, [e]) for e in s.unsettled),
+                                     ("wrong", s.wrong),
                                      ("to_check", [f.entry for f in s.for_a_person])):
                 for e in map(vars, entries):
                     x = out.setdefault(value_key(key[0], e, outcome), {
@@ -68,7 +78,9 @@ def doubtful(run: Run) -> dict[ValueKey, Row]:
 
 
 def _passage(text: str, entry: Row) -> str:
-    """The piece of the answer the value stands in."""
+    """The piece of the answer the value stands in; all of it when the value stands nowhere."""
+    if not entry["written"]:
+        return "[THE VALUE IS NOT IN THE TEXT] " + " ".join(text.split())
     m = re.search(re.escape(str(entry["value"]).strip()), text)
     at = m.start() if m else 0
     return "…" + " ".join(text[max(0, at - 260):at + 160].split())
@@ -156,7 +168,8 @@ def write_sheet(run: Run, *, sample: int = 130, readers: int = 1, shared: int = 
         raise Stop("one or two readers")
     items, rng = run.items(), random.Random(seed)
     facts = kind_of(run.benchmark()) == "facts"
-    ruled = {ruling_key(r) for r in run.rulings["values"]}
+    ruled = {k for k, r in rulings_of(run).items()  # `in_key` without a line may fit none
+             if r["verdict"] != "in_key" or r["entry"]}
     values = {} if facts else {k: v for k, v in doubtful(run).items() if loose(k) not in ruled}
     must = [k for k in values if k[-1] != "to_check"]
     check = [k for k in values if k[-1] == "to_check"]
