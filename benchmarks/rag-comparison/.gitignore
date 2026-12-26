@@ -1,0 +1,5 @@
+# Your settings hold a key; new runs hold what the documents say. To keep a run, move it to results/.
+ragbench.env
+/runs/
+__pycache__/
+.pytest_cache/

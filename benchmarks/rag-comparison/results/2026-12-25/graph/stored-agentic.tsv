@@ -1,0 +1,169 @@
+id	system	parameter	value	source	status
+A001	11D round	fragments	8000	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.5	pending
+A002	1D	Warhead Weight	190 kg	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.6	pending
+A003	1D	Weight	2163 kg	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.6	pending
+A004	1RS2/1RS2-E Shlem	Tracking Range	30 km (condition stored: 2 m 2 target)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.81	pending
+A005	1S11	PRF	2 kHz	Engagement and Fire Control Radars (S-Band, X-band).pdf p.41	pending
+A006	1S11	Peak Power	600 kiloWatt	Engagement and Fire Control Radars (S-Band, X-band).pdf p.41	pending
+A007	1S11	Pulse width	0.5 μsec	Engagement and Fire Control Radars (S-Band, X-band).pdf p.41	pending
+A008	1S31	PRF	2 kHz	Engagement and Fire Control Radars (S-Band, X-band).pdf p.41	pending
+A009	1S31	Peak Power	270 kiloWatt	Engagement and Fire Control Radars (S-Band, X-band).pdf p.41	pending
+A010	1S31	Pulse width	0.45 μsec	Engagement and Fire Control Radars (S-Band, X-band).pdf p.41	pending
+A011	1S32 Pat Hand	Angle track error	0.06 °	Engagement and Fire Control Radars (S-Band, X-band).pdf p.19	pending
+A012	1S32 Pat Hand	Peak Power	750 kiloWatts	Engagement and Fire Control Radars (S-Band, X-band).pdf p.19	pending
+A013	1S32 Pat Hand	Range error	15 metres	Engagement and Fire Control Radars (S-Band, X-band).pdf p.19	pending
+A014	20D	fragments	32000	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.5	pending
+A015	2RL80	Detection Range	47 km (condition stored: 1 m 2 target)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.80	pending
+A016	2RL80	Detection Range	26 km (condition stored: 0.1 m 2 target)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.80	pending
+A017	2RL80	Range Coverage	1 km (condition stored: 1 and 50 km)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.80	pending
+A018	5N62 Square Pair	Mainlobe Width	0.7 °	Engagement and Fire Control Radars (S-Band, X-band).pdf p.22	pending
+A019	5N62 Square Pair	Operating Band	6 GHz band	Engagement and Fire Control Radars (S-Band, X-band).pdf p.22	pending
+A020	5N62 Square Pair	Peak Power	100 kiloWatt CW	Engagement and Fire Control Radars (S-Band, X-band).pdf p.22	pending
+A021	5Ya23	fragments	29000	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.5	pending
+A022	9S32 Grill Pan	Average Power	10 kW (condition stored: 10 to 13 kW)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.67	automatically_checked
+A023	9S32 Grill Pan	Peak Power	150 kW	Engagement and Fire Control Radars (S-Band, X-band).pdf p.67	automatically_checked
+A024	9S32 Grill Pan	Receiver Sensitivity	10 Watts (condition stored: 10 -17 Watts)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.67	automatically_checked
+A025	Acquisition Radar	Azimuth Coverage	360 °	Engagement and Fire Control Radars (S-Band, X-band).pdf p.46	pending
+A026	Acquisition Radar	Detection Range	45 km	Engagement and Fire Control Radars (S-Band, X-band).pdf p.46	pending
+A027	Acquisition Radar	Elevation	0 ° (condition stored: 0-30°)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.46	pending
+A028	Acquisition Radar	IF Frequency	30 MHz	Engagement and Fire Control Radars (S-Band, X-band).pdf p.46	pending
+A029	Acquisition Radar	PRF	2.8 kHz	Engagement and Fire Control Radars (S-Band, X-band).pdf p.46	pending
+A030	Acquisition Radar	Peak Power	270 kW	Engagement and Fire Control Radars (S-Band, X-band).pdf p.46	pending
+A031	Acquisition Radar	Pulse Duration	0.45 usec	Engagement and Fire Control Radars (S-Band, X-band).pdf p.46	pending
+A032	Acquisition Radar	Receiver Sensitivity	10 W (condition stored: 10 -13)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.46	pending
+A033	AI RAYS	relation: configuration of	BOOKSGPT	chinese_research_paper.pdf p.4	pending
+A034	Band- width	value	100000000 Hz	radar_textbook_chapter7.pdf p.8	pending
+A035	Center Frequency	Center Frequency	180000000 Hz	radar2_waveform1.pdf p.1	automatically_checked
+A036	CNKI	documents per day	30000 documents per day	chinese_research_paper.pdf p.5	pending
+A037	document processing and layout work	percentage relying on machine intelligence	90 %	chinese_research_paper.pdf p.5	pending
+A038	Engagement Radar	Elevation	-12 ° (condition stored: -12° to +78°)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.47	pending
+A039	Engagement Radar	IF Frequency	30 MHz	Engagement and Fire Control Radars (S-Band, X-band).pdf p.47	pending
+A040	Engagement Radar	PRF	2.8 kHz	Engagement and Fire Control Radars (S-Band, X-band).pdf p.47	pending
+A041	Engagement Radar	Peak Power	180 kW	Engagement and Fire Control Radars (S-Band, X-band).pdf p.47	pending
+A042	Engagement Radar	Pulse Duration	0.225 usec	Engagement and Fire Control Radars (S-Band, X-band).pdf p.47	pending
+A043	Engagement Radar	Sensitivity	10 W (condition stored: 10 -13)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.47	pending
+A044	Engagement Radar	Target Range	0 km (condition stored: 0-28.0)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.47	pending
+A045	erector-launchers	rotation	360 degrees	SA-2_and_SR-71_17_Apr_2020.pdf p.4	pending
+A046	Fan Song	amplitude modulation	16 Hz	SA-2_and_SR-71_17_Apr_2020.pdf p.8	pending
+A047	Fan Song	range accuracy	450 ft	SA-2_and_SR-71_17_Apr_2020.pdf p.5	automatically_checked
+A048	Fan Song	relation: variant of	SA-2	SA-2_and_SR-71_17_Apr_2020.pdf p.3	automatically_checked
+A049	Fan Song	targets tracked	6	SNR-75 - Wikipedia.pdf p.1	pending
+A050	Fan Song E	relation: variant of	Fan Song	SNR-75 - Wikipedia.pdf p.1	automatically_checked
+A051	Guideline	altitude	80000 feet	SA-2_and_SR-71_17_Apr_2020.pdf p.5	automatically_checked
+A052	Guideline	first stage solid fuel burn	4 sec	SA-2_and_SR-71_17_Apr_2020.pdf p.4	pending
+A053	Guideline	first stage solid fuel burn	5 sec	SA-2_and_SR-71_17_Apr_2020.pdf p.4	pending
+A054	Guideline	intercept range	5 nm	SA-2_and_SR-71_17_Apr_2020.pdf p.7	pending
+A055	Guideline	intercept range	9 nm	SA-2_and_SR-71_17_Apr_2020.pdf p.7	pending
+A056	Guideline	lethality distance	800 feet (condition stored: at an altitude of 80,000 feet)	SA-2_and_SR-71_17_Apr_2020.pdf p.5	automatically_checked
+A057	Guideline	lethality distance	200 feet (condition stored: at lower altitudes)	SA-2_and_SR-71_17_Apr_2020.pdf p.5	automatically_checked
+A058	Guideline	lethality distance	400 feet (condition stored: at lower altitudes)	SA-2_and_SR-71_17_Apr_2020.pdf p.5	automatically_checked
+A059	Guideline	relation: variant of	SA-2	SA-2_and_SR-71_17_Apr_2020.pdf p.5	automatically_checked
+A060	Guideline	self-destruct time	55 seconds (condition stored: after launch if the missile did not intercept a target)	SA-2_and_SR-71_17_Apr_2020.pdf p.4	pending
+A061	Guideline	self-destruct time	63 seconds (condition stored: after launch if the missile did not intercept a target)	SA-2_and_SR-71_17_Apr_2020.pdf p.4	pending
+A062	Guideline second stage	diameter	1.5 feet	SA-2_and_SR-71_17_Apr_2020.pdf p.4	pending
+A063	Guideline second stage	length	35 feet	SA-2_and_SR-71_17_Apr_2020.pdf p.4	pending
+A064	Habu's Electronic Intelligence (ELINT) receivers	radius	350 mi	SA-2_and_SR-71_17_Apr_2020.pdf p.6	pending
+A065	HQ-3	Maximum range	42 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.23	pending
+A066	HQ-3	maximum ceiling	30 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.23	pending
+A067	Initial fragment velocity	velocity	2500 m/s	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.5	pending
+A068	Isayev S2.711 (S5.711) liquid propellant powerplant	dry weight	43 kg	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.5	pending
+A069	Lethal radius	radius	60 metres	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.5	pending
+A070	Martin RB-57D Canberra	altitude	20 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.2	automatically_checked
+A071	Missile Tracking Receivers	Range	55 m	Engagement and Fire Control Radars (S-Band, X-band).pdf p.47	pending
+A072	Nadir	elevation	-90 deg	EWIRDB_Production.pdf p.7	pending
+A073	NIIP 9S36	Acquire/Track Range	95 km (condition stored: MiG-21 RCS Target)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.65	pending
+A074	NIIP 9S36	Detect Range	100 km (condition stored: MiG-21 RCS Target)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.65	pending
+A075	NIIP 9S36	Number of Tracked Targets	4	Engagement and Fire Control Radars (S-Band, X-band).pdf p.65	pending
+A076	NP	relation: variant of	P 12	Radar Basics.pdf p.1	pending
+A077	Operational Objective Camera	sweep width	72 mi	SA-2_and_SR-71_17_Apr_2020.pdf p.5	pending
+A078	Osa 1T	relation: variant of	Land Roll	Engagement and Fire Control Radars (S-Band, X-band).pdf p.46	pending
+A079	"P- 12 NP ""Spoon Rest B"""	pulse repetition frequency (PRF)	360 Hz	Radar Basics.pdf p.1	pending
+A080	P-12 NP	antenna rotation	6 seconds	Radar Basics.pdf p.1	pending
+A081	P-12 NP	antenna rotation	30 seconds	Radar Basics.pdf p.1	pending
+A082	P-12 NP	antenna rotation	0 rpm	Radar Basics.pdf p.1	pending
+A083	P-12 NP	antenna rotation	10 rpm	Radar Basics.pdf p.1	pending
+A084	P-12 NP	average power	540 watts	Radar Basics.pdf p.1	automatically_checked
+A085	P-12 NP	beamwidth	8 degrees	Radar Basics.pdf p.1	automatically_checked
+A086	P-12 NP	dead time	377 microseconds	Radar Basics.pdf p.1	automatically_checked
+A087	P-12 NP	displayed range	200 nautical miles	Radar Basics.pdf p.1	pending
+A088	P-12 NP	frequency	150 megahertzes (condition stored: lower VHF-Band)	Radar Basics.pdf p.1	automatically_checked
+A089	P-12 NP	frequency	170 megahertzes (condition stored: lower VHF-Band)	Radar Basics.pdf p.1	automatically_checked
+A090	P-12 NP	hits per scan	15	Radar Basics.pdf p.1	pending
+A091	P-12 NP	peak power	160 kilowatts	Radar Basics.pdf p.1	automatically_checked
+A092	P-12 NP	peak power	250 kilowatts	Radar Basics.pdf p.1	automatically_checked
+A093	P-12 NP	pulse repetition frequency (PRF)	360 Hz	Radar Basics.pdf p.1	automatically_checked
+A094	P-12 NP	pulse repetition time (PRT)	2.77 milliseconds	Radar Basics.pdf p.1	automatically_checked
+A095	P-12 NP	pulsewidth (PW)	6 microseconds	Radar Basics.pdf p.1	automatically_checked
+A096	P-12 NP	receive time	2.4 milliseconds	Radar Basics.pdf p.1	pending
+A097	PRD-18 solid rocket powerplant	burn duration	2 sec	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.5	pending
+A098	PRD-18 solid rocket powerplant	burn duration	4 sec	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.5	pending
+A099	propellant payload	burn duration	25 seconds	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.5	pending
+A100	propellant payload	burn duration	60 seconds	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.5	pending
+A101	Pulse Width	value	0.005 ms	radar_textbook_chapter7.pdf p.8	pending
+A102	Rrec	receive window size	200 m	radar_textbook_chapter7.pdf p.8	pending
+A103	RSNA75M	relation: variant of	SA-2	SA-2_and_SR-71_17_Apr_2020.pdf p.3	pending
+A104	S-200VE Vega	relation: variant of	SA-5 Gammon	Engagement and Fire Control Radars (S-Band, X-band).pdf p.23	pending
+A105	S-300PM	relation: variant of	S-300P	Engagement and Fire Control Radars (S-Band, X-band).pdf p.51	pending
+A106	S-300PMU1/SA-10D	relation: variant of	S-300P	Engagement and Fire Control Radars (S-Band, X-band).pdf p.51	pending
+A107	S-400 Triumf	relation: variant of	S-300P	Engagement and Fire Control Radars (S-Band, X-band).pdf p.51	pending
+A108	S-75	Max Alt	22000 m	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.6	pending
+A109	S-75	Max Range	29000 m	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.6	pending
+A110	S-75	Min Alt	3000 m	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.6	pending
+A111	S-75	Min Range	8000 m	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.6	pending
+A112	S-75	Vmax appr tgt	417 m/s	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.6	pending
+A113	S-75 Desna	relation: variant of	S-75 Dvina	S-75 Dvina _ Military Wiki _ Fandom.pdf p.2	pending
+A114	S-75 Dvina	Length	35 feet	S-75 Dvina.pdf p.2	automatically_checked
+A115	S-75 Dvina	Weight	5040 pounds	S-75 Dvina.pdf p.2	pending
+A116	S-75 Dvina	launchers produced	4600 launchers	S-75 Dvina _ Military Wiki _ Fandom.pdf p.2	pending
+A117	S-75M Volkhov	relation: variant of	S-75 Dvina	S-75 Dvina _ Military Wiki _ Fandom.pdf p.2	pending
+A118	S-75M-2 Volkhov-M	relation: variant of	S-75 Dvina	S-75 Dvina _ Military Wiki _ Fandom.pdf p.2	pending
+A119	S75M Volga	relation: variant of	S-75 Dvina	S-75 Dvina _ Military Wiki _ Fandom.pdf p.2	pending
+A120	SA-2	Speed	3.5 Mach	SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf p.1	pending
+A121	SA-2	launches (U.S. estimate)	9000	SA-2_and_SR-71_17_Apr_2020.pdf p.8	pending
+A122	SA-2	launches (post war analysis)	5800	SA-2_and_SR-71_17_Apr_2020.pdf p.8	pending
+A123	SA-2 FC	relation: variant of	SA-2	S-75 Dvina _ Military Wiki _ Fandom.pdf p.22	pending
+A124	SA-2 Guideline	relation: variant of	SA-2	SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf p.1	automatically_checked
+A125	SA-2 launcher	raised the missile	30 degrees	SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf p.1	pending
+A126	SA-2 launcher	raised the missile	60 degrees	SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf p.1	pending
+A127	SA-2 launcher	rotated	360 degrees	SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf p.1	pending
+A128	SA-2A	launch weight	2287 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.19	pending
+A129	SA-2A	length	10.6 m	S-75 Dvina _ Military Wiki _ Fandom.pdf p.19	pending
+A130	SA-2B	length	10.8 m	S-75 Dvina _ Military Wiki _ Fandom.pdf p.20	pending
+A131	SA-2B	range	34 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.20	pending
+A132	SA-2D	effective maximum range	43 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.21	pending
+A133	SA-2D	weight	2450 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.21	pending
+A134	SA-2E	length	11.2 m	S-75 Dvina _ Military Wiki _ Fandom.pdf p.21	automatically_checked
+A135	SA-2E	weight	2450 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.21	pending
+A136	SA-7 Grail	dihedral angle	15 degrees	sam_document.pdf p.3	pending
+A137	SADRAM Project	operational stand-off range	20 nm	SA-2_and_SR-71_17_Apr_2020.pdf p.9	pending
+A138	SM-63-1	launch angle	60 degrees	S-75 Dvina.pdf p.1	pending
+A139	SM-63-1	rotation	360 degrees	S-75 Dvina.pdf p.1	pending
+A140	SNR-75	Beamwidth	10 deg (condition stored: E/F band)	SNR-75 - Wikipedia.pdf p.1	automatically_checked
+A141	SNR-75	Beamwidth	7.5 deg (condition stored: G band)	SNR-75 - Wikipedia.pdf p.1	automatically_checked
+A142	SNR-75	PRF search	828 Hz (condition stored: search)	SNR-75 - Wikipedia.pdf p.1	pending
+A143	SNR-75	PRF search	1440 Hz (condition stored: search)	SNR-75 - Wikipedia.pdf p.1	pending
+A144	SNR-75	PRF track	1656 Hz (condition stored: track (G band))	SNR-75 - Wikipedia.pdf p.1	pending
+A145	SNR-75	PRF track	2880 Hz (condition stored: track (G band))	SNR-75 - Wikipedia.pdf p.1	pending
+A146	SNR-75	Power	600 kW (condition stored: E/F band)	SNR-75 - Wikipedia.pdf p.1	pending
+A147	SNR-75	Power	1 MW (condition stored: G band)	SNR-75 - Wikipedia.pdf p.1	pending
+A148	SNR-75	Pulsewidth	0.4 μs (condition stored: G band)	SNR-75 - Wikipedia.pdf p.1	automatically_checked
+A149	SNR-75	Pulsewidth	1.2 μs (condition stored: G band)	SNR-75 - Wikipedia.pdf p.1	automatically_checked
+A150	SNR-75	Range	60 km (condition stored: E/F band)	SNR-75 - Wikipedia.pdf p.1	automatically_checked
+A151	SNR-75	Range	120 km (condition stored: E/F band)	SNR-75 - Wikipedia.pdf p.1	automatically_checked
+A152	SNR-75	Range	75 km (condition stored: G band)	SNR-75 - Wikipedia.pdf p.1	automatically_checked
+A153	SNR-75	Range	145 km (condition stored: G band)	SNR-75 - Wikipedia.pdf p.1	automatically_checked
+A154	Spoon Rest	coverage	360 degree	SA-2_and_SR-71_17_Apr_2020.pdf p.3	pending
+A155	Spoon Rest	range	275 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.18	automatically_checked
+A156	Spoon Rest	range	100 nmi	SA-2_and_SR-71_17_Apr_2020.pdf p.3	automatically_checked
+A157	T 0	temperature	290 degrees Kelvin	radar_textbook_chapter7.pdf p.2	pending
+A158	V-750	Accuracy	65 m	S-75 Dvina _ Military Wiki _ Fandom.pdf p.13	pending
+A159	V-750	Flight altitude	25000 m	S-75 Dvina _ Military Wiki _ Fandom.pdf p.12	pending
+A160	V-750	Mass	2300 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.12	automatically_checked
+A161	V-750	Operational range	45 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.12	pending
+A162	V-750	Warhead weight	200 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.12	automatically_checked
+A163	V-755	Firing range	43 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16	pending
+A164	V-755	Weight	2360 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16	pending
+A165	V-758	Weight	3200 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.18	pending
+A166	V-88 series blast fragmentation warhead	weight	190 kg	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.5	pending
+A167	V-88 series blast fragmentation warhead	weight	250 kg	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.5	pending
+A168	Zenith	elevation	90 deg	EWIRDB_Production.pdf p.7	pending

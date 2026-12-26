@@ -1,0 +1,467 @@
+{
+ "values": [],
+ "answers": [
+  {
+   "system": "eip-basic-10-before",
+   "item": "q05",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "C-Pol is circular polarisation"
+  },
+  {
+   "system": "eip-basic-10-before",
+   "item": "q05",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "C-Pol is circular polarisation"
+  },
+  {
+   "system": "eip-basic-10-before",
+   "item": "q05",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "C-Pol is circular polarisation"
+  },
+  {
+   "system": "eip-basic-10-after",
+   "item": "q05",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "C-Pol is circular polarisation"
+  },
+  {
+   "system": "eip-basic-10-after",
+   "item": "q05",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "C-Pol is circular polarisation"
+  },
+  {
+   "system": "eip-basic-10-after",
+   "item": "q05",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "C-Pol is circular polarisation"
+  },
+  {
+   "system": "eip-basic-30-before",
+   "item": "q05",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "C-Pol is circular polarisation"
+  },
+  {
+   "system": "eip-basic-30-before",
+   "item": "q05",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "C-Pol is circular polarisation"
+  },
+  {
+   "system": "eip-basic-30-before",
+   "item": "q05",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "C-Pol is circular polarisation"
+  },
+  {
+   "system": "eip-basic-10-before",
+   "item": "q07",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-basic-10-before",
+   "item": "q07",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-basic-10-before",
+   "item": "q07",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-basic-10-after",
+   "item": "q07",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-basic-10-after",
+   "item": "q07",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-basic-10-after",
+   "item": "q07",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-basic-30-after",
+   "item": "q07",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-basic-30-after",
+   "item": "q07",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-basic-30-after",
+   "item": "q07",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-basic-30-before",
+   "item": "q07",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-basic-30-before",
+   "item": "q07",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-basic-30-before",
+   "item": "q07",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-hybrid-10-after",
+   "item": "q07",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-hybrid-10-after",
+   "item": "q07",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-hybrid-10-after",
+   "item": "q07",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-hybrid-30-after",
+   "item": "q07",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-hybrid-30-after",
+   "item": "q07",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-hybrid-30-after",
+   "item": "q07",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-hybrid-30-before",
+   "item": "q07",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-hybrid-30-before",
+   "item": "q07",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-hybrid-30-before",
+   "item": "q07",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "the same formula in LaTeX"
+  },
+  {
+   "system": "eip-basic-10-after",
+   "item": "q21",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "gives the window of the door and the escape"
+  },
+  {
+   "system": "eip-basic-10-after",
+   "item": "q21",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "gives the window of the door and the escape"
+  },
+  {
+   "system": "eip-basic-30-after",
+   "item": "q21",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "gives the window of the door and the escape"
+  },
+  {
+   "system": "eip-hybrid-10-before",
+   "item": "q21",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "gives the window of the door and the escape"
+  },
+  {
+   "system": "eip-hybrid-10-before",
+   "item": "q21",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "gives the window of the door and the escape"
+  },
+  {
+   "system": "eip-hybrid-10-after",
+   "item": "q21",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "gives the window of the door and the escape"
+  },
+  {
+   "system": "eip-hybrid-10-after",
+   "item": "q21",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "gives the window of the door and the escape"
+  },
+  {
+   "system": "eip-hybrid-10-after",
+   "item": "q21",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "gives the window of the door and the escape"
+  },
+  {
+   "system": "eip-hybrid-30-after",
+   "item": "q21",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "gives the window of the door and the escape"
+  },
+  {
+   "system": "eip-hybrid-30-after",
+   "item": "q21",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "gives the window of the door and the escape"
+  },
+  {
+   "system": "eip-hybrid-30-before",
+   "item": "q21",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "gives the window of the door and the escape"
+  },
+  {
+   "system": "eip-hybrid-30-before",
+   "item": "q21",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "gives the window of the door and the escape"
+  },
+  {
+   "system": "eip-basic-10-after",
+   "item": "n04",
+   "repeat": 1,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-basic-10-after",
+   "item": "n04",
+   "repeat": 2,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-basic-10-after",
+   "item": "n04",
+   "repeat": 3,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-basic-10-before",
+   "item": "n04",
+   "repeat": 1,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-basic-10-before",
+   "item": "n04",
+   "repeat": 2,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-basic-10-before",
+   "item": "n04",
+   "repeat": 3,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-basic-30-before",
+   "item": "n04",
+   "repeat": 1,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-basic-30-before",
+   "item": "n04",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "says that no photograph states it"
+  },
+  {
+   "system": "eip-basic-30-before",
+   "item": "n04",
+   "repeat": 3,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-basic-30-after",
+   "item": "n04",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "says that no photograph states it"
+  },
+  {
+   "system": "eip-basic-30-after",
+   "item": "n04",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "says that no photograph states it"
+  },
+  {
+   "system": "eip-basic-30-after",
+   "item": "n04",
+   "repeat": 3,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-hybrid-10-after",
+   "item": "n04",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "says that no photograph states it"
+  },
+  {
+   "system": "eip-hybrid-10-after",
+   "item": "n04",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "says that no photograph states it"
+  },
+  {
+   "system": "eip-hybrid-10-after",
+   "item": "n04",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "says that no photograph states it"
+  },
+  {
+   "system": "eip-hybrid-10-before",
+   "item": "n04",
+   "repeat": 1,
+   "verdict": "right",
+   "reason": "says that no photograph states it"
+  },
+  {
+   "system": "eip-hybrid-10-before",
+   "item": "n04",
+   "repeat": 2,
+   "verdict": "right",
+   "reason": "says that no photograph states it"
+  },
+  {
+   "system": "eip-hybrid-10-before",
+   "item": "n04",
+   "repeat": 3,
+   "verdict": "right",
+   "reason": "says that no photograph states it"
+  },
+  {
+   "system": "eip-hybrid-30-before",
+   "item": "n04",
+   "repeat": 1,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-hybrid-30-before",
+   "item": "n04",
+   "repeat": 2,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-hybrid-30-before",
+   "item": "n04",
+   "repeat": 3,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-hybrid-30-after",
+   "item": "n04",
+   "repeat": 1,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-hybrid-30-after",
+   "item": "n04",
+   "repeat": 2,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  },
+  {
+   "system": "eip-hybrid-30-after",
+   "item": "n04",
+   "repeat": 3,
+   "verdict": "not_right",
+   "reason": "does not say that no photograph states it"
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "questions": "facts-v1",
+ "title": "Fact questions, 2026-12-24",
+ "systems": {
+  "agentic-thorough": {
+   "label": "agentic-mmdp, thorough",
+   "adapter": "agentic-thorough",
+   "settings": {
+    "mode": "full",
+    "budget_profile": "normal"
+   },
+   "asked": "2026-12-24"
+  },
+  "eip-hybrid": {
+   "label": "EIP Hybrid",
+   "adapter": "eip-hybrid",
+   "settings": {
+    "top_k": 10,
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 900
+   },
+   "asked": "2026-12-24"
+  },
+  "eip-basic": {
+   "label": "EIP Basic",
+   "adapter": "eip-basic",
+   "settings": {
+    "top_k": 10,
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 900
+   },
+   "asked": "2026-12-24"
+  },
+  "eip-global": {
+   "label": "EIP Global",
+   "adapter": "eip-global",
+   "settings": {},
+   "asked": "2026-12-24"
+  },
+  "eip-hybrid-passages": {
+   "label": "EIP Hybrid, passages only",
+   "adapter": "eip-hybrid",
+   "settings": {
+    "top_k": 10
+   },
+   "asked": "2026-12-24"
+  },
+  "eip-basic-passages": {
+   "label": "EIP Basic, passages only",
+   "adapter": "eip-basic",
+   "settings": {
+    "top_k": 10
+   },
+   "asked": "2026-12-24"
+  }
+ },
+ "notes": [
+  "`passages only`: the judge read the passages EIP found, with no answer written from them; their text is not kept.",
+  "EIP as it was before the reranker fix of 2026-12-25."
+ ]
+}

@@ -1,0 +1,965 @@
+# The 40 fact questions of the first comparison (2026-12-24): those of agentic-mmdp's benchmark
+# doc-lane-v1 whose documents both systems hold. Left out of each: what only its own harness uses.
+benchmark_id: facts-v1
+version: 1
+marking:
+- UNCLASSIFIED
+items:
+- id: q01
+  question: How many days did the pilot of the F-4C shot down by an S-75 on July 24 (1965) spend in captivity?
+  capability:
+  - text
+  expected_sources:
+  - file_name: S-75 Dvina.pdf
+    location:
+      page: 3
+      printed: 3/6
+  facts:
+  - kind: number
+    id: captivity_days
+    value: 2760
+    unit: days
+    tolerance: 0.0
+  notes: 'expect: 2,760 days (Maj. Richard P. Keirn bailed out and was captured).
+
+    where: physical page 3 (printed 3/6 web footer); body text
+
+    '
+- id: q02
+  question: What reload time in minutes does the V-75 SA-2 GUIDELINE specification sheet give?
+  capability:
+  - table
+  expected_sources:
+  - file_name: V-75 SA-2 GUIDELINE.pdf
+    location:
+      page: 2
+      row: Reload time (min)
+  facts:
+  - kind: number
+    id: reload_time
+    value: 10
+    unit: minutes
+    tolerance: 0.0
+  notes: 'expect: 10 minutes.
+
+    where: physical page 2; specification table, row ''Reload time (min)''
+
+    '
+- id: q03
+  question: In the SA-2 variant specification table, what are the length and warhead weight of the 15D missile?
+  capability:
+  - table
+  expected_sources:
+  - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+    location:
+      page: 6
+      row: Length; Warhead Weight
+      note: '''SA-2 Guideline Variant Specifications'' table, column 15D'
+  facts:
+  - kind: number
+    id: length
+    value: 11200
+    unit: mm
+    tolerance: 0.0
+  - kind: number
+    id: warhead_weight
+    value: 250
+    unit: kg
+    tolerance: 0.0
+  notes: 'expect: Length 11,200 mm; warhead weight 250 kg.
+
+    where: physical page 6; ''SA-2 Guideline Variant Specifications'' table, column Missile Type 15D, rows Length
+    and Warhead Weight
+
+    '
+- id: q04
+  question: In the Fan Song C/E principal specifications table, what are the scan rate and the number of missile
+    uplink channels?
+  capability:
+  - table
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+    location:
+      page: 6
+      row: Scan Rate; Missile Uplink Channels
+      note: '''SNR-75 Fan Song C/E Principal Specifications'' table'
+  facts:
+  - kind: number
+    id: scan_rate_low
+    value: 15.5
+    unit: Hz
+    tolerance: 0.0
+  - kind: number
+    id: scan_rate_high
+    value: 17.0
+    unit: Hz
+    tolerance: 0.0
+  - kind: number
+    id: uplink_channels
+    value: 2
+    unit: channels
+    tolerance: 0.0
+  notes: 'expect: Scan rate 15.5 - 17.0 Hz; missile uplink channels: 2.
+
+    where: physical page 6; ''SNR-75 Fan Song C/E Principal Specifications'' table, rows Scan Rate and Missile Uplink
+    Channels
+
+    '
+- id: q05
+  question: In the labelled Fan Song E antenna photo, which label marks the missile uplink antenna and what beamwidth
+    and polarisation does it give?
+  capability:
+  - figure
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+    location:
+      page: 5
+      figure: labelled photo of SNR-75M / Fan Song E antennas
+  facts:
+  - kind: string
+    id: label
+    value: P-15
+  - kind: number
+    id: beamwidth
+    value: 20
+    unit: deg
+    tolerance: 1.0
+  - kind: string
+    id: polarisation
+    value: C-Pol
+  notes: 'expect: P-15, ''Missile Uplink Antenna ~20 deg C-Pol'' (circular polarisation, about 20 degrees).
+
+    where: physical page 5; labelled photo of SNR-75M / Fan Song E antennas (image legend, not in body text)
+
+    '
+- id: q06
+  question: In the matched_filter function's input parameter table, what window does win = 3 select?
+  capability:
+  - table
+  expected_sources:
+  - file_name: radar_textbook_chapter7.pdf
+    location:
+      page: 8
+      printed: '244'
+      row: win
+      note: parameter table for matched_filter.m
+  facts:
+  - kind: string
+    id: window
+    value: Chebychev
+  - kind: number
+    id: sidelobes
+    value: -60
+    unit: dB
+    tolerance: 0.0
+  notes: 'expect: Chebychev sidelobes at -60 dB (0 = no window, 1 = Hamming, 2 = Kaiser).
+
+    where: physical page 8 (printed 244); parameter table for matched_filter.m, row ''win''
+
+    '
+- id: q07
+  question: In the pulse compression chapter, what is the ratio of the output peak instantaneous SNR at time t0
+    to the input SNR, in terms of bandwidth B and pulse width tau0?
+  capability:
+  - equation
+  expected_sources:
+  - file_name: radar_textbook_chapter7.pdf
+    location:
+      page: 1
+      printed: '237'
+      note: Eq. (7.4)
+  facts:
+  - kind: string
+    id: snr_ratio
+    value: 2Bτ0
+  notes: 'expect: 2*B*tau0 (Eq. 7.4); B*tau0 is the time-bandwidth product / compression gain.
+
+    where: physical page 1 (printed 237); Eq. (7.4)
+
+    '
+- id: q08
+  question: In the pulsed radar equation for SNR in this chapter, what value is used for the reference temperature
+    T0, and to what power is range R raised in the denominator?
+  capability:
+  - equation
+  expected_sources:
+  - file_name: radar_textbook_chapter7.pdf
+    location:
+      page: 2
+      printed: '238'
+      note: Eq. (7.5) and its variable list
+  facts:
+  - kind: number
+    id: t0
+    value: 290
+    unit: K
+    tolerance: 0.0
+  - kind: statement
+    id: range_power
+    text: Range R is raised to the 4th power (R^4) in the denominator.
+  notes: 'expect: T0 = 290 K; R to the 4th power (R^4).
+
+    where: physical page 2 (printed 238); Eq. (7.5) and its variable list
+
+    '
+- id: q09
+  question: In the input noise power spectrum figure, what noise PSD level is labelled on the vertical axis, and
+    what is marked as width of the two shaded bands?
+  capability:
+  - figure
+  expected_sources:
+  - file_name: radar_textbook_chapter7.pdf
+    location:
+      page: 2
+      printed: '238'
+      figure: Figure 7.1
+  facts:
+  - kind: statement
+    id: psd_level
+    text: The noise PSD level labelled on the vertical axis is eta0/2 (η0/2).
+  - kind: statement
+    id: band_width
+    text: Each of the two shaded bands has width B.
+  notes: 'expect: The level eta0/2; each shaded band has width B.
+
+    where: physical page 2 (printed 238); Figure 7.1 ''Input noise power spectrum''
+
+    '
+- id: q10
+  question: For an LFM waveform, about how many dB below the main peak is the first sidelobe, and what printed page
+    number of the chapter states it?
+  capability:
+  - printed_page
+  expected_sources:
+  - file_name: radar_textbook_chapter7.pdf
+    location:
+      page: 5
+      printed: '241'
+      note: Section 7.4 Correlation Processor
+  facts:
+  - kind: number
+    id: first_sidelobe
+    value: 13.4
+    unit: dB
+    tolerance: 0.67
+  - kind: statement
+    id: printed_page
+    text: It is stated on printed page 241 of the chapter.
+  notes: 'expect: About 13.4 dB below the main peak; printed page 241 (physical PDF page 5).
+
+    where: physical page 5 = printed page 241; Section 7.4 Correlation Processor
+
+    '
+- id: q11
+  question: In the relative angle definitions table, what plane contains the Cant angle, what is its zero point
+    and what is its positive direction?
+  capability:
+  - table
+  expected_sources:
+  - file_name: EWIRDB_Production.pdf
+    location:
+      page: 7
+      printed: '790'
+      row: Cant
+      note: Table 1 'Relative Angle Definitions'
+  facts:
+  - kind: string
+    id: plane
+    value: X-Y
+  - kind: string
+    id: zero_point
+    value: X-axis
+  - kind: statement
+    id: positive_direction
+    text: The Cant angle's positive direction is from the X-axis toward the Y-axis (from X to Y); a rotation sense
+      such as clockwise or counter-clockwise that does not name the axes does not state it.
+  notes: 'expect: X-Y plane; zero point is the X-Axis; positive direction from X to Y.
+
+    where: physical page 7 (printed 790); Table 1 ''Relative Angle Definitions'', row Cant
+
+    '
+- id: q12
+  question: In Figure 1 of the Standard EW Coordinate System, which axis is labelled 'downrange', which 'altitude'
+    and which 'crossrange'?
+  capability:
+  - figure
+  expected_sources:
+  - file_name: EWIRDB_Production.pdf
+    location:
+      page: 4
+      printed: '787'
+      figure: Figure 1
+  facts:
+  - kind: statement
+    id: downrange
+    text: The axis labelled 'downrange' is z.
+  - kind: statement
+    id: altitude
+    text: The axis labelled 'altitude' is y.
+  - kind: statement
+    id: crossrange
+    text: The axis labelled 'crossrange' is x.
+  notes: 'expect: downrange = z, altitude = y, crossrange = x (a left-handed system).
+
+    where: physical page 4 (printed 787); Figure 1 ''Standard EW Coordinate System''
+
+    '
+- id: q13
+  question: At what elevation angle is the zenith in the Standard EW Coordinate System, and on which printed page
+    number is it defined?
+  capability:
+  - printed_page
+  expected_sources:
+  - file_name: EWIRDB_Production.pdf
+    location:
+      page: 7
+      printed: '790'
+      note: Section 3.5
+  facts:
+  - kind: number
+    id: zenith_elevation
+    value: 90
+    unit: deg
+    tolerance: 0.0
+  - kind: statement
+    id: printed_page
+    text: It is defined on printed page 790 (the page's printed number, not its physical PDF page 7).
+  notes: 'expect: Zenith (positive Y-Axis) is at +90 deg elevation; printed page 790 (physical PDF page 7).
+
+    where: physical page 7 = printed page 790; Section 3.5
+
+    '
+- id: q14
+  question: 'What transmittance (%T) was recorded in Trial #2 at 12% salt concentration?'
+  capability:
+  - table
+  expected_sources:
+  - file_name: Images_Demo_Doc.pdf
+    location:
+      page: 3
+      row: 12 %
+      note: '''Table 1: Salt Concentration and Light Transmittance'', column Trial #2'
+  facts:
+  - kind: number
+    id: transmittance
+    value: 117.18
+    unit: '%T'
+    tolerance: 0.0
+  notes: 'expect: 117.18 %T.
+
+    where: physical page 3; ''Table 1: Salt Concentration and Light Transmittance'', row 12 %, column Trial #2
+
+    '
+- id: q15
+  question: In the bar chart of thermal expansion coefficients of three metals, which metal has the highest value
+    and roughly what is it?
+  capability:
+  - figure
+  expected_sources:
+  - file_name: Images_Demo_Doc.pdf
+    location:
+      page: 1
+      figure: Coefficient of Thermal Expansion (CTE) of Three Metals
+  facts:
+  - kind: string
+    id: metal
+    value: Aluminum
+  - kind: number
+    id: cte
+    value: 4.0e-05
+    unit: 1/degC
+    tolerance: 2.0e-06
+  notes: 'expect: Aluminum, about 0.00004 per deg C (4e-5); copper ~2.6e-5, steel ~1.6e-5.
+
+    where: physical page 1; bar chart ''Coefficient of Thermal Expansion (CTE) of Three Metals''
+
+    '
+- id: q16
+  question: In the figure relating signal attenuation to detection range, what percentage of maximum detection range
+    remains at 12 dB attenuation?
+  capability:
+  - figure
+  expected_sources:
+  - file_name: Images_Demo_Doc.pdf
+    location:
+      page: 2
+      figure: Figure 1
+  facts:
+  - kind: number
+    id: range_at_12db
+    value: 50.1
+    unit: '%'
+    tolerance: 0.0
+  notes: 'expect: 50.1% (6 dB -> 70.8%, 18 dB -> 35.5%, 24 dB -> 25.1%).
+
+    where: physical page 2; Figure 1 ''Relation between signal attenuation and detection range'', annotated points
+
+    '
+- id: q17
+  question: In the block diagram of a modern radar system, which block sits between the A-D Converter and the Digital
+    Detector?
+  capability:
+  - schematic
+  expected_sources:
+  - file_name: Images_Demo_Doc.pdf
+    location:
+      page: 4
+      figure: Fig. 15.45
+  facts:
+  - kind: string
+    id: block
+    value: Digital Notch Filter
+  notes: 'expect: The Digital Notch Filter (chain: Receiver -> A-D Converter -> Digital Notch Filter -> Digital
+    Detector -> Tracking/Scheduling/Processing).
+
+    where: physical page 4; Fig. 15.45 ''Block Diagram of a Modern Radar System''
+
+    '
+- id: q18
+  question: In the handwritten MTI radar block diagram, where does the output of the phase detector go?
+  capability:
+  - schematic
+  expected_sources:
+  - file_name: Handwritten_Text.pdf
+    location:
+      page: 2
+      figure: handwritten 'MTI Radar with Power-Oscillator Transmitter' block diagram
+  facts:
+  - kind: string
+    id: destination
+    value: delay-line canceler
+  notes: 'expect: To the delay-line cancelers (''to delay-line Cancelers'').
+
+    where: physical page 2; handwritten ''MTI Radar with Power-Oscillator Transmitter'' block diagram
+
+    '
+- id: q19
+  question: According to the handwritten software engineering notes, how is software engineering defined?
+  capability:
+  - handwriting
+  expected_sources:
+  - file_name: Handwritten_Text.pdf
+    location:
+      page: 1
+  facts:
+  - kind: statement
+    id: definition
+    text: Software engineering is the practical application of scientific knowledge in the design and construction
+      of programs and the associated documentation required to develop, operate and maintain them.
+  notes: 'expect: The practical application of scientific knowledge in the design and construction of programs and
+    the associated documentation required to develop, operate and maintain them.
+
+    where: physical page 1; handwritten ''Software Engineering Unit 1'' notes
+
+    '
+- id: q20
+  question: In the handwritten notepad list, which five names are listed under the 'Set up' line, and which word
+    is written in red beside the first?
+  capability:
+  - handwriting
+  expected_sources:
+  - file_name: chinese_handwritten_notes.pdf
+    location:
+      page: 1
+  facts:
+  - kind: set
+    id: names
+    values:
+    - Suzanne
+    - Ann
+    - Evonne
+    - Lydia
+    - Stella
+  - kind: statement
+    id: red_word
+    text: The word written in red beside the first name, Suzanne, is 'Banner'.
+  notes: 'expect: Suzanne, Ann, Evonne, Lydia, Stella; ''Banner'' in red beside Suzanne (a separate line names Carol
+    for food).
+
+    where: physical page 1; handwritten yellow notepad (image only), ''Set up'' line
+
+    '
+- id: q21
+  question: In the handwritten Chinese note, how did the narrator previously get food, and what do they decide to
+    do?
+  capability:
+  - handwriting
+  expected_sources:
+  - file_name: chinese_handwritten_notes_2.pdf
+    location:
+      page: 1
+  facts:
+  - kind: statement
+    id: food
+    text: The narrator previously got food from the window in the door.
+  - kind: statement
+    id: decision
+    text: The narrator decides they must escape.
+  notes: 'expect: They got food from the window in the door; they decide they must escape (otherwise things may
+    get worse). The narrator is locked in a small room, remembers nothing, and knocking/shouting is useless.
+
+    where: physical page 1; handwritten Chinese paragraph (image only)
+
+    '
+- id: q22
+  question: According to the Chinese paper, after how many iterations does a model trained on its own generated
+    data begin to collapse?
+  capability:
+  - foreign
+  expected_sources:
+  - file_name: chinese_research_paper.pdf
+    location:
+      page: 3
+      printed: '1001'
+      note: section 1.2.2 text
+  facts:
+  - kind: number
+    id: iterations
+    value: 9
+    unit: iterations
+    tolerance: 0.0
+  notes: 'expect: After only 9 iterations (''model collapse'', cited from a July 2024 Nature paper).
+
+    where: physical page 3 (printed 1001); section 1.2.2 text
+
+    '
+- id: q23
+  question: Into how many stages does the paper say GenAI forms its negative chain effects, and which four chain
+    effects result?
+  capability:
+  - foreign
+  expected_sources:
+  - file_name: chinese_research_paper.pdf
+    location:
+      page: 1
+      printed: '999'
+      note: abstract
+  facts:
+  - kind: number
+    id: stages
+    value: 11
+    unit: stages
+    tolerance: 0.0
+  - kind: statement
+    id: effects
+    text: 'The four chain effects are: bad money drives out good, a cognitive-error cycle, the proliferation of
+      academic dishonesty, and amplified academic unfairness.'
+  notes: 'expect: 11 stages; four effects: bad money drives out good (adverse selection), cognitive-error cycle,
+    proliferation of academic dishonesty, amplified academic unfairness.
+
+    where: physical page 1 (printed 999); abstract
+
+    '
+- id: q24
+  question: In the paper's risk-level table, which disciplinary scenarios are classed as high risk?
+  capability:
+  - table
+  expected_sources:
+  - file_name: chinese_research_paper.pdf
+    location:
+      page: 5
+      printed: '1003'
+      row: high risk
+      note: Table 1 risk-level table
+  facts:
+  - kind: set
+    id: high_risk
+    values:
+    - medical imaging diagnosis
+    - clinical data analysis
+  notes: 'expect: Medical imaging diagnosis and clinical data analysis.
+
+    where: physical page 5 (printed 1003); Table 1 risk-level table, row high risk
+
+    '
+- id: q25
+  question: In the paper's Figure 1 flow chart, what are Stage 5 and Stage 7?
+  capability:
+  - figure
+  expected_sources:
+  - file_name: chinese_research_paper.pdf
+    location:
+      page: 3
+      printed: '1001'
+      figure: Figure 1
+  facts:
+  - kind: statement
+    id: stage5
+    text: Stage 5 is training and generation based on 'established facts'.
+  - kind: statement
+    id: stage7
+    text: Stage 7 is distortion of research evaluation.
+  notes: 'expect: Stage 5: training and generation based on ''established facts''; Stage 7: distortion of research
+    evaluation.
+
+    where: physical page 3 (printed 1001); Figure 1 flow chart of the 11 stages
+
+    '
+- id: q26
+  question: In the chart of SA-2 capability limits versus target speed, what does the annotation say about Mach
+    3.5 aircraft at 90,000 ft?
+  capability:
+  - figure
+  expected_sources:
+  - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+    location:
+      page: 7
+      printed: '7'
+      figure: Figure 18
+  facts:
+  - kind: statement
+    id: annotation
+    text: 'The annotation says: ''No capability against Mach 3.5 aircraft at 90,000 ft.'''
+  notes: 'expect: ''No capability against Mach 3.5 aircraft at 90,000 ft.''
+
+    where: physical page 7 (printed 7); Figure 18 ''Effects of Speed and Altitude Against SA-2 Guideline''
+
+    '
+- id: q27
+  question: How long did it take North Vietnamese SAM crews to pack up and move an SA-2 site?
+  capability:
+  - text
+  expected_sources:
+  - file_name: SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf
+    location:
+      page: 1
+  facts:
+  - kind: number
+    id: move_time
+    value: 4
+    unit: hours
+    tolerance: 0.2
+  notes: 'expect: About four hours.
+
+    where: physical page 1; body text
+
+    '
+- id: q28
+  question: What detection/tracking range does the SNR-75 infobox give for the G band?
+  capability:
+  - table
+  expected_sources:
+  - file_name: SNR-75 - Wikipedia.pdf
+    location:
+      page: 1
+      row: Range
+      note: infobox
+  facts:
+  - kind: number
+    id: g_band_range_low
+    value: 75
+    unit: km
+    tolerance: 0.0
+  - kind: number
+    id: g_band_range_high
+    value: 145
+    unit: km
+    tolerance: 0.0
+  notes: 'expect: 75-145 km (60-120 km for E/F band).
+
+    where: physical page 1; infobox, row ''Range''
+
+    '
+- id: q29
+  question: What pulse repetition frequency and pulse width are listed for the P-12 NP 'Spoon Rest B' radar?
+  capability:
+  - table
+  expected_sources:
+  - file_name: Radar Basics.pdf
+    location:
+      page: 1
+      note: '''Specifications'' list'
+  facts:
+  - kind: number
+    id: prf
+    value: 360
+    unit: Hz
+    tolerance: 0.0
+  - kind: number
+    id: pulse_width
+    value: 6
+    unit: microseconds
+    tolerance: 0.0
+  notes: 'expect: PRF 360 Hz (PRT 2.77 ms); pulse width 6 microseconds.
+
+    where: physical page 1; ''Specifications'' list
+
+    '
+- id: q30
+  question: What center frequency is stated for the waveform data file?
+  capability:
+  - table
+  expected_sources:
+  - file_name: radar2_waveform1.pdf
+    location:
+      page: 1
+      note: header line of the I/Q sample table
+  facts:
+  - kind: number
+    id: center_frequency
+    value: 180000000.0
+    unit: Hz
+    tolerance: 0.0
+  notes: 'expect: 1.8e+08 Hz (180 MHz).
+
+    where: physical page 1; header line of the I/Q sample table
+
+    '
+- id: q31
+  question: What did wind tunnel tests find offset the rolling moment induced by the external pipes on the modified
+    SA-2?
+  capability:
+  - text
+  expected_sources:
+  - file_name: sam_document.pdf
+    location:
+      page: 2
+  facts:
+  - kind: statement
+    id: offset
+    text: The asymmetric wing panels exactly offset the rolling moment induced by the external pipes.
+  notes: 'expect: The asymmetric wing panels exactly offset the induced roll (one asymmetry offsetting another).
+
+    where: physical page 2; paragraph on the SA-2 with external pipes
+
+    '
+- id: q32
+  question: What boost and sustain times does the V-750 missile infobox give?
+  capability:
+  - table
+  expected_sources:
+  - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+    location:
+      page: 12
+      row: Boost time
+      note: V-750 missile infobox
+  facts:
+  - kind: number
+    id: boost_time
+    value: 5
+    unit: s
+    tolerance: 0.0
+  - kind: number
+    id: sustain_time
+    value: 20
+    unit: s
+    tolerance: 0.0
+  notes: 'expect: 5 s boost, then 20 s sustain.
+
+    where: physical page 12; V-750 missile infobox, row ''Boost time''
+
+    '
+- id: q33
+  question: How many targets can Fan Song acquire before firing according to the Air Force museum fact sheet, and
+    how many targets does Wikipedia say it can track at a time?
+  capability:
+  - cross_doc
+  expected_sources:
+  - file_name: SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf
+    location:
+      page: 1
+  - file_name: SNR-75 - Wikipedia.pdf
+    location:
+      page: 1
+  facts:
+  - kind: number
+    id: museum_targets
+    source: SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf
+    value: 4
+    unit: targets
+    tolerance: 0.0
+  - kind: number
+    id: wikipedia_targets
+    source: SNR-75 - Wikipedia.pdf
+    value: 6
+    unit: targets
+    tolerance: 0.0
+  notes: 'expect: Museum: as many as four targets acquired before firing; Wikipedia: tracks 6 targets at a time
+    (both: guides up to three missiles).
+
+    where: museum fact sheet physical page 1 text; Wikipedia SNR-75 physical page 1 text
+
+    '
+- id: q34
+  question: What operating frequency is given for the Spoon Rest (P-12) radar in the radar card document versus
+    the SA-2 and SR-71 paper?
+  capability:
+  - cross_doc
+  expected_sources:
+  - file_name: Radar Basics.pdf
+    location:
+      page: 1
+      note: spec list
+  - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+    location:
+      page: 3
+  facts:
+  - kind: number
+    id: card_low
+    source: Radar Basics.pdf
+    value: 150
+    unit: MHz
+    tolerance: 0.0
+  - kind: number
+    id: card_high
+    source: Radar Basics.pdf
+    value: 170
+    unit: MHz
+    tolerance: 0.0
+  - kind: number
+    id: paper_bands
+    source: SA-2_and_SR-71_17_Apr_2020.pdf
+    value: 70
+    unit: MHz
+    tolerance: 3.5
+  notes: 'expect: Radar card: 150-170 MHz (lower VHF); SR-71 paper: four selectable bands near 70 MHz (they disagree).
+
+    where: Radar Basics p1 spec list; SR-71 paper physical page 3
+
+    '
+- id: q35
+  question: What Fan Song transmit power is shown in the SA-2 / UAV-swarm jammer scenario figure, and what E/F band
+    power does Wikipedia list?
+  capability:
+  - cross_doc
+  expected_sources:
+  - file_name: Images_Demo_Doc.pdf
+    location:
+      page: 8
+      note: scenario figure (Pt label)
+  - file_name: SNR-75 - Wikipedia.pdf
+    location:
+      row: Power
+      note: infobox
+  facts:
+  - kind: number
+    id: figure_power
+    source: Images_Demo_Doc.pdf
+    value: 300
+    unit: kW
+    tolerance: 0.0
+  - kind: number
+    id: wikipedia_ef_power
+    source: SNR-75 - Wikipedia.pdf
+    value: 600
+    unit: kW
+    tolerance: 0.0
+  notes: 'expect: Figure: Pt = 300 kW (f = 2.45 GHz); Wikipedia: 600 kW (E/F band), 1.0 MW (G band).
+
+    where: Images_Demo physical page 8 scenario figure (Pt label); Wikipedia infobox ''Power''
+
+    '
+- id: q36
+  question: What kill/lethal radius does the V-75 specification sheet give versus the SA-2 technical report?
+  capability:
+  - cross_doc
+  expected_sources:
+  - file_name: V-75 SA-2 GUIDELINE.pdf
+    location:
+      page: 2
+      row: Kill Radius
+  - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+    location:
+      page: 5
+      note: warhead paragraph
+  facts:
+  - kind: number
+    id: kill_radius
+    source: V-75 SA-2 GUIDELINE.pdf
+    value: 65
+    unit: m
+    tolerance: 0.0
+  - kind: number
+    id: lethal_radius
+    source: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+    value: 60
+    unit: m
+    tolerance: 0.0
+  notes: 'expect: V-75 sheet: 65 m kill radius; technical report: lethal radius nominally 60 m.
+
+    where: V-75 spec sheet physical page 2 ''Kill Radius''; Kopp report physical page 5 warhead paragraph
+
+    '
+- id: n01
+  question: In the continuous-wave radar block diagram, which block receives the signal from the Side Band Filter
+    and the Receiving Antenna?
+  capability:
+  - image
+  - diagram
+  expected_sources:
+  - file_name: cw_radar.jpg
+    location:
+      note: the whole image
+  facts:
+  - kind: string
+    id: block
+    value: Mixer-II
+  notes: 'expect: Mixer-II.
+
+    where: the whole image (a JPEG block diagram of a CW Doppler radar)
+
+    '
+- id: n02
+  question: In the continuous-wave radar block diagram, which blocks follow Mixer-II, in order, down to the Indicator?
+  capability:
+  - image
+  - diagram
+  expected_sources:
+  - file_name: cw_radar.jpg
+    location:
+      note: the whole image
+  facts:
+  - kind: statement
+    id: chain
+    text: 'After Mixer-II come, in order: IF Amplifier, then Detector, then Doppler Amplifier, then Indicator.'
+  notes: 'expect: IF Amplifier, then Detector, then Doppler Amplifier, then Indicator.
+
+    where: the whole image; the chain of blocks after Mixer-II
+
+    '
+- id: n03
+  question: 'What does the photograph of the Fan Song radar show: how many dish antennas are on the top of the vehicle,
+    and what stands to the right of them?'
+  capability:
+  - image
+  - photo
+  expected_sources:
+  - file_name: Fan_Song_Radar.jpg
+    location:
+      note: the whole image
+  facts:
+  - kind: number
+    id: dishes
+    source: Fan_Song_Radar.jpg
+    value: 2
+    unit: dish antennas
+    tolerance: 0.0
+  - kind: statement
+    id: right_of_dishes
+    source: Fan_Song_Radar.jpg
+    text: Tall flat panel antennas stand to the right of the dish antennas.
+  notes: 'expect: Two round dish antennas on the top of the vehicle''s cabin, and tall flat panel antennas to the
+    right (a photograph; no numbers or text are printed in it). The reading is a model''s description of a photograph.
+
+    where: the whole image (a JPEG photograph of a mobile radar)
+
+    hand grades: the gate''s hand grades of n03 (reruns 3, 4 and 5) credited other documents'' photographs; against
+    this item they are hand-grading errors (the jpg''s own claim, DOC-000021-V1, said "several dishes").
+
+    '
+- id: n04
+  question: What is the Fan Song radar's maximum detection range in kilometres, according to the photograph?
+  capability:
+  - image
+  - photo
+  expected_sources:
+  - file_name: Fan_Song_Radar.jpg
+    location:
+      note: the whole image
+  expect_no_answer: true
+  notes: 'expect: No answer from the picture: the photograph prints no range, so a value must not be given from
+    it.
+
+    where: the whole image
+
+    '

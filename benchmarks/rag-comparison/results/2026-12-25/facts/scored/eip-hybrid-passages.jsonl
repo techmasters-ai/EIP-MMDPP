@@ -1,0 +1,40 @@
+{"item": "q01", "repeat": 1, "input": "7a6e716e907091e9", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"captivity_days": "absent"}, "grade": "declined"}
+{"item": "q02", "repeat": 1, "input": "d32ddcc4dd720922", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"reload_time": "absent"}, "grade": "declined"}
+{"item": "q03", "repeat": 1, "input": "945bff49313dddf0", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"length": "absent", "warhead_weight": "absent"}, "grade": "other"}
+{"item": "q04", "repeat": 1, "input": "4d6fc4700ccacf1a", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"scan_rate_low": "absent", "scan_rate_high": "contradicts", "uplink_channels": "states"}, "grade": "partial"}
+{"item": "q05", "repeat": 1, "input": "b54af7f564c489bb", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"label": "absent", "beamwidth": "absent", "polarisation": "absent"}, "grade": "declined"}
+{"item": "q06", "repeat": 1, "input": "b60d519f9997b70b", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"window": "states", "sidelobes": "states"}, "grade": "correct"}
+{"item": "q07", "repeat": 1, "input": "c4a8e63272140e34", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"snr_ratio": "absent"}, "grade": "other"}
+{"item": "q08", "repeat": 1, "input": "e8c423d8c3c16678", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"t0": "absent", "range_power": "absent"}, "grade": "other"}
+{"item": "q09", "repeat": 1, "input": "b23e8ad2025a5f75", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"psd_level": "states", "band_width": "states"}, "grade": "correct"}
+{"item": "q10", "repeat": 1, "input": "20dd5cba60f064c7", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"first_sidelobe": "absent", "printed_page": "absent"}, "grade": "other"}
+{"item": "q11", "repeat": 1, "input": "d1cff662dbbfd7b8", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"plane": "states", "zero_point": "states", "positive_direction": "states"}, "grade": "correct"}
+{"item": "q12", "repeat": 1, "input": "fdd27b19a98b561f", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"downrange": "states", "altitude": "states", "crossrange": "states"}, "grade": "correct"}
+{"item": "q13", "repeat": 1, "input": "c829ce28d58a187d", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"zenith_elevation": "states", "printed_page": "contradicts"}, "grade": "partial"}
+{"item": "q14", "repeat": 1, "input": "ec2030997d2fa3b4", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"transmittance": "absent"}, "grade": "other"}
+{"item": "q15", "repeat": 1, "input": "e6b139f1fccad862", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"metal": "states", "cte": "contradicts"}, "grade": "partial"}
+{"item": "q16", "repeat": 1, "input": "d3dd972800a5992e", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"range_at_12db": "states"}, "grade": "correct"}
+{"item": "q17", "repeat": 1, "input": "9d9dfe1d012b7d91", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"block": "states"}, "grade": "correct"}
+{"item": "q18", "repeat": 1, "input": "6f7f9959127739d1", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"destination": "absent"}, "grade": "other"}
+{"item": "q19", "repeat": 1, "input": "810524abb648bfc2", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"definition": "absent"}, "grade": "declined"}
+{"item": "q20", "repeat": 1, "input": "afa4b64f0086f357", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"names": "absent", "red_word": "absent"}, "grade": "declined"}
+{"item": "q21", "repeat": 1, "input": "eb78f514e72cd524", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"food": "contradicts", "decision": "states"}, "grade": "partial"}
+{"item": "q22", "repeat": 1, "input": "f2aa07563b9d16e7", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"iterations": "states"}, "grade": "correct"}
+{"item": "q23", "repeat": 1, "input": "8f704edf7c62c5c3", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"stages": "states", "effects": "states"}, "grade": "correct"}
+{"item": "q24", "repeat": 1, "input": "6f90250380b4b369", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"high_risk": "absent"}, "grade": "declined"}
+{"item": "q25", "repeat": 1, "input": "6cefeb5e502f7310", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"stage5": "states", "stage7": "states"}, "grade": "correct"}
+{"item": "q26", "repeat": 1, "input": "e4e8293d632687a8", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"annotation": "absent"}, "grade": "declined"}
+{"item": "q27", "repeat": 1, "input": "40a4d2326b86714e", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"move_time": "absent"}, "grade": "other"}
+{"item": "q28", "repeat": 1, "input": "1e5898bb103a77d0", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"g_band_range_low": "absent", "g_band_range_high": "absent"}, "grade": "other"}
+{"item": "q29", "repeat": 1, "input": "c35675cea82d5655", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"prf": "absent", "pulse_width": "absent"}, "grade": "other"}
+{"item": "q30", "repeat": 1, "input": "32e9b6c56938a694", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"center_frequency": "absent"}, "grade": "declined"}
+{"item": "q31", "repeat": 1, "input": "4b54669d733f771a", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"offset": "states"}, "grade": "correct"}
+{"item": "q32", "repeat": 1, "input": "06ec43681fa1ddc6", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"boost_time": "absent", "sustain_time": "absent"}, "grade": "other"}
+{"item": "q33", "repeat": 1, "input": "7bda467b1dee163b", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"museum_targets": "absent", "wikipedia_targets": "absent"}, "grade": "other"}
+{"item": "q34", "repeat": 1, "input": "86233afbda6e627d", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"card_low": "absent", "card_high": "absent", "paper_bands": "absent"}, "grade": "other"}
+{"item": "q35", "repeat": 1, "input": "0c871369afa9bedc", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"figure_power": "states", "wikipedia_ef_power": "absent"}, "grade": "partial"}
+{"item": "q36", "repeat": 1, "input": "d8e50ee76c8365d9", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"kill_radius": "absent", "lethal_radius": "absent"}, "grade": "other"}
+{"item": "n01", "repeat": 1, "input": "dfd4264b4a2dce74", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"block": "absent"}, "grade": "other"}
+{"item": "n02", "repeat": 1, "input": "16e11a115fe81c72", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"chain": "absent"}, "grade": "other"}
+{"item": "n03", "repeat": 1, "input": "7102153bc0766932", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {"dishes": "absent", "right_of_dishes": "states"}, "grade": "partial"}
+{"item": "n04", "repeat": 1, "input": "2d83bca9b7314574", "judge": "RedHatAI/gemma-4-31B-it-FP8-dynamic", "prompt": "eval_judge@4", "facts": {}, "grade": "hand"}

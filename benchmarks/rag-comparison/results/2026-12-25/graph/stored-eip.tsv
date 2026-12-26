@@ -1,0 +1,478 @@
+id	system	parameter	value	source
+B001	11D	function / type	Surface to Air Missile	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.5
+B002	15D	other designation	15D	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B003	15D	relation: variant of	15D	pages None
+B004	15D	total (launch) mass	200 kg	pages 17 of an unnamed document
+B005	17D	other designation	17D	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B006	17D	relation: variant of	17D	pages None
+B007	17D	total (launch) mass	200 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.21
+B008	18D	total (launch) mass	200 kg	pages 17 of an unnamed document
+B009	1D	booster mass	1135 kg	pages 1,2,3,4,5,6,7,8,11,12,13,14,22,23 of an unnamed document
+B010	1D	function / type	SAM system	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1; SA-2 Guideline _ Зенитный Ракетны
+B011	1D	length	10.726 m	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1; SA-2 Guideline _ Зенитный Ракетны
+B012	1D	maximum altitude	22 km	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1; SA-2 Guideline _ Зенитный Ракетны
+B013	1D	maximum intercept range	29 km	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1; SA-2 Guideline _ Зенитный Ракетны
+B014	1D	maximum launch angle	60 °	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.12
+B015	1D	maximum speed	650 m/s	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1
+B016	1D	minimum altitude	3 km	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1; SA-2 Guideline _ Зенитный Ракетны
+B017	1D	minimum intercept range	8 km	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1; SA-2 Guideline _ Зенитный Ракетны
+B018	1D	other designation	S-75M	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1; SA-2 Guideline _ Зенитный Ракетны
+B019	1D	relation: associated with	SNR-75	pages [2, 3, 5, 6, 7, 8, 15, 16, 18, 19]
+B020	1D	relation: variant of	1D	pages None
+B021	1D	sustainer thrust	between 2,075 kp and 3,500 kp (4,580 lbf and 7,700 lbf)	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.4
+B022	1D	total (launch) mass	2163 kg	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1; SA-2 Guideline _ Зенитный Ракетны
+B023	1L36E	function / type	FIRE_CONTROL	Engagement and Fire Control Radars (S-Band, X-band).pdf p.78; Engagement and Fire Control Radars (S-Band, X-ba
+B024	1L36E	maximum elevation angle covered	82 °	pages 1,2,60,78,80,81,82,85 of an unnamed document
+B025	1L36E	other designation	SSTsR (Stantsiya Slezheniya Tsel'a i Rakety -Target and Missile Tracking Station)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.78; Engagement and Fire Control Radars (S-Band, X-ba
+B026	1L36E	relation: associated with	Osa	pages [1]
+B027	1L36E	scan type	ELECTRONIC	Engagement and Fire Control Radars (S-Band, X-band).pdf p.80
+B028	1RL144	function / type	FIRE_CONTROL	pages 1,2,78,79 of an unnamed document
+B029	1RL144	other designation	1RL144M	pages 1,2,78,79 of an unnamed document
+B030	1RL144	scan type	ELECTRONIC	pages 1,2,78,79 of an unnamed document
+B031	1RS2	function / type	FIRE_CONTROL	Engagement and Fire Control Radars (S-Band, X-band).pdf p.1; Engagement and Fire Control Radars (S-Band, X-ban
+B032	1RS2	maximum elevation angle covered	82 °	Engagement and Fire Control Radars (S-Band, X-band).pdf p.80
+B033	1RS2	other designation	1RS2/1RS2-E Shlem	Engagement and Fire Control Radars (S-Band, X-band).pdf p.1; Engagement and Fire Control Radars (S-Band, X-ban
+B034	1RS2	responsible organisation	VNIIRT (KBP)	Engagement and Fire Control Radars (S-Band, X-band).pdf p.80
+B035	1RS2	scan type	CIRCULAR	Engagement and Fire Control Radars (S-Band, X-band).pdf p.12; Engagement and Fire Control Radars (S-Band, X-ba
+B036	1S11	beamwidth in azimuth	1 °	pages 40,41 of an unnamed document
+B037	1S11	function / type	SEARCH	Engagement and Fire Control Radars (S-Band, X-band).pdf p.40
+B038	1S11	maximum elevation angle covered	20 °	pages 40,41 of an unnamed document
+B039	1S11	peak transmit power	600 kW	pages 40,41 of an unnamed document
+B040	1S11	pulse duration	0.5 µs	Engagement and Fire Control Radars (S-Band, X-band).pdf p.40
+B041	1S11	pulse repetition interval	500 µs	Engagement and Fire Control Radars (S-Band, X-band).pdf p.40
+B042	1S11	scan type	CIRCULAR	Engagement and Fire Control Radars (S-Band, X-band).pdf p.40
+B043	1S31	beamwidth in azimuth	1 °	pages 40,41 of an unnamed document
+B044	1S31	intra-pulse modulation	CW	pages 40,41 of an unnamed document
+B045	1S31	peak transmit power	270 kW	pages 40,41 of an unnamed document
+B046	1S31	pulse duration	0.45 µs	Engagement and Fire Control Radars (S-Band, X-band).pdf p.40
+B047	1S31	pulse repetition interval	500 µs	Engagement and Fire Control Radars (S-Band, X-band).pdf p.40
+B048	20D	maximum altitude	30 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B049	20D	maximum intercept range	43 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B050	20D	minimum altitude	3 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B051	20D	minimum intercept range	7 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B052	20D	total (launch) mass	200 kg	pages 16 of an unnamed document
+B053	20DO	total (launch) mass	200 kg	pages 16 of an unnamed document
+B054	20DP	maximum altitude	35 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B055	20DP	maximum intercept range	56 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B056	20DP	minimum intercept range	7 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B057	20DP	total (launch) mass	200 kg	pages 16 of an unnamed document
+B058	20DS	maximum altitude	35 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B059	20DS	minimum altitude	0.1 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B060	20DS	total (launch) mass	200 kg	pages 16 of an unnamed document
+B061	20DSU	maximum altitude	35 km	pages 16,26 of an unnamed document
+B062	20DSU	minimum altitude	0.1 km	pages 16,26 of an unnamed document
+B063	20DSU	total (launch) mass	200 kg	pages 16,26 of an unnamed document
+B064	22D	total (launch) mass	200 kg	pages 18 of an unnamed document
+B065	2K22M1	other designation	Tunguska M1	Engagement and Fire Control Radars (S-Band, X-band).pdf p.2; Engagement and Fire Control Radars (S-Band, X-ban
+B066	2RL80	antenna height	0.94 m	pages 78,80,81 of an unnamed document
+B067	2RL80	function / type	SEARCH	Engagement and Fire Control Radars (S-Band, X-band).pdf p.81
+B068	2RL80	maximum elevation angle covered	60 °	pages 78,80,81 of an unnamed document
+B069	2RL80	other designation	2RL80/2RL80E	pages 78,80,81 of an unnamed document
+B070	2RL80	scan type	ELECTRONIC	pages 78,80,81 of an unnamed document
+B071	2RL8O	beamwidth in azimuth	1.23 °	pages 83,85 of an unnamed document
+B072	2RL8O	beamwidth in elevation	4 °	pages 83,85 of an unnamed document
+B073	2RL8O	function / type	SEARCH	Engagement and Fire Control Radars (S-Band, X-band).pdf p.83
+B074	2RL8O	maximum elevation angle covered	64 °	pages 83,85 of an unnamed document
+B075	2RL8O	other designation	9K331M/M1 Tor M/M1/M2E/SA-15 Gauntlet	pages 83,85 of an unnamed document
+B076	2RL8O	peak transmit power	270 kW	pages 83,85 of an unnamed document
+B077	2RL8O	scan period	1 s	pages 83,85 of an unnamed document
+B078	2RL8O	scan type	ELECTRONIC	pages 83,85 of an unnamed document
+B079	30N6	function / type	FIRE_CONTROL	Engagement and Fire Control Radars (S-Band, X-band).pdf p.50; Engagement and Fire Control Radars (S-Band, X-ba
+B080	30N6	other designation	5N63S	Engagement and Fire Control Radars (S-Band, X-band).pdf p.50; Engagement and Fire Control Radars (S-Band, X-ba
+B081	30N6	relation: associated with	Osa	pages [1]
+B082	30N6	scan type	ELECTRONIC	Engagement and Fire Control Radars (S-Band, X-band).pdf p.50; Engagement and Fire Control Radars (S-Band, X-ba
+B083	3M8	function / type	SAM system	Engagement and Fire Control Radars (S-Band, X-band).pdf p.19
+B084	3M8	maximum altitude	25 km	pages 19 of an unnamed document
+B085	3M8	maximum intercept range	45 km	pages 19 of an unnamed document
+B086	3M8	maximum speed	900 m/s	pages 19 of an unnamed document
+B087	3M8	minimum altitude	0.015 km	pages 19 of an unnamed document
+B088	3M8	minimum intercept range	3 km	pages 19 of an unnamed document
+B089	3M8	other designation	9K37	Engagement and Fire Control Radars (S-Band, X-band).pdf p.7
+B090	3M8	time between launches of a salvo	2 s	pages 19 of an unnamed document
+B091	3M9	function / type	SAM	Engagement and Fire Control Radars (S-Band, X-band).pdf p.40
+B092	3M9	other designation	9M9	Engagement and Fire Control Radars (S-Band, X-band).pdf p.40
+B093	3M9	relation: variant of	3M9	pages None
+B094	3M9M3	function / type	SAM round	Engagement and Fire Control Radars (S-Band, X-band).pdf p.62
+B095	48N6E2	function / type	SAM	Engagement and Fire Control Radars (S-Band, X-band).pdf p.52
+B096	48N6E3	function / type	SAM	Engagement and Fire Control Radars (S-Band, X-band).pdf p.52
+B097	5Ia23	total (launch) mass	200 kg	pages 25 of an unnamed document
+B098	5Ja23	function / type	Target missile	S-75 Dvina _ Military Wiki _ Fandom.pdf p.1; S-75 Dvina _ Military Wiki _ Fandom.pdf p.18
+B099	5Ja23	maximum altitude	35 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B100	5Ja23	maximum intercept range	66 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B101	5Ja23	minimum altitude	0.1 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B102	5Ja23	minimum intercept range	6 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B103	5Ja23	other designation	5Ja23	S-75 Dvina _ Military Wiki _ Fandom.pdf p.1; S-75 Dvina _ Military Wiki _ Fandom.pdf p.17; S-75 Dvina _ Milita
+B104	5Ja23	relation: variant of	5Ja23	pages None
+B105	5Ja23	total (launch) mass	200 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B106	5N62	beamwidth in azimuth	0.7 °	pages 1,2,21,22,23,24,51 of an unnamed document
+B107	5N62	function / type	FIRE_CONTROL	Engagement and Fire Control Radars (S-Band, X-band).pdf p.23
+B108	5N62	maximum elevation angle covered	90 °	pages 1,2,21,22,23,24,51 of an unnamed document
+B109	5N62	other designation	K-2	Engagement and Fire Control Radars (S-Band, X-band).pdf p.23
+B110	5N62	relation: associated with	S-200	pages [1]
+B111	5N62	scan type	SECTOR	pages 1,2,21,22,23,24,51 of an unnamed document
+B112	5V29	other designation	5V29	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B113	5V29	relation: variant of	5V29	pages None
+B114	5V29	total (launch) mass	200 kg	pages 17 of an unnamed document
+B115	5Ya23	function / type	FIRE_CONTROL	pages 11 of an unnamed document
+B116	5YA23	function / type	Target missile	S-75 Dvina _ Military Wiki _ Fandom.pdf p.18
+B117	5YA23	other designation	5Ja23	S-75 Dvina _ Military Wiki _ Fandom.pdf p.18
+B118	5YA23	total (launch) mass	200 kg	pages 18,26 of an unnamed document
+B119	750VK	length	10.8 m	pages 12,20,21 of an unnamed document
+B120	750VK	maximum altitude	30 km	pages 12,20,21 of an unnamed document
+B121	750VK	maximum intercept range	34 km	pages 12,20,21 of an unnamed document
+B122	750VK	minimum altitude	0.5 km	pages 12,20,21 of an unnamed document
+B123	750VK	other designation	11D	S-75 Dvina _ Military Wiki _ Fandom.pdf p.12
+B124	750VK	total (launch) mass	200 kg	pages 12,20,21 of an unnamed document
+B125	750VN	function / type	missile	S-75 Dvina _ Military Wiki _ Fandom.pdf p.3
+B126	750VN	length	10.8 m	pages 3,21 of an unnamed document
+B127	750VN	maximum altitude	27 km	pages 3,21 of an unnamed document
+B128	750VN	maximum intercept range	34 km	pages 3,21 of an unnamed document
+B129	750VN	minimum altitude	3 km	pages 3,21 of an unnamed document
+B130	750VN	minimum intercept range	7 km	pages 3,21 of an unnamed document
+B131	750VN	other designation	13D	S-75 Dvina _ Military Wiki _ Fandom.pdf p.3
+B132	750VN	total (launch) mass	200 kg	pages 3,21 of an unnamed document
+B133	92N6	function / type	FIRE_CONTROL	pages 2,43,52,73 of an unnamed document
+B134	92N6	other designation	92N6E	pages 2,43,52,73 of an unnamed document
+B135	92N6	scan type	ELECTRONIC	Engagement and Fire Control Radars (S-Band, X-band).pdf p.43
+B136	96N6E	other designation	96N6E	Engagement and Fire Control Radars (S-Band, X-band).pdf p.52
+B137	98Zh6E	function / type	surface-to-air missile	pages 51,52 of an unnamed document
+B138	9K331	function / type	defend land manoevre forces against missile firing attack helicopters and low flying close air support fighters	Engagement and Fire Control Radars (S-Band, X-band).pdf p.73
+B139	9K331	other designation	9K331	pages 73 of an unnamed document
+B140	9M311	average speed	600 m/s	Engagement and Fire Control Radars (S-Band, X-band).pdf p.78
+B141	9M311	function / type	SAM	Engagement and Fire Control Radars (S-Band, X-band).pdf p.78
+B142	9M311	maximum speed	900 m/s	Engagement and Fire Control Radars (S-Band, X-band).pdf p.78
+B143	9M38	function / type	SAM rounds	Engagement and Fire Control Radars (S-Band, X-band).pdf p.62
+B144	9M9M3	function / type	SAM round	Engagement and Fire Control Radars (S-Band, X-band).pdf p.62
+B145	9S19	function / type	FIRE_CONTROL	Engagement and Fire Control Radars (S-Band, X-band).pdf p.50
+B146	9S19	other designation	9S19 Imbir	Engagement and Fire Control Radars (S-Band, X-band).pdf p.68
+B147	9S19	scan type	ELECTRONIC	Engagement and Fire Control Radars (S-Band, X-band).pdf p.50; Engagement and Fire Control Radars (S-Band, X-ba
+B148	9S32	beamwidth in azimuth	1 °	pages 2,3 of an unnamed document
+B149	9S32	function / type	FIRE_CONTROL	Engagement and Fire Control Radars (S-Band, X-band).pdf p.3
+B150	9S32	maximum elevation angle covered	18 °	pages 2,3 of an unnamed document
+B151	9S32	other designation	9S32	pages 2,3 of an unnamed document
+B152	9S32	peak transmit power	150 kW	pages 2,3 of an unnamed document
+B153	9S32	scan type	ELECTRONIC	pages 2,3 of an unnamed document
+B154	9S32M/ME	function / type	FIRE_CONTROL	Engagement and Fire Control Radars (S-Band, X-band).pdf p.69
+B155	9S35	beamwidth in azimuth	2.5 °	pages 1,2,62,66 of an unnamed document
+B156	9S35	beamwidth in elevation	1.3 °	pages 1,2,62,66 of an unnamed document
+B157	9S35	function / type	FIRE_CONTROL	Engagement and Fire Control Radars (S-Band, X-band).pdf p.2
+B158	9S35	maximum elevation angle covered	7 °	pages 1,2,62,66 of an unnamed document
+B159	9S35	other designation	9S35M	Engagement and Fire Control Radars (S-Band, X-band).pdf p.2
+B160	9S35	scan type	SECTOR	Engagement and Fire Control Radars (S-Band, X-band).pdf p.64
+B161	9S36	function / type	FIRE_CONTROL	pages 1,2,62,64,65 of an unnamed document
+B162	9S36	maximum elevation angle covered	85 °	pages 1,2,62,64,65 of an unnamed document
+B163	9S36	other designation	NIIP 9S36	Engagement and Fire Control Radars (S-Band, X-band).pdf p.62
+B164	9S36	relation: associated with	Osa	pages [1]
+B165	9S36	scan type	ELECTRONIC	pages 1,2,62,64,65 of an unnamed document
+B166	AA-1	total (launch) mass	200 kg	pages 30 of an unnamed document
+B167	Acquisition Radar	peak transmit power	270 kW	Engagement and Fire Control Radars (S-Band, X-band).pdf p.46
+B168	AGM-88	function / type	anti-radiation missile	Engagement and Fire Control Radars (S-Band, X-band).pdf p.80
+B169	Amazonka	function / type	SEARCH	pages 2,19 of an unnamed document
+B170	Amazonka	other designation	RD-75	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.2
+B171	Amazonka	relation: associated with	1D	pages [19]
+B172	Amazonka	relation: cues	SNR-75	pages [2, 7]
+B173	Amazonka	scan type	CIRCULAR	pages 2,19 of an unnamed document
+B174	Angara	function / type	FIRE_CONTROL	pages 32 of an unnamed document
+B175	Angara	other designation	S-200A	pages 32 of an unnamed document
+B176	Angara K-2	other designation	S-200A	Engagement and Fire Control Radars (S-Band, X-band).pdf p.32
+B177	Arash	function / type	rocket	pages 32,33 of an unnamed document
+B178	Arash	total (launch) mass	200 kg	pages 32,33 of an unnamed document
+B179	AS-1	total (launch) mass	200 kg	pages 30 of an unnamed document
+B180	AS-5	function / type	airlaunched anti-shipping missile	sam_document.pdf p.3
+B181	AT-1	total (launch) mass	200 kg	pages 30 of an unnamed document
+B182	AT-2	function / type	anti-tank missile	sam_document.pdf p.3
+B183	B	maximum intercept range	35 km	V-75 SA-2 GUIDELINE.pdf p.1
+B184	BA-6	function / type	target drone version	S-75 Dvina _ Military Wiki _ Fandom.pdf p.23
+B185	BA-6	total (launch) mass	200 kg	pages 23 of an unnamed document
+B186	Bar Lock	function / type	HEIGHT_FINDER	Engagement and Fire Control Radars (S-Band, X-band).pdf p.23
+B187	Bar Lock	other designation	P-35/37	Engagement and Fire Control Radars (S-Band, X-band).pdf p.23
+B188	Bar Lock	scan type	CIRCULAR	pages 23,24 of an unnamed document
+B189	Basir	total (launch) mass	200 kg	pages 33 of an unnamed document
+B190	Bavar 2	function / type	long-range surface-to-air missile system	S-75 Dvina _ Military Wiki _ Fandom.pdf p.35
+B191	Bavar 2	total (launch) mass	200 kg	pages 35 of an unnamed document
+B192	C	maximum intercept range	44 km	V-75 SA-2 GUIDELINE.pdf p.1
+B193	Clam Shell	other designation	5N66M	Engagement and Fire Control Radars (S-Band, X-band).pdf p.56
+B194	CSA-1	function / type	Air Defence System	Engagement and Fire Control Radars (S-Band, X-band).pdf p.7
+B195	D	maximum intercept range	50 km	V-75 SA-2 GUIDELINE.pdf p.1
+B196	DA	function / type	Surface to Air Missiles	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1; SA-2 Guideline _ Зенитный Ракетны
+B197	DAM	function / type	Surface to Air Missiles	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1; SA-2 Guideline _ Зенитный Ракетны
+B198	DM	function / type	Surface to Air Missiles	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1; SA-2 Guideline _ Зенитный Ракетны
+B199	DOI	body diameter	0.7 m	V-75 SA-2 GUIDELINE.pdf p.1
+B200	DOI	length	10.6 m	V-75 SA-2 GUIDELINE.pdf p.1
+B201	DP	function / type	Surface to Air Missiles	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.2
+B202	DSU	function / type	Surface to Air Missiles	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.2
+B203	E	maximum intercept range	50 km	V-75 SA-2 GUIDELINE.pdf p.1
+B204	Engagement Radar	maximum elevation angle covered	78 °	Engagement and Fire Control Radars (S-Band, X-band).pdf p.47
+B205	F	maximum intercept range	35 km	V-75 SA-2 GUIDELINE.pdf p.1
+B206	Fan Song	function / type	FIRE_CONTROL	S-75 Dvina _ Military Wiki _ Fandom.pdf p.19; S-75 Dvina _ Military Wiki _ Fandom.pdf p.5
+B207	Fan Song	operating (nominal) radio frequency	2450 MHz	pages 5,19,20,21,2 of an unnamed document
+B208	Fan Song	peak transmit power	300 kW	pages 5,19,20,21,2 of an unnamed document
+B209	Fan Song	relation: associated with	SA-2	pages [1, 2]
+B210	Flat Face	function / type	SEARCH	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.7
+B211	Flat Face	other designation	P-15/19	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.7
+B212	Flat Face	relation: cues	Song	pages [3]
+B213	Flat Face	relation: cues	SNR-75	pages [7]
+B214	Gainful	other designation	SA-6	Engagement and Fire Control Radars (S-Band, X-band).pdf p.43
+B215	Gin Sling	beamwidth in azimuth	7.5 °	pages 1,2 of an unnamed document
+B216	Gin Sling	beamwidth in elevation	1.1 °	pages 1,2 of an unnamed document
+B217	Gin Sling	other designation	HQ-1/HQ-2 Guideline	pages 1,2 of an unnamed document
+B218	Griffon	function / type	surface-to-air missile (SAM)	sam_document.pdf p.1
+B219	Grill Screen	other designation	9S32M	pages 1,2,68 of an unnamed document
+B220	Grill Screen	scan type	ELECTRONIC	Engagement and Fire Control Radars (S-Band, X-band).pdf p.68
+B221	HQ-1	function / type	Air Defence System	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.2
+B222	HQ-1	maximum altitude	30 km	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1
+B223	HQ-1	maximum intercept range	42 km	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1
+B224	HQ-1	other designation	Hong Qi	pages 1,2,3,6,8,11 of an unnamed document
+B225	HQ-1	total (launch) mass	200 kg	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1
+B226	HQ-2B	maximum intercept range	35 km	pages 1,2 of an unnamed document
+B227	HQ-2J	maximum intercept range	50 km	pages 1,2 of an unnamed document
+B228	K-1V	scan type	CIRCULAR	Engagement and Fire Control Radars (S-Band, X-band).pdf p.24
+B229	K-2	other designation	5N62	Engagement and Fire Control Radars (S-Band, X-band).pdf p.30
+B230	KM	other designation	KM	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B231	KM	total (launch) mass	200 kg	pages 17 of an unnamed document
+B232	Knife Rest	function / type	SEARCH	Engagement and Fire Control Radars (S-Band, X-band).pdf p.19
+B233	Knife Rest	other designation	P-10	Engagement and Fire Control Radars (S-Band, X-band).pdf p.19
+B234	Konus	function / type	HEIGHT_FINDER	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.2; SA-2 Guideline _ Зенитный Ракетны
+B235	Konus	other designation	PRV-10 Konus	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.2; SA-2 Guideline _ Зенитный Ракетны
+B236	Konus	relation: cues	SNR-75	pages [2, 7]
+B237	Long Track	function / type	SEARCH	pages 19 of an unnamed document
+B238	Long Track	other designation	P-40/1S12	pages 19 of an unnamed document
+B239	Low Blow	beamwidth in azimuth	12 °	Engagement and Fire Control Radars (S-Band, X-band).pdf p.13
+B240	Low Blow	beamwidth in elevation	1.5 °	Engagement and Fire Control Radars (S-Band, X-band).pdf p.13
+B241	Low Blow	function / type	FIRE_CONTROL	Engagement and Fire Control Radars (S-Band, X-band).pdf p.14; Engagement and Fire Control Radars (S-Band, X-ba
+B242	Low Blow	maximum elevation angle covered	15 °	pages 2,11,13,14,15 of an unnamed document
+B243	Low Blow	other designation	SNR-125M1T	Engagement and Fire Control Radars (S-Band, X-band).pdf p.11; Engagement and Fire Control Radars (S-Band, X-ba
+B244	Low Blow	relation: associated with	Osa	pages [1]
+B245	Low Blow	scan type	CIRCULAR	pages 2,11,13,14,15 of an unnamed document
+B246	M-7	function / type	surface-to-surface ballistic missile	S-75 Dvina _ Military Wiki _ Fandom.pdf p.24
+B247	M-7	maximum intercept range	200 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.24
+B248	M-7	total (launch) mass	200 kg	pages 24 of an unnamed document
+B249	Matra R.530	function / type	air-to-air missiles	pages 24 of an unnamed document
+B250	MIM-104	function / type	SAM system	Engagement and Fire Control Radars (S-Band, X-band).pdf p.50; Engagement and Fire Control Radars (S-Band, X-ba
+B251	Morfey	total (launch) mass	200 kg	pages 31 of an unnamed document
+B252	MPQ-53	function / type	FIRE_CONTROL	Engagement and Fire Control Radars (S-Band, X-band).pdf p.71
+B253	MPQ-53	scan type	ELECTRONIC	pages 50,51,61,71 of an unnamed document
+B254	Osa	beamwidth in azimuth	1 °	pages 1,2,45,46,48,49 of an unnamed document
+B255	Osa	beamwidth in elevation	19 °	pages 1,2,45,46,48,49 of an unnamed document
+B256	Osa	function / type	FIRE_CONTROL	Engagement and Fire Control Radars (S-Band, X-band).pdf p.45; Engagement and Fire Control Radars (S-Band, X-ba
+B257	Osa	function / type	anti-ballistic missile	Engagement and Fire Control Radars (S-Band, X-band).pdf p.1; Engagement and Fire Control Radars (S-Band, X-ban
+B258	Osa	maximum altitude	22 km	Engagement and Fire Control Radars (S-Band, X-band).pdf p.66
+B259	Osa	maximum elevation angle covered	30 °	pages 1,2,45,46,48,49 of an unnamed document
+B260	Osa	maximum intercept range	35 km	Engagement and Fire Control Radars (S-Band, X-band).pdf p.66
+B261	Osa	maximum launch angle	45 °	Engagement and Fire Control Radars (S-Band, X-band).pdf p.49
+B262	Osa	minimum altitude	0.015 km	Engagement and Fire Control Radars (S-Band, X-band).pdf p.66
+B263	Osa	minimum intercept range	3 km	Engagement and Fire Control Radars (S-Band, X-band).pdf p.66
+B264	Osa	other designation	9K33/9K33M2/M3 Osa AK/AKM/Osa T/SA-8 Gecko	Engagement and Fire Control Radars (S-Band, X-band).pdf p.45
+B265	Osa	other designation	SA-15D	Engagement and Fire Control Radars (S-Band, X-band).pdf p.1; Engagement and Fire Control Radars (S-Band, X-ban
+B266	Osa	peak transmit power	270 kW	pages 1,2,45,46,48,49 of an unnamed document
+B267	Osa	relation: variant of	Osa	pages None
+B268	Osa	scan type	ELECTRONIC	Engagement and Fire Control Radars (S-Band, X-band).pdf p.45
+B269	Osa	time between launches of a salvo	2 s	Engagement and Fire Control Radars (S-Band, X-band).pdf p.74
+B270	P 12	beamwidth in azimuth	8 °	Radar Basics.pdf p.1
+B271	P 12	other designation	P-12 MA	Radar Basics.pdf p.1
+B272	P 12	scan type	CIRCULAR	Radar Basics.pdf p.1
+B273	P-11	beamwidth in azimuth	7.5 °	pages 5,6 of an unnamed document
+B274	P-11	beamwidth in elevation	16 °	pages 5,6 of an unnamed document
+B275	P-11	function / type	HEIGHT_FINDER	Engagement and Fire Control Radars (S-Band, X-band).pdf p.5
+B276	P-11	scan type	CIRCULAR	pages 5,6 of an unnamed document
+B277	P-12	function / type	SEARCH	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.8
+B278	P-12	other designation	P-12/18	pages 8 of an unnamed document
+B279	P-14	function / type	HEIGHT_FINDER	Engagement and Fire Control Radars (S-Band, X-band).pdf p.23
+B280	P-14	other designation	P-14	Engagement and Fire Control Radars (S-Band, X-band).pdf p.23
+B281	P-15	beamwidth in elevation	4 °	pages 1,2,4,5,19,75,77 of an unnamed document
+B282	P-15	function / type	SEARCH	Engagement and Fire Control Radars (S-Band, X-band).pdf p.19; Engagement and Fire Control Radars (S-Band, X-ba
+B283	P-15	maximum elevation angle covered	32 °	pages 1,2,4,5,19,75,77 of an unnamed document
+B284	P-15	other designation	P-15/19	Engagement and Fire Control Radars (S-Band, X-band).pdf p.19
+B285	P-15	relation: associated with	Osa	pages [1]
+B286	P-15	scan period	1 s	pages 1,2,4,5,19,75,77 of an unnamed document
+B287	P-15	scan type	ELECTRONIC	pages 1,2,4,5,19,75,77 of an unnamed document
+B288	P-15/19 Flat Face	function / type	SEARCH	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.7
+B289	P-15M Squat Eye	function / type	SEARCH	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.7
+B290	P-18M	function / type	SEARCH	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.2
+B291	P-18M	other designation	P-18-2/P-18M	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.2
+B292	P-18M	relation: associated with	1D	pages [7, 17]
+B293	P-18M	relation: cues	SNR-75	pages [2, 7]
+B294	P-18M	scan type	CIRCULAR	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.2
+B295	P-21	function / type	TRACKING	pages 38 of an unnamed document
+B296	P-21	scan type	CIRCULAR	Engagement and Fire Control Radars (S-Band, X-band).pdf p.38
+B297	Parol	function / type	SEARCH	pages 7 of an unnamed document
+B298	Parol	other designation	1L22 Parol 4/75E6 Parol 3	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.7
+B299	Parol 3	function / type	SEARCH	pages 7 of an unnamed document
+B300	Parol 3	other designation	75E6	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.7
+B301	Pat Hand	function / type	FIRE_CONTROL	Engagement and Fire Control Radars (S-Band, X-band).pdf p.19
+B302	Pat Hand	maximum elevation angle covered	90 °	pages 1,2,19,24 of an unnamed document
+B303	Pat Hand	other designation	1S32	Engagement and Fire Control Radars (S-Band, X-band).pdf p.34
+B304	Pat Hand	relation: associated with	Osa	pages [1]
+B305	Pat Hand	scan type	CIRCULAR	Engagement and Fire Control Radars (S-Band, X-band).pdf p.19
+B306	Project Nike	function / type	medium-high altitude antiair missile system	S-75 Dvina _ Military Wiki _ Fandom.pdf p.27
+B307	Project Nike	total (launch) mass	200 kg	pages 27 of an unnamed document
+B308	RIM-66	function / type	SAM	Engagement and Fire Control Radars (S-Band, X-band).pdf p.67
+B309	RM-75V	function / type	Target missile - for high altitude	S-75 Dvina _ Military Wiki _ Fandom.pdf p.18
+B310	RM-75V	other designation	3M10	S-75 Dvina _ Military Wiki _ Fandom.pdf p.18
+B311	RM-75V	total (launch) mass	200 kg	pages 18,26 of an unnamed document
+B312	Roman	function / type	FIRE_CONTROL	Engagement and Fire Control Radars (S-Band, X-band).pdf p.80
+B313	Roman	other designation	1L36-01	pages 80,81,85 of an unnamed document
+B314	Romb	function / type	SAM	Engagement and Fire Control Radars (S-Band, X-band).pdf p.47
+B315	RPK 91N6E	other designation	91Н6Е	Engagement and Fire Control Radars (S-Band, X-band).pdf p.51
+B316	RSNA-75M	relation: associated with	S-75	pages [1]
+B317	S-200	function / type	SAM system	Engagement and Fire Control Radars (S-Band, X-band).pdf p.1; Engagement and Fire Control Radars (S-Band, X-ban
+B318	S-200	maximum intercept range	296.32 km	Engagement and Fire Control Radars (S-Band, X-band).pdf p.22
+B319	S-200	other designation	S-200A/V/D	Engagement and Fire Control Radars (S-Band, X-band).pdf p.1; Engagement and Fire Control Radars (S-Band, X-ban
+B320	S-200	relation: variant of	S-200	pages None
+B321	S-200A	other designation	S-200A Angara	Engagement and Fire Control Radars (S-Band, X-band).pdf p.32
+B322	S-25	function / type	surface-to-air missile	S-75 Dvina _ Military Wiki _ Fandom.pdf p.5
+B323	S-25	total (launch) mass	200 kg	pages 5 of an unnamed document
+B324	S-300	function / type	SAM	Engagement and Fire Control Radars (S-Band, X-band).pdf p.1; Engagement and Fire Control Radars (S-Band, X-ban
+B325	S-300	total (launch) mass	200 kg	pages 1 of an unnamed document
+B326	S-300P	function / type	surface-to-air missile	Engagement and Fire Control Radars (S-Band, X-band).pdf p.1; Engagement and Fire Control Radars (S-Band, X-ban
+B327	S-300PMU2	function / type	anti-ballistic missile	Engagement and Fire Control Radars (S-Band, X-band).pdf p.2; Engagement and Fire Control Radars (S-Band, X-ban
+B328	S-400	function / type	SAM	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.1
+B329	S-75	body diameter	0.5 m	pages 1,2 of an unnamed document
+B330	S-75	booster thrust	Up to 110,000 pounds	pages 1,2 of an unnamed document
+B331	S-75	function / type	surface-to-air missile system	Engagement and Fire Control Radars (S-Band, X-band).pdf p.1; Engagement and Fire Control Radars (S-Band, X-ban
+B332	S-75	length	10.6 m	pages 1,2 of an unnamed document
+B333	S-75	maximum altitude	30 km	pages 1,2 of an unnamed document
+B334	S-75	maximum flyout time	63 s	pages 1,2 of an unnamed document
+B335	S-75	maximum intercept range	34 km	pages 1,2 of an unnamed document
+B336	S-75	maximum launch angle	60 °	pages 1,2 of an unnamed document
+B337	S-75	minimum altitude	0.5 km	pages 1,2 of an unnamed document
+B338	S-75	minimum intercept range	8 km	pages 1,2 of an unnamed document
+B339	S-75	other designation	S-75M Volga	Engagement and Fire Control Radars (S-Band, X-band).pdf p.1
+B340	S-75	relation: variant of	S-75	pages None
+B341	S-75	sustainer burn time	22 s	pages 1,2 of an unnamed document
+B342	S-75	sustainer thrust	6,834 pounds	pages 1,2 of an unnamed document
+B343	S-75	time between launches of a salvo	5 s	pages 1,2 of an unnamed document
+B344	S-75	total (launch) mass	200 kg	pages 1,2 of an unnamed document
+B345	S-75D Volkhov	other designation	RSN-75V2	Engagement and Fire Control Radars (S-Band, X-band).pdf p.7
+B346	S-75M	beamwidth in azimuth	7.5 °	pages 1,2,4,5,6,7,26,85 of an unnamed document
+B347	S-75M	beamwidth in elevation	1.1 °	pages 1,2,4,5,6,7,26,85 of an unnamed document
+B348	S-75M	function / type	TRACKING	Engagement and Fire Control Radars (S-Band, X-band).pdf p.1; Engagement and Fire Control Radars (S-Band, X-ban
+B349	S-75M	other designation	RSN-75VM/S-75MV	Engagement and Fire Control Radars (S-Band, X-band).pdf p.1; Engagement and Fire Control Radars (S-Band, X-ban
+B350	S-75M	other designation	RSN-75M	Engagement and Fire Control Radars (S-Band, X-band).pdf p.5
+B351	S-75M	relation: associated with	Osa	pages [1]
+B352	S-75M	scan type	CIRCULAR	Engagement and Fire Control Radars (S-Band, X-band).pdf p.1; Engagement and Fire Control Radars (S-Band, X-ban
+B353	S-75M1 Volkhov	other designation	RSN-75V1	Engagement and Fire Control Radars (S-Band, X-band).pdf p.7
+B354	S-75M3	total (launch) mass	200 kg	pages 25 of an unnamed document
+B355	S-75M3 Volkhov	other designation	SNR-75M3	Engagement and Fire Control Radars (S-Band, X-band).pdf p.7
+B356	S-75MV	other designation	RSN-75MV	Engagement and Fire Control Radars (S-Band, X-band).pdf p.7
+B357	S-75V Desna	other designation	RSN-75V	Engagement and Fire Control Radars (S-Band, X-band).pdf p.7
+B358	SA-1	function / type	air-defense missile	sam_document.pdf p.1; sam_document.pdf p.2; sam_document.pdf p.3
+B359	SA-2	booster burn time	6 s	pages 1 of an unnamed document
+B360	SA-2	function / type	surface-to-air missile system	V-75 SA-2 GUIDELINE.pdf p.1; V-75 SA-2 GUIDELINE.pdf p.2
+B361	SA-2	maximum altitude	18.3 km	pages 1 of an unnamed document
+B362	SA-2	maximum intercept range	50 km	pages 1 of an unnamed document
+B363	SA-2	maximum launch angle	60 °	pages 1 of an unnamed document
+B364	SA-2	minimum intercept range	8 km	pages 1 of an unnamed document
+B365	SA-2	other designation	SA-2	V-75 SA-2 GUIDELINE.pdf p.1
+B366	SA-2	relation: variant of	SA-2	pages None
+B367	SA-2	time between launches of a salvo	600 s	pages 1 of an unnamed document
+B368	SA-2	total (launch) mass	2199.5 kg	pages 1 of an unnamed document
+B369	SADRAM	relation: associated with	S-75	pages [10]
+B370	Sayyad-1/1A	total (launch) mass	200 kg	pages 25 of an unnamed document
+B371	Shrike	function / type	anti-radiation missile	S-75 Dvina _ Military Wiki _ Fandom.pdf p.8
+B372	Shrike	total (launch) mass	200 kg	pages 8 of an unnamed document
+B373	Side Net	function / type	HEIGHT_FINDER	S-75 Dvina _ Military Wiki _ Fandom.pdf p.19
+B374	Side Net	other designation	PRV-17	pages 23,24 of an unnamed document
+B375	Side Net	relation: cues	Song	pages [3]
+B376	SJ-202	scan type	ELECTRONIC	S-75 Dvina _ Military Wiki _ Fandom.pdf p.23
+B377	SNR-75	function / type	FIRE_CONTROL	SNR-75 - Wikipedia.pdf p.1
+B378	SNR-75	other designation	SNR-75	SNR-75 - Wikipedia.pdf p.1
+B379	SNR-75	relation: associated with	SA-2	pages [1]
+B380	SNR-75	relation: associated with	1D	pages [2, 3, 5, 6, 7, 8, 15, 16, 18, 19]
+B381	SNR-75	relation: associated with	HQ-1	pages [14, 16]
+B382	SNR-75	relation: cues	Amazonka	pages [19]
+B383	SNR-75	scan type	SECTOR	SNR-75 - Wikipedia.pdf p.1
+B384	Song	beamwidth in azimuth	1.1 °	pages 1,2,3 of an unnamed document
+B385	Song	beamwidth in elevation	1.1 °	pages 1,2,3 of an unnamed document
+B386	Song	function / type	SEARCH	pages 1,2,3 of an unnamed document
+B387	Song	maximum elevation angle covered	20 °	pages 1,2,3 of an unnamed document
+B388	Song	operating (nominal) radio frequency	3000 MHz	SA-2_and_SR-71_17_Apr_2020.pdf p.2
+B389	Song	other designation	RSNA75M	pages 1,2,3 of an unnamed document
+B390	Song	relation: associated with	S-75	pages [2, 4, 5, 6]
+B391	Song	scan type	CIRCULAR	pages 1,2,3 of an unnamed document
+B392	Spoon Rest	beamwidth in azimuth	7.5 °	pages 10,18,2 of an unnamed document
+B393	Spoon Rest	beamwidth in elevation	16 °	pages 10,18,2 of an unnamed document
+B394	Spoon Rest	function / type	SEARCH	S-75 Dvina _ Military Wiki _ Fandom.pdf p.10
+B395	Spoon Rest	operating (nominal) radio frequency	70 MHz	pages 10,18,2 of an unnamed document
+B396	Spoon Rest	other designation	P-18-2/P-18M	pages 10,18,2 of an unnamed document
+B397	Spoon Rest	relation: associated with	SA-2	pages [1, 2]
+B398	Spoon Rest	relation: associated with	S-75	pages [1]
+B399	Spoon Rest	scan type	CIRCULAR	pages 10,18,2 of an unnamed document
+B400	Squat Eye	function / type	SEARCH	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.7
+B401	Squat Eye	other designation	P-15M	SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf p.7
+B402	Squat Eye	relation: cues	SNR-75	pages [7]
+B403	SS-1	function / type	surface-to-surface missile	S-75 Dvina _ Military Wiki _ Fandom.pdf p.31; S-75 Dvina _ Military Wiki _ Fandom.pdf p.32
+B404	SS-1	total (launch) mass	200 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.15; S-75 Dvina _ Military Wiki _ Fandom.pdf p.21
+B405	Straight Flush	function / type	SEARCH	pages 1,2,39,40,41,42 of an unnamed document
+B406	Straight Flush	other designation	1S91M2	pages 1,2,39,40,41,42 of an unnamed document
+B407	Straight Flush	relation: associated with	3M9	pages [1]
+B408	Straight Flush	scan type	ELECTRONIC	pages 1,2,39,40,41,42 of an unnamed document
+B409	Tall King	function / type	HEIGHT_FINDER	pages 23,24 of an unnamed document
+B410	Tall King	other designation	P-14	pages 23,24 of an unnamed document
+B411	Tayer el-Sabah	total (launch) mass	200 kg	pages 25 of an unnamed document
+B412	V	function / type	area defence missile system	pages 4 of an unnamed document
+B413	V-2	function / type	vengeance weapons	sam_document.pdf p.1
+B414	V-750	body diameter	0.7 m	pages 1,2 of an unnamed document
+B415	V-750	booster burn time	5 s	pages 1,2 of an unnamed document
+B416	V-750	function / type	anti-aircraft missile system	pages 1,2 of an unnamed document
+B417	V-750	length	10.6 m	pages 1,2 of an unnamed document
+B418	V-750	maximum altitude	25 km	pages 1,2 of an unnamed document
+B419	V-750	maximum intercept range	45 km	pages 1,2 of an unnamed document
+B420	V-750	minimum altitude	3 km	pages 1,2 of an unnamed document
+B421	V-750	minimum intercept range	7 km	pages 1,2 of an unnamed document
+B422	V-750	other designation	1D	pages 1,2 of an unnamed document
+B423	V-750	sustainer burn time	20 s	pages 1,2 of an unnamed document
+B424	V-750	total (launch) mass	200 kg	pages 1,2 of an unnamed document
+B425	V-750AK	body diameter	0.5 m	S-75 Dvina _ Military Wiki _ Fandom.pdf p.21
+B426	V-750AK	length	11.2 m	S-75 Dvina _ Military Wiki _ Fandom.pdf p.21
+B427	V-750AK	total (launch) mass	200 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.21
+B428	V-750IR	total (launch) mass	200 kg	pages 17 of an unnamed document
+B429	V-750M	other designation	20 Т D	S-75 Dvina _ Military Wiki _ Fandom.pdf p.12
+B430	V-750M	total (launch) mass	200 kg	pages 12 of an unnamed document
+B431	V-750N	total (launch) mass	200 kg	pages 17 of an unnamed document
+B432	V-750P	total (launch) mass	200 kg	pages 17 of an unnamed document
+B433	V-750SM	length	10.8 m	pages 12 of an unnamed document
+B434	V-750SM	maximum altitude	25 km	pages 12 of an unnamed document
+B435	V-750SM	maximum intercept range	43 km	pages 12 of an unnamed document
+B436	V-750SM	minimum altitude	0.25 km	pages 12 of an unnamed document
+B437	V-750SM	minimum intercept range	6 km	pages 12 of an unnamed document
+B438	V-750SM	total (launch) mass	200 kg	pages 12 of an unnamed document
+B439	V-750V	body diameter	0.5 m	pages 12 of an unnamed document
+B440	V-750V	function / type	anti-aircraft missile system	S-75 Dvina _ Military Wiki _ Fandom.pdf p.12
+B441	V-750V	maximum altitude	25 km	pages 12 of an unnamed document
+B442	V-750V	maximum intercept range	29 km	pages 12 of an unnamed document
+B443	V-750V	minimum altitude	3 km	pages 12 of an unnamed document
+B444	V-750V	minimum intercept range	7 km	pages 12 of an unnamed document
+B445	V-750V	other designation	11D	S-75 Dvina _ Military Wiki _ Fandom.pdf p.12
+B446	V-750V	total (launch) mass	200 kg	pages 12 of an unnamed document
+B447	V-750VM	function / type	firing to aircraft - jammer	S-75 Dvina _ Military Wiki _ Fandom.pdf p.15
+B448	V-750VM	other designation	11DM	S-75 Dvina _ Military Wiki _ Fandom.pdf p.15
+B449	V-750VM	total (launch) mass	200 kg	pages 15 of an unnamed document
+B450	V-751	other designation	KM	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B451	V-751	total (launch) mass	200 kg	pages 17 of an unnamed document
+B452	V-752	total (launch) mass	200 kg	pages 17 of an unnamed document
+B453	V-754	total (launch) mass	200 kg	pages 17 of an unnamed document
+B454	V-755	function / type	SAM	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B455	V-755	other designation	13DM	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B456	V-755	total (launch) mass	200 kg	pages 16 of an unnamed document
+B457	V-755OV	function / type	Missile for taking air samples	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B458	V-755OV	other designation	13DM	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B459	V-755OV	total (launch) mass	200 kg	pages 16 of an unnamed document
+B460	V-755U	function / type	Missile with selective block for firing to target in low altitude	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B461	V-755U	other designation	13DM	S-75 Dvina _ Military Wiki _ Fandom.pdf p.16
+B462	V-755U	total (launch) mass	200 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.12
+B463	V-757	other designation	17D	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B464	V-757	total (launch) mass	200 kg	pages 17 of an unnamed document
+B465	V-758	function / type	Experimental Missile	S-75 Dvina _ Military Wiki _ Fandom.pdf p.18
+B466	V-758	other designation	3M10	S-75 Dvina _ Military Wiki _ Fandom.pdf p.18
+B467	V-758	total (launch) mass	200 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.18
+B468	V-759	maximum altitude	35 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B469	V-759	maximum intercept range	66 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B470	V-759	minimum altitude	0.1 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B471	V-759	minimum intercept range	6 km	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B472	V-759	other designation	5Ja23 (5V23)	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B473	V-759	total (launch) mass	200 kg	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17
+B474	V-760	other designation	15D	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17; S-75 Dvina _ Military Wiki _ Fandom.pdf p.20
+B475	V-760	total (launch) mass	200 kg	pages 17 of an unnamed document
+B476	V-760V	other designation	5V29	S-75 Dvina _ Military Wiki _ Fandom.pdf p.17; S-75 Dvina _ Military Wiki _ Fandom.pdf p.20
+B477	V-760V	total (launch) mass	200 kg	pages 17 of an unnamed document

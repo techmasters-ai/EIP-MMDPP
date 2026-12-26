@@ -1,0 +1,107 @@
+{
+ "questions": "facts-v1",
+ "title": "Fact questions, EIP before and after its reranker fix, 2026-12-25",
+ "systems": {
+  "eip-basic-10-before": {
+   "label": "EIP Basic, 10 passages, before the fix",
+   "adapter": "eip-basic",
+   "settings": {
+    "top_k": 10,
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 900
+   },
+   "asked": "2026-12-25"
+  },
+  "eip-basic-10-after": {
+   "label": "EIP Basic, 10 passages, after the fix",
+   "adapter": "eip-basic",
+   "settings": {
+    "top_k": 10,
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 900
+   },
+   "asked": "2026-12-25"
+  },
+  "eip-basic-30-before": {
+   "label": "EIP Basic, 30 passages, before the fix",
+   "adapter": "eip-basic",
+   "settings": {
+    "top_k": 30,
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 900
+   },
+   "asked": "2026-12-25"
+  },
+  "eip-basic-30-after": {
+   "label": "EIP Basic, 30 passages, after the fix",
+   "adapter": "eip-basic",
+   "settings": {
+    "top_k": 30,
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 900
+   },
+   "asked": "2026-12-25"
+  },
+  "eip-hybrid-10-before": {
+   "label": "EIP Hybrid, 10 passages, before the fix",
+   "adapter": "eip-hybrid",
+   "settings": {
+    "top_k": 10,
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 900
+   },
+   "asked": "2026-12-25"
+  },
+  "eip-hybrid-10-after": {
+   "label": "EIP Hybrid, 10 passages, after the fix",
+   "adapter": "eip-hybrid",
+   "settings": {
+    "top_k": 10,
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 900
+   },
+   "asked": "2026-12-25"
+  },
+  "eip-hybrid-30-before": {
+   "label": "EIP Hybrid, 30 passages, before the fix",
+   "adapter": "eip-hybrid",
+   "settings": {
+    "top_k": 30,
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 900
+   },
+   "asked": "2026-12-25"
+  },
+  "eip-hybrid-30-after": {
+   "label": "EIP Hybrid, 30 passages, after the fix",
+   "adapter": "eip-hybrid",
+   "settings": {
+    "top_k": 30,
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 900
+   },
+   "asked": "2026-12-25"
+  }
+ },
+ "pairs": [
+  [
+   "eip-basic-10-before",
+   "eip-basic-10-after"
+  ],
+  [
+   "eip-basic-30-before",
+   "eip-basic-30-after"
+  ],
+  [
+   "eip-hybrid-10-before",
+   "eip-hybrid-10-after"
+  ],
+  [
+   "eip-hybrid-30-before",
+   "eip-hybrid-30-after"
+  ]
+ ],
+ "notes": [
+  "Only the search was timed (`search_seconds`)."
+ ]
+}

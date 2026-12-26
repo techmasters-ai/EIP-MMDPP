@@ -1,0 +1,392 @@
+{
+ "note": "The 21 documents EIP held; agentic-mmdp held them too, except the .txt file. The documents are not copied here. The web pages were printed to PDF on 2025-10-06, so the page numbers of the key fit these files only.",
+ "documents": [
+  {
+   "file_name": "0005_wildweasels.org_SA-2_and_SR-71_17_Apr_2020.txt",
+   "pages": null,
+   "bytes": 22141,
+   "sha256": "ed0cfbb8533a2c963fafcba1bb0f5311e6ddd239750d1c54e040c2d43158c9fb",
+   "publisher": "the text of the document above",
+   "address": null,
+   "questions": {}
+  },
+  {
+   "file_name": "EWIRDB_Production.pdf",
+   "pages": 30,
+   "bytes": 680044,
+   "sha256": "f8574b306ef36c8fa4b32822e57b43615b35aceeaa6be2b5042b23f84330aa1a",
+   "publisher": "technical paper on location and angle values in EW databases, marked UNCLASSIFIED",
+   "address": null,
+   "questions": {
+    "facts-v1": [
+     "q11",
+     "q12",
+     "q13"
+    ]
+   }
+  },
+  {
+   "file_name": "Engagement and Fire Control Radars (S-Band, X-band).pdf",
+   "pages": 90,
+   "bytes": 30668774,
+   "sha256": "97a339dc983f7795bff68d88db029c86ca05d80fb3cd4325115afd59632532db",
+   "publisher": "Air Power Australia",
+   "address": "https://www.ausairpower.net/APA-Engagement-Fire-Control.html",
+   "questions": {
+    "parameters-v1": [
+     "v01",
+     "v02",
+     "v03",
+     "v04",
+     "v05",
+     "v06",
+     "v10",
+     "v11",
+     "v12",
+     "v13",
+     "v14",
+     "v15",
+     "v16",
+     "v17",
+     "d01",
+     "x01",
+     "x02",
+     "x03",
+     "l01",
+     "l02",
+     "l03",
+     "l04",
+     "l05",
+     "l06",
+     "l07",
+     "l08",
+     "l09"
+    ],
+    "facts-v1": [
+     "q04",
+     "q05"
+    ]
+   }
+  },
+  {
+   "file_name": "Fan_Song_Radar.jpg",
+   "pages": null,
+   "bytes": 14977,
+   "sha256": "be148d42f1930233037ba34cd2a1e8939c1bda903f2d0ae45ff595c6216ca7cd",
+   "publisher": "source not known",
+   "address": null,
+   "questions": {
+    "facts-v1": [
+     "n03",
+     "n04"
+    ]
+   }
+  },
+  {
+   "file_name": "Handwritten_Text.pdf",
+   "pages": 3,
+   "bytes": 158171,
+   "sha256": "6e44ed9a004b8011d12aa76000716c1128375a31ad11f2e0ca6f483f4d0ad6c2",
+   "publisher": "in-house demo document, not public",
+   "address": null,
+   "questions": {
+    "facts-v1": [
+     "q18",
+     "q19"
+    ]
+   }
+  },
+  {
+   "file_name": "Images_Demo_Doc.pdf",
+   "pages": 8,
+   "bytes": 434806,
+   "sha256": "89cd9e1da3f01f57f553e076bb25b536fe754d979e591061491af0cd1a5ea72b",
+   "publisher": "in-house demo document, not public",
+   "address": null,
+   "questions": {
+    "parameters-v1": [
+     "d01",
+     "l02"
+    ],
+    "facts-v1": [
+     "q14",
+     "q15",
+     "q16",
+     "q17",
+     "q35"
+    ]
+   }
+  },
+  {
+   "file_name": "Radar Basics.pdf",
+   "pages": 1,
+   "bytes": 104900,
+   "sha256": "204dba7705a8498144378949a1d39dc32e7d5f363d5be12613e8b1f9417d6aad",
+   "publisher": "radartutorial.eu, from the Wayback Machine",
+   "address": "https://web.archive.org/web/20071009090422/http://www.radartutorial.eu/19.kartei/karte906.en.html",
+   "questions": {
+    "parameters-v1": [
+     "v07",
+     "v08",
+     "v09",
+     "l03"
+    ],
+    "facts-v1": [
+     "q29",
+     "q34"
+    ]
+   }
+  },
+  {
+   "file_name": "S-75 Dvina _ Military Wiki _ Fandom.pdf",
+   "pages": 41,
+   "bytes": 1375372,
+   "sha256": "4de314198a39fd50f005b1fa462a8455120dd979e25c6fa9b9c527c7c29ad6d1",
+   "publisher": "Military Wiki on Fandom",
+   "address": "https://military-history.fandom.com/wiki/S-75_Dvina",
+   "questions": {
+    "parameters-v1": [
+     "d02",
+     "d03",
+     "d04",
+     "d05",
+     "l02",
+     "l03",
+     "l10",
+     "l11",
+     "l12"
+    ],
+    "facts-v1": [
+     "q32"
+    ]
+   }
+  },
+  {
+   "file_name": "S-75 Dvina.pdf",
+   "pages": 6,
+   "bytes": 2342860,
+   "sha256": "627a8ace1737e9ce28e12c61d911a736868dc7e280f1c248cbd0065f79513607",
+   "publisher": "HistoryNet",
+   "address": "https://www.historynet.com/s-75-dvina/",
+   "questions": {
+    "facts-v1": [
+     "q01"
+    ]
+   }
+  },
+  {
+   "file_name": "SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf",
+   "pages": 28,
+   "bytes": 11152026,
+   "sha256": "45b03e210a02b0f461add013254fedce9e10650374557cdbbdc44e3afee2cb49",
+   "publisher": "Air Power Australia, technical report APA-TR-2009-0702",
+   "address": "https://www.ausairpower.net/APA-S-75-Volkhov.html",
+   "questions": {
+    "parameters-v1": [
+     "v18",
+     "v19",
+     "v20",
+     "d02",
+     "d03",
+     "d04",
+     "l02",
+     "l03",
+     "l10",
+     "l11",
+     "l12"
+    ],
+    "facts-v1": [
+     "q03",
+     "q36"
+    ]
+   }
+  },
+  {
+   "file_name": "SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf",
+   "pages": 2,
+   "bytes": 3520309,
+   "sha256": "2c74f32c3df81e0e0f9aadf49e8865d747f614af54063c74e5724cb29a9c859f",
+   "publisher": "National Museum of the United States Air Force",
+   "address": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196037/sa-2-surface-to-air-missile/",
+   "questions": {
+    "parameters-v1": [
+     "d05",
+     "l02",
+     "l03"
+    ],
+    "facts-v1": [
+     "q27",
+     "q33"
+    ]
+   }
+  },
+  {
+   "file_name": "SA-2_and_SR-71_17_Apr_2020.pdf",
+   "pages": 10,
+   "bytes": 680737,
+   "sha256": "2d619c1ba9dd418c844f082e4f0f3cebe54e5081e88b0b349d829b628af79d3f",
+   "publisher": "J. A. Schell, \"The SA-2 and SR-71\", 17 April 2020; wildweasels.org by the name of its text copy",
+   "address": null,
+   "questions": {
+    "parameters-v1": [
+     "d05",
+     "l02",
+     "l03"
+    ],
+    "facts-v1": [
+     "q26",
+     "q34"
+    ]
+   }
+  },
+  {
+   "file_name": "SNR-75 - Wikipedia.pdf",
+   "pages": 1,
+   "bytes": 148328,
+   "sha256": "c4da2f4bc5a70acbcc9977cef80d021c746c52e9872f21cef2202a32449d21b2",
+   "publisher": "Wikipedia",
+   "address": "https://en.wikipedia.org/wiki/SNR-75",
+   "questions": {
+    "parameters-v1": [
+     "v05",
+     "d01",
+     "l02"
+    ],
+    "facts-v1": [
+     "q28",
+     "q33",
+     "q35"
+    ]
+   }
+  },
+  {
+   "file_name": "V-75 SA-2 GUIDELINE.pdf",
+   "pages": 2,
+   "bytes": 221644,
+   "sha256": "d14fb4ccf41b3739f8a2d7ba9bf7eddda729a1c7abae9a3f5793af6152c6c559",
+   "publisher": "GlobalSecurity.org",
+   "address": "https://www.globalsecurity.org/military/world/russia/v-75-specs.htm",
+   "questions": {
+    "facts-v1": [
+     "q02",
+     "q36"
+    ]
+   }
+  },
+  {
+   "file_name": "chinese_handwritten_notes.pdf",
+   "pages": 1,
+   "bytes": 120863,
+   "sha256": "6af4af9a354ea43015d1ce359b4603d47b67f96c10690122c8dcc35413480ab6",
+   "publisher": "in-house demo document, not public",
+   "address": null,
+   "questions": {
+    "facts-v1": [
+     "q20"
+    ]
+   }
+  },
+  {
+   "file_name": "chinese_handwritten_notes_2.pdf",
+   "pages": 1,
+   "bytes": 157358,
+   "sha256": "26c3e809ee54c2ab3392e6cf72ffff5e24ae1de002fda4aa9767fb712a05fe2b",
+   "publisher": "in-house demo document, not public",
+   "address": null,
+   "questions": {
+    "facts-v1": [
+     "q21"
+    ]
+   }
+  },
+  {
+   "file_name": "chinese_research_paper.pdf",
+   "pages": 8,
+   "bytes": 771352,
+   "sha256": "cc27682e878db0c2b84b30c5b74d18b5a8e3a7e7f909c880d61b0d9f2e14d235",
+   "publisher": "Chinese journal paper on generative AI in scholarly publishing, DOI 10.11946/cjstp.202502210144",
+   "address": null,
+   "questions": {
+    "facts-v1": [
+     "q22",
+     "q23",
+     "q24",
+     "q25"
+    ]
+   }
+  },
+  {
+   "file_name": "cw_radar.jpg",
+   "pages": null,
+   "bytes": 44265,
+   "sha256": "ccf4076d180a5562d600462732d5d53fd7cca13efc7648d05aee642c6c4485fd",
+   "publisher": "source not known",
+   "address": null,
+   "questions": {
+    "facts-v1": [
+     "n01",
+     "n02"
+    ]
+   }
+  },
+  {
+   "file_name": "radar2_waveform1.pdf",
+   "pages": 3,
+   "bytes": 23195,
+   "sha256": "9d392950d53e636cecd4303e1bdc5f8d355fdfa375ec20f5ad51648af9e83749",
+   "publisher": "source not known",
+   "address": null,
+   "questions": {
+    "facts-v1": [
+     "q30"
+    ]
+   }
+  },
+  {
+   "file_name": "radar_textbook_chapter7.pdf",
+   "pages": 10,
+   "bytes": 349293,
+   "sha256": "1222985d830483c6d41d9929a25b46691b654ecaea1c2adeda84fac5be32b602",
+   "publisher": "chapter 7, \"Pulse Compression\", of a radar textbook",
+   "address": null,
+   "questions": {
+    "facts-v1": [
+     "q06",
+     "q07",
+     "q08",
+     "q09",
+     "q10"
+    ]
+   }
+  },
+  {
+   "file_name": "sam_document.pdf",
+   "pages": 4,
+   "bytes": 71353,
+   "sha256": "4c6604948c5cca2fe53f4f348897a294ff75b825979b8378b14e4e9ece02f554",
+   "publisher": "M. L. Spearman, NASA Langley, \"Innovation in Aerodynamic Design Features of Soviet Missiles\"",
+   "address": null,
+   "questions": {
+    "facts-v1": [
+     "q31"
+    ]
+   }
+  }
+ ],
+ "only_in_agentic_mmdp": {
+  "note": "Files of agentic-mmdp's own tests. No question rests on them, but it could take values from them (`test_file` in the rulings).",
+  "files": [
+   "HackRF_One_Schematic.pdf",
+   "NASA_CR-168041_Kilovolt_SSPC_Schematics_excerpt.pdf",
+   "banner_scanned.pdf",
+   "brief-add182.pdf",
+   "brief.pdf",
+   "briefing.pptx",
+   "budget.xlsx",
+   "q-add182.pdf",
+   "report.docx",
+   "scan.tiff",
+   "and some made by its test scripts"
+  ]
+ }
+}

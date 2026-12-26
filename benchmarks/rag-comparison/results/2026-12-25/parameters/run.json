@@ -1,0 +1,89 @@
+{
+ "questions": "parameters-v1",
+ "title": "Parameter questions, 2026-12-25",
+ "systems": {
+  "eip-basic": {
+   "label": "EIP Basic",
+   "adapter": "eip-basic",
+   "settings": {
+    "top_k": 30,
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 6000
+   },
+   "asked": "2026-12-25"
+  },
+  "eip-hybrid": {
+   "label": "EIP Hybrid",
+   "adapter": "eip-hybrid",
+   "settings": {
+    "top_k": 30,
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 6000
+   },
+   "asked": "2026-12-25"
+  },
+  "simple-search": {
+   "label": "Simple search",
+   "adapter": "simple-search",
+   "settings": {
+    "top_k": 30,
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 6000,
+    "embedder": "bge-m3"
+   },
+   "asked": "2026-12-25"
+  },
+  "agentic-thorough": {
+   "label": "agentic-mmdp, thorough",
+   "adapter": "agentic-thorough",
+   "settings": {
+    "mode": "full",
+    "budget_profile": "normal"
+   },
+   "asked": "2026-12-25",
+   "build": "d0ccfdf9"
+  },
+  "agentic-fast": {
+   "label": "agentic-mmdp, fast",
+   "adapter": "agentic-fast",
+   "settings": {
+    "mode": "full",
+    "budget_profile": "quick"
+   },
+   "asked": "2026-12-25",
+   "build": "d0ccfdf9"
+  },
+  "eip-global": {
+   "label": "EIP Global",
+   "adapter": "eip-global",
+   "settings": {},
+   "asked": "2026-12-25"
+  },
+  "eip-dossier": {
+   "label": "EIP System Dossier",
+   "adapter": "eip-dossier",
+   "settings": {
+    "writer": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "writer_max_tokens": 6000
+   },
+   "asked": "2026-12-25"
+  },
+  "agentic-graph": {
+   "label": "agentic-mmdp, graph only",
+   "adapter": "agentic-graph",
+   "settings": {
+    "mode": "graph_only",
+    "budget_profile": "normal"
+   },
+   "asked": "2026-12-25",
+   "build": "d0ccfdf9",
+   "void": "a fault on the asked system blocked its graph facts, so all 120 answers are empty; to be asked again after the repair"
+  }
+ },
+ "notes": [
+  "agentic-mmdp's seconds are its own server's clock; EIP's were measured by the asking script and hold the search and the writing of the answer.",
+  "Two questions were asked at a time.",
+  "The time to build a dossier is not in the dossier's seconds.",
+  "The simple search was an offline trial on 417 passages from agentic-mmdp's stored text (34 documents, its test files among them); three questions at a time. `found` lists the file and page of each passage, best first, on the first repeat."
+ ]
+}
