@@ -7,34 +7,35 @@ import pytest
 from ragbench import graph
 from ragbench.prompts import entries_messages
 from ragbench.report import facts, parameters
-from ragbench.scoring import fingerprint, grade
+from ragbench.scoring import entry_score, fingerprint, grade
 from ragbench.settle import doubtful
-from ragbench.store import ROOT, Run, text_of
+from ragbench.store import ROOT, Run, questions, text_of
 
 STORED = ROOT / "results" / "2026-12-25"
 
 # system, group: answers, mean share, share of each run, fully right, answers with a wrong value,
 # wrong values, values stated, values from test files, median seconds
+# As corrected on 2026-12-26: a value of the 1S31 counts for the question about the 1S31.
 PUBLISHED = {
-    ("agentic-thorough", "values"): (60, .69, [.62, .80, .65], 33, 10, 14, 125, 0, 218),
+    ("agentic-thorough", "values"): (60, .74, [.68, .85, .70], 36, 10, 14, 125, 0, 218),
     ("agentic-thorough", "disagree"): (15, .67, [.60, .70, .70], 3, 5, 7, 66, 9, 213),
-    ("agentic-thorough", "lists"): (36, .28, [.23, .32, .28], 0, 12, 36, 477, 2, 142),
-    ("agentic-fast", "values"): (60, .70, [.75, .65, .70], 36, 2, 2, 100, 0, 60),
+    ("agentic-thorough", "lists"): (36, .29, [.23, .34, .29], 0, 12, 36, 477, 2, 142),
+    ("agentic-fast", "values"): (60, .75, [.80, .70, .75], 39, 2, 2, 100, 0, 60),
     ("agentic-fast", "disagree"): (15, .42, [.45, .45, .35], 0, 2, 2, 38, 6, 43),
     ("agentic-fast", "lists"): (36, .16, [.12, .14, .20], 0, 4, 4, 168, 1, 52),
-    ("eip-basic", "values"): (60, .85, [.85, .85, .85], 48, 3, 3, 125, 0, 4),
+    ("eip-basic", "values"): (60, .90, [.90, .90, .90], 51, 3, 3, 125, 0, 4),
     ("eip-basic", "disagree"): (15, .58, [.55, .60, .60], 3, 0, 0, 35, 0, 5),
     ("eip-basic", "lists"): (36, .40, [.40, .39, .39], 0, 3, 3, 410, 0, 8),
-    ("eip-hybrid", "values"): (60, .72, [.72, .72, .72], 39, 0, 0, 109, 0, 10),
+    ("eip-hybrid", "values"): (60, .78, [.78, .78, .78], 42, 0, 0, 109, 0, 10),
     ("eip-hybrid", "disagree"): (15, .52, [.53, .48, .53], 3, 0, 0, 30, 0, 11),
     ("eip-hybrid", "lists"): (36, .26, [.26, .26, .26], 0, 3, 3, 250, 0, 10),
-    ("simple-search", "values"): (60, .78, [.78, .78, .80], 42, 0, 0, 101, 0, 2),
+    ("simple-search", "values"): (60, .83, [.82, .82, .85], 45, 0, 0, 101, 0, 2),
     ("simple-search", "disagree"): (15, .73, [.70, .80, .70], 6, 3, 3, 44, 0, 3),
     ("simple-search", "lists"): (36, .57, [.56, .58, .57], 0, 6, 15, 638, 0, 13),
-    ("eip-global", "values"): (60, .03, [.03, .03, .03], 0, 5, 5, 220, 0, 44),
-    ("eip-global", "disagree"): (15, .18, [.22, .17, .17], 0, 0, 0, 91, 0, 58),
-    ("eip-global", "lists"): (36, .12, [.11, .10, .13], 0, 4, 8, 240, 0, 52),
-    ("eip-dossier", "values"): (60, .07, [.07, .07, .07], 0, 0, 0, 16, 0, 1),
+    ("eip-global", "values"): (60, .04, [.05, .05, .03], 0, 5, 5, 220, 0, 44),
+    ("eip-global", "disagree"): (15, .20, [.22, .22, .17], 0, 0, 0, 91, 0, 58),
+    ("eip-global", "lists"): (36, .13, [.13, .12, .14], 0, 4, 8, 240, 0, 52),
+    ("eip-dossier", "values"): (60, .09, [.07, .10, .10], 0, 0, 0, 16, 0, 1),
     ("eip-dossier", "disagree"): (15, .20, [.20, .20, .20], 0, 0, 0, 9, 0, 1),
     ("eip-dossier", "lists"): (36, .06, [.06, .06, .06], 0, 24, 33, 167, 0, 2),
 }
@@ -71,9 +72,11 @@ def test_the_values_a_person_judged():
     run = Run(STORED / "parameters")
     del run.systems["simple-search"]  # it came later: one more reader judged its 81 new values
     outcomes = [k[-1] for k in doubtful(run)]
-    assert (len(outcomes) - outcomes.count("to_check"), outcomes.count("to_check")) == (392, 443)
+    # 392 and 443 when they were judged; the correction of 2026-12-26 brought in the rest
+    assert (len(outcomes) - outcomes.count("to_check"), outcomes.count("to_check")) == (394, 467)
     rulings = [r for r in run.rulings["values"] if "note" not in r]
-    assert len(run.rulings["values"]) - len(rulings) == 81
+    later = [r["note"].split(":")[0] for r in run.rulings["values"] if "note" in r]
+    assert (len(later), later.count("correction of 2026-12-26")) == (82, 1)
     checked = [r for r in rulings if r["outcome"] == "to_check"]
     assert len(rulings) - len(checked) == 392
     assert [r["verdict"] for r in checked] == ["in_key"] * 130
@@ -139,6 +142,16 @@ def test_every_stored_reading_fits_its_answer(name):
         answers = run.answers(system).rows
         for key, scored in run.scored(system).rows.items():
             assert scored["input"] == fingerprint(items[key[0]], answers[key])
+
+
+def test_version_2_of_the_key_corrects_one_field(run):
+    old, new = run.items(), {i.id: i for i in questions("parameters-v2").items}
+    assert [i for i in old if old[i] != new[i]] == ["v17"]
+    assert old["v17"].model_copy(update={"system": new["v17"].system}) == new["v17"]
+    for system in run.systems:  # and the stored readings of v17 score the same with either
+        for (item, _), scored in run.scored(system).rows.items():
+            if item == "v17":
+                assert entry_score(old[item], scored).found == entry_score(new[item], scored).found
 
 
 # sha256 of the messages agentic-mmdp's own code builds for these questions and this passage

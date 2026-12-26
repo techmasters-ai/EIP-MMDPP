@@ -1,0 +1,3626 @@
+# Version 2 of the key, 2026-12-26. One field differs from parameters-v1: the `system` of v17, which
+# asks about the 1S31, was "1S91 Straight Flush radar", the larger system the 1S31 is a part of.
+# Questions, values and pages are unchanged. New runs ask this version by default.
+benchmark_id: parameters-v2
+version: 2
+marking:
+- UNCLASSIFIED
+items:
+- id: v01
+  question: What pulse repetition frequency does the SNR-125 Low Blow radar use in search and in track?
+  capability:
+  - table
+  answer: values
+  system: SNR-125 Low Blow radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: prf
+    value: 1750-3500
+    unit: Hz
+    mode: search
+    cites: &id001
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 13
+  - id: e02
+    parameter: prf
+    value: 3560-3585
+    unit: Hz
+    mode: track
+    cites: &id002
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 13
+- id: v02
+  question: What are the peak power and the pulse duration of the SNR-125 Low Blow radar?
+  capability:
+  - table
+  answer: values
+  system: SNR-125 Low Blow radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: peak power
+    value: '0.270'
+    unit: MegaWatt
+    cites: &id004
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 13
+  - id: e02
+    parameter: pulse duration
+    value: 0.2 - 5.0
+    unit: usec
+    cites: &id003
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 13
+- id: v03
+  question: What are the displayed range and the deploy/stow time of the SNR-125 Low Blow radar?
+  capability:
+  - table
+  answer: values
+  system: SNR-125 Low Blow radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: displayed range
+    value: '110.0'
+    unit: km
+    cites: &id005
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 13
+  - id: e02
+    parameter: deploy/stow time
+    value: ~60
+    unit: min
+    cites: &id006
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 13
+- id: v04
+  question: What is the scan rate of the Fan Song C/E radar?
+  capability:
+  - table
+  answer: values
+  system: SNR-75 Fan Song radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: scan rate
+    value: 15.5 - 17.0
+    unit: Hz
+    variant: Fan Song C/E
+    cites: &id010
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+- id: v05
+  question: What are the pulse duration and the number of missile uplink channels of the Fan Song C/E
+    radar?
+  capability:
+  - cross_doc
+  - table
+  answer: values
+  system: SNR-75 Fan Song radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  - file_name: SNR-75 - Wikipedia.pdf
+  entries:
+  - id: e01
+    parameter: pulse duration
+    value: 0.4-1.2
+    unit: usec
+    variant: Fan Song C/E; G band
+    cites: &id007
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e02
+    parameter: missile uplink channels
+    value: '2'
+    variant: Fan Song C/E
+    cites: &id011
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+- id: v06
+  question: What beamwidth and polarisation does the P-15 missile uplink antenna of the Fan Song E have?
+  capability:
+  - table
+  answer: values
+  system: SNR-75 Fan Song radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: beamwidth
+    value: ~20
+    unit: °
+    variant: SNR-75M / Fan Song E
+    mode: P-15 missile uplink antenna
+    cites: &id012
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 5
+  - id: e02
+    parameter: polarisation
+    value: C-Pol
+    variant: SNR-75M / Fan Song E
+    mode: P-15 missile uplink antenna
+    cites: &id013
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 5
+- id: v07
+  question: What are the peak power and the average power of the P-12 Spoon Rest radar?
+  capability:
+  - table
+  answer: values
+  system: P-12 Spoon Rest radar
+  expected_sources:
+  - file_name: Radar Basics.pdf
+  entries:
+  - id: e01
+    parameter: peak power
+    value: 160 to 250
+    unit: kilowatts
+    variant: P-12 NP (Spoon Rest B)
+    cites: &id019
+    - file_name: Radar Basics.pdf
+      page: 1
+  - id: e02
+    parameter: average power
+    value: up to 540
+    unit: watts
+    variant: P-12 NP (Spoon Rest B)
+    cites: &id020
+    - file_name: Radar Basics.pdf
+      page: 1
+- id: v08
+  question: What are the pulse repetition frequency and the pulse width of the P-12 Spoon Rest radar?
+  capability:
+  - table
+  answer: values
+  system: P-12 Spoon Rest radar
+  expected_sources:
+  - file_name: Radar Basics.pdf
+  entries:
+  - id: e01
+    parameter: prf
+    value: '360'
+    unit: Hz
+    variant: P-12 NP (Spoon Rest B)
+    cites: &id017
+    - file_name: Radar Basics.pdf
+      page: 1
+  - id: e02
+    parameter: pulse duration
+    value: '6'
+    unit: microseconds
+    variant: P-12 NP (Spoon Rest B)
+    cites: &id018
+    - file_name: Radar Basics.pdf
+      page: 1
+- id: v09
+  question: What are the range resolution and the beamwidth of the P-12 Spoon Rest radar?
+  capability:
+  - table
+  answer: values
+  system: P-12 Spoon Rest radar
+  expected_sources:
+  - file_name: Radar Basics.pdf
+  entries:
+  - id: e01
+    parameter: range resolution
+    value: ½
+    unit: nautical mile
+    variant: P-12 NP (Spoon Rest B)
+    cites: &id021
+    - file_name: Radar Basics.pdf
+      page: 1
+  - id: e02
+    parameter: beamwidth
+    value: '8'
+    unit: degrees
+    variant: P-12 NP (Spoon Rest B)
+    cites: &id022
+    - file_name: Radar Basics.pdf
+      page: 1
+- id: v10
+  question: What pulse repetition frequency and pulse duration does the acquisition radar of Land Roll
+    use?
+  capability:
+  - table
+  answer: values
+  system: Land Roll radar of the 9K33 Osa (SA-8)
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: prf
+    value: '2.8'
+    unit: kHz
+    mode: engagement radar; acquisition radar
+    cites: &id025
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 46
+  - id: e02
+    parameter: pulse duration
+    value: '0.45'
+    unit: usec
+    mode: acquisition radar
+    cites: &id028
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 46
+- id: v11
+  question: What are the range resolution and the range accuracy of the Land Roll engagement radar?
+  capability:
+  - table
+  answer: values
+  system: Land Roll radar of the 9K33 Osa (SA-8)
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: range resolution
+    value: '55'
+    unit: m
+    mode: engagement radar
+    cites: &id026
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e02
+    parameter: range accuracy
+    value: +/-10
+    unit: m
+    mode: engagement radar
+    cites: &id027
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+- id: v12
+  question: At what range does the 9S36 radar detect a MiG-21 size target, and how many targets does it
+    track?
+  capability:
+  - table
+  answer: values
+  system: 9S36 engagement radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: detection range
+    value: '100'
+    unit: km
+    mode: MiG-21 RCS target
+    cites: &id029
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 65
+  - id: e02
+    parameter: number of tracked targets
+    value: '4'
+    cites: &id030
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 65
+- id: v13
+  question: At what range does the 1RS2-1 radar detect an airborne target of 2 square metres, and how
+    many targets does it track while scanning?
+  capability:
+  - table
+  answer: values
+  system: engagement radars of the Pantsir (1RS2, 1RS2-1 and 1L36)
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: detection range
+    value: '24'
+    unit: km
+    variant: 1RS2-1 / 1RS2-1E
+    mode: 2.0 m2 RCS airborne target
+    cites: &id034
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e02
+    parameter: number of targets tracked
+    value: nine
+    unit: targets
+    variant: 1RS2-1 / 1RS2-1E
+    mode: track while scan
+    cites: &id033
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+- id: v14
+  question: What RMS angular error does the 1RS2-E Shlem radar have in X-band and in Ku-band operation?
+  capability:
+  - table
+  answer: values
+  system: engagement radars of the Pantsir (1RS2, 1RS2-1 and 1L36)
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: rms angular error
+    value: 0.3-0.8
+    unit: milliradians
+    variant: 1RS2/1RS2-E Shlem (SSTsR)
+    mode: X-band operation
+    cites: &id031
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e02
+    parameter: rms angular error
+    value: 0.2-0.4
+    unit: milliradians
+    variant: 1RS2/1RS2-E Shlem (SSTsR)
+    mode: Ku-band operation
+    cites: &id032
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+- id: v15
+  question: What are the peak power and the sensitivity of the Pat Hand radar?
+  capability:
+  - table
+  answer: values
+  system: 1S32 Pat Hand radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: peak power
+    value: '750'
+    unit: kiloWatts
+    cites: &id035
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 19
+  - id: e02
+    parameter: sensitivity
+    value: 10^-13
+    unit: Watts
+    cites: &id036
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 19
+- id: v16
+  question: What peak power per channel and what pulse repetition frequency does the 1S11 acquisition
+    radar of Straight Flush have?
+  capability:
+  - table
+  answer: values
+  system: 1S91 Straight Flush radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: peak power
+    value: '600'
+    unit: kiloWatt
+    variant: 1S11
+    mode: acquisition, each of two MTI channels
+    cites: &id037
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+  - id: e02
+    parameter: prf
+    value: '2.0'
+    unit: kHz
+    variant: 1S11
+    mode: acquisition
+    cites: &id038
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+- id: v17
+  question: What is the peak power per channel and the maximum antenna slew rate of the 1S31 tracking
+    and illumination radar?
+  capability:
+  - table
+  answer: values
+  system: 1S31 tracking and illumination radar (part of the 1S91 Straight Flush)
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: peak power
+    value: '270'
+    unit: kiloWatt
+    variant: 1S31
+    mode: tracking and illumination, each of two channels
+    cites: &id039
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+  - id: e02
+    parameter: maximum antenna slew rate
+    value: '20'
+    unit: °/sec
+    variant: 1S31
+    mode: tracking and illumination
+    cites: &id040
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+- id: v18
+  question: What do the first stage and the second stage of the 1D (V-750) missile weigh?
+  capability:
+  - table
+  answer: values
+  system: V-750 (1D) missile of the SA-2
+  expected_sources:
+  - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+  entries:
+  - id: e01
+    parameter: first stage weight
+    value: '1135'
+    unit: kg
+    variant: 1D (SA-2A)
+    cites: &id042
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e02
+    parameter: second stage weight
+    value: '1028'
+    unit: kg
+    variant: 1D (SA-2A)
+    cites: &id043
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 7
+- id: v19
+  question: What is the maximum speed of the 20D (V-755) missile, and how many fragments does its warhead
+    have?
+  capability:
+  - table
+  answer: values
+  system: V-755 (20D) missile of the SA-2
+  expected_sources:
+  - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+  entries:
+  - id: e01
+    parameter: maximum speed
+    value: '885'
+    unit: m/s
+    variant: 20D (SA-2C)
+    cites: &id046
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e02
+    parameter: number of warhead fragments
+    value: 32,000
+    unit: fragments
+    variant: 20D
+    cites: &id045
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 5
+- id: v20
+  question: What does the first stage of the 5Ya23 (V-759) missile weigh, and how many fragments does
+    its warhead have?
+  capability:
+  - table
+  answer: values
+  system: V-759 (5Ya23) missile of the SA-2
+  expected_sources:
+  - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+  entries:
+  - id: e01
+    parameter: first stage weight
+    value: '1007'
+    unit: kg
+    variant: 5Ya23 (SA-2D)
+    cites: &id051
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e02
+    parameter: number of warhead fragments
+    value: 29,000
+    unit: fragments
+    variant: 5Ya23
+    cites: &id049
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 5
+- id: d01
+  question: What peak transmit power do the documents give for the Fan Song radar, and for which variant
+    or band?
+  capability:
+  - cross_doc
+  - table
+  answer: values
+  system: SNR-75 Fan Song radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  - file_name: SNR-75 - Wikipedia.pdf
+  - file_name: Images_Demo_Doc.pdf
+  entries:
+  - id: e01
+    parameter: peak power
+    value: 1.0 - 1.5
+    unit: MegaWatt
+    variant: Fan Song C/E
+    cites: &id008
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+  - id: e02
+    parameter: peak power
+    value: '0.6'
+    unit: MegaWatt
+    variant: A/B/F; E/F band
+    cites: &id009
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e03
+    parameter: peak power
+    value: '1.0'
+    unit: MW
+    variant: G band
+    cites: &id014
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e04
+    parameter: peak power
+    value: '300'
+    unit: kW
+    mode: worked jamming example
+    cites: &id015
+    - file_name: Images_Demo_Doc.pdf
+      page: 8
+- id: d02
+  question: What warhead weight do the documents give for the 20D (V-755) missile?
+  capability:
+  - cross_doc
+  - table
+  answer: values
+  system: V-755 (20D) missile of the SA-2
+  expected_sources:
+  - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+  - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+  entries:
+  - id: e01
+    parameter: warhead weight
+    value: '190'
+    unit: kg
+    variant: 20D (SA-2C)
+    cites: &id047
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e02
+    parameter: warhead weight
+    value: '196'
+    unit: kg
+    variant: V-755 (20D)
+    cites: &id048
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 16
+- id: d03
+  question: What maximum range do the documents give for the 5Ya23 (V-759) missile?
+  capability:
+  - cross_doc
+  - table
+  answer: values
+  system: V-759 (5Ya23) missile of the SA-2
+  expected_sources:
+  - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+  - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+  entries:
+  - id: e01
+    parameter: maximum range
+    value: '76000'
+    unit: m
+    variant: 5Ya23 (SA-2D)
+    cites: &id050
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e02
+    parameter: range
+    value: 6–56
+    unit: km
+    variant: V-759 (5Ja23, 5V23)
+    cites: &id052
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 17
+  - id: e03
+    parameter: range
+    value: 6–60
+    unit: km
+    variant: V-759 (5Ja23, 5V23)
+    cites: &id053
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 17
+  - id: e04
+    parameter: range
+    value: 6–66
+    unit: km
+    variant: V-759 (5Ja23, 5V23)
+    cites: &id054
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 17
+- id: d04
+  question: What maximum range do the documents give for the V-750 (1D) missile?
+  capability:
+  - cross_doc
+  - table
+  answer: values
+  system: V-750 (1D) missile of the SA-2
+  expected_sources:
+  - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+  - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+  entries:
+  - id: e01
+    parameter: maximum range
+    value: '29000'
+    unit: m
+    variant: 1D (SA-2A)
+    cites: &id041
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e02
+    parameter: operational range
+    value: '45'
+    unit: km
+    also: 28 mi
+    variant: V-750
+    cites: &id044
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 12
+- id: d05
+  question: What detection range do the documents give for the P-12 Spoon Rest radar?
+  capability:
+  - cross_doc
+  - table
+  answer: values
+  system: P-12 Spoon Rest radar
+  expected_sources:
+  - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+  - file_name: SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf
+  - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+  entries:
+  - id: e01
+    parameter: range
+    value: about 275
+    unit: km
+    also: 171 mi
+    cites: &id024
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 18
+  - id: e02
+    parameter: detection range
+    value: as far as 70
+    unit: miles
+    cites: &id023
+    - file_name: SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf
+      page: 1
+  - id: e03
+    parameter: range
+    value: over 100
+    unit: nmi
+    cites: &id016
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 3
+- id: x01
+  question: What is the average power of the SNR-125 Low Blow radar?
+  capability:
+  - table
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  expect_no_answer: true
+  notes: The specification table lists average power with a dash (Engagement, p. 13).
+- id: x02
+  question: What pulse repetition frequency does the 1S32 Pat Hand radar use?
+  capability:
+  - table
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  expect_no_answer: true
+  notes: No document gives it.
+- id: x03
+  question: What is the peak power of the 9S36 engagement radar?
+  capability:
+  - table
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  expect_no_answer: true
+  notes: No document gives it.
+- id: l01
+  question: List every parameter the documents give for the SNR-125 Low Blow radar, with its value and
+    unit.
+  capability:
+  - table
+  answer: list
+  system: SNR-125 Low Blow radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: antenna steering
+    value: mechanically steered and scanned
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 51
+  - id: e02
+    parameter: frequency
+    value: ~9.0
+    unit: GHz
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 13
+  - id: e03
+    parameter: prf
+    value: 1750-3500
+    unit: Hz
+    mode: search
+    cites: *id001
+  - id: e04
+    parameter: prf
+    value: 3560-3585
+    unit: Hz
+    mode: track
+    cites: *id002
+  - id: e05
+    parameter: pulse duration
+    value: 0.2 - 5.0
+    unit: usec
+    cites: *id003
+  - id: e06
+    parameter: peak power
+    value: '0.270'
+    unit: MegaWatt
+    cites: *id004
+  - id: e07
+    parameter: displayed range
+    value: '110.0'
+    unit: km
+    cites: *id005
+  - id: e08
+    parameter: beamwidth
+    value: 12.0 x 1.5
+    unit: °
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 13
+  - id: e09
+    parameter: scan rate
+    value: '16'
+    unit: Hz
+    mode: search
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 13
+  - id: e10
+    parameter: scan rate
+    value: '25'
+    unit: Hz
+    mode: track
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 13
+  - id: e11
+    parameter: track/engage capability
+    value: 1/1
+    unit: targets
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 13
+  - id: e12
+    parameter: missile uplink channels
+    value: '2'
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 13
+  - id: e13
+    parameter: missile uplink power
+    value: ~12 CW
+    unit: W
+    mode: UV-12 command link
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 13
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 12
+  - id: e14
+    parameter: deploy/stow time
+    value: ~60
+    unit: min
+    cites: *id006
+  - id: e15
+    parameter: beamwidth
+    value: '12'
+    unit: °
+    mode: UV-12 missile uplink
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 12
+  - id: e16
+    parameter: beamwidth
+    value: 1° x 15
+    unit: °
+    mode: UV-11 F1 antenna; UV-11 F2 antenna; UV-11 F1 and F2, receive
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 12
+  - id: e17
+    parameter: scan arc
+    value: '15'
+    unit: °
+    mode: UV-11 F1 antenna; UV-11 F2 antenna; UV-10 feed; UV-11 F1 and F2, receive
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 12
+  - id: e18
+    parameter: beamwidth
+    value: '10'
+    unit: °
+    mode: UV-10 reflector; UV-10, target tracking transmit and rangefinding receive
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 12
+  - id: e19
+    parameter: scan rate
+    value: '25'
+    unit: Hz
+    mode: UV-10 feed; UV-10, scanned acquisition beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 12
+  - id: e20
+    parameter: beamwidth
+    value: '1'
+    unit: °
+    mode: UV-10 feed; UV-10, scanned acquisition beam; UV-10, target acquisition pencil beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 12
+  - id: e21
+    parameter: scan arc in elevation
+    value: '15'
+    unit: °
+    mode: UV-10, scanned acquisition beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 12
+  - id: e22
+    parameter: missile uplink modulation
+    value: FMCW
+    variant: SNR-125
+    mode: UV-12 command link; missile uplink channels
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 12
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 11
+  - id: e23
+    parameter: antenna steering
+    value: mechanically steered in azimuth and elevation
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 12
+  - id: e24
+    parameter: minimum target altitude
+    value: '20'
+    unit: m
+    also: ~60 ft AGL
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 12
+  - id: e25
+    parameter: antenna type
+    value: pair of fixed scanned trough antennas
+    variant: SNR-125
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 11
+  - id: e26
+    parameter: scan type
+    value: SORO
+    variant: SNR-125
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 11
+  - id: e27
+    parameter: frequency
+    value: X
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 2
+  - id: e28
+    parameter: frequency
+    value: X-band
+    variant: SNR-125 Low Blow Pechora 2M
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 2
+  blank:
+  - pulse repetition interval
+  - average power
+  - range resolution
+- id: l02
+  question: List every parameter the documents give for the SNR-75 Fan Song radar, with its value and
+    unit.
+  capability:
+  - cross_doc
+  - table
+  answer: list
+  system: SNR-75 Fan Song radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  - file_name: SNR-75 - Wikipedia.pdf
+  - file_name: SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf
+  - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+  - file_name: Images_Demo_Doc.pdf
+  - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+  - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+  entries:
+  - id: e01
+    parameter: antenna steering
+    value: mechanically steered and scanned
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 51
+  - id: e02
+    parameter: prf
+    value: 828-1,440
+    unit: Hz
+    variant: Fan Song C/E; G band
+    mode: search
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e03
+    parameter: prf
+    value: 1,656-2,880
+    unit: Hz
+    variant: Fan Song C/E; G band
+    mode: track
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e04
+    parameter: polarisation
+    value: linearly polarised, mutually orthogonal
+    mode: track, P-13 and P-14 antennas
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+  - id: e05
+    parameter: antenna type
+    value: paired parabolic antennas
+    mode: track, P-13 and P-14 antennas
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+  - id: e06
+    parameter: scan type
+    value: SORO
+    mode: automatic track
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+  - id: e07
+    parameter: polarisation
+    value: circular polarised
+    mode: missile uplink, P-15 antenna
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+  - id: e08
+    parameter: pulse duration
+    value: 0.4-1.2
+    unit: usec
+    variant: Fan Song C/E; G band
+    cites: *id007
+  - id: e09
+    parameter: peak power
+    value: 1.0 - 1.5
+    unit: MegaWatt
+    variant: Fan Song C/E
+    cites: *id008
+  - id: e10
+    parameter: peak power
+    value: '0.6'
+    unit: MegaWatt
+    variant: A/B/F; E/F band
+    cites: *id009
+  - id: e11
+    parameter: displayed range
+    value: 75.0-150.0
+    unit: km
+    variant: Fan Song C/E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+  - id: e12
+    parameter: beamwidth
+    value: 1.5 x 7.5
+    unit: °
+    variant: Fan Song C/E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+  - id: e13
+    parameter: beamwidth
+    value: 2.0 x 10.0
+    unit: °
+    variant: A/B/F
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+  - id: e14
+    parameter: scan rate
+    value: 15.5 - 17.0
+    unit: Hz
+    variant: Fan Song C/E
+    cites: *id010
+  - id: e15
+    parameter: track/engage capability
+    value: 1/1
+    unit: targets
+    variant: Fan Song C/E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+  - id: e16
+    parameter: missile uplink channels
+    value: '2'
+    variant: Fan Song C/E
+    cites: *id011
+  - id: e17
+    parameter: deploy/stow time
+    value: ~60
+    unit: min
+    variant: Fan Song C/E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+  - id: e18
+    parameter: beamwidth
+    value: '1.7'
+    unit: °
+    variant: SNR-75M / Fan Song E
+    mode: P-14 narrow beam, β-channel; P-13 narrow beam, ε-channel
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 5
+  - id: e19
+    parameter: beamwidth
+    value: 7.5° x 1.1
+    unit: °
+    variant: SNR-75M / Fan Song E
+    mode: P-11 swept beam, vertical, ε-channel; P-12 swept beam, horizontal, β-channel; narrow beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 5
+  - id: e20
+    parameter: scan arc
+    value: '16'
+    unit: °
+    variant: SNR-75M / Fan Song E
+    mode: P-11 swept beam, vertical, ε-channel; P-12 swept beam, horizontal, β-channel; narrow beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 5
+  - id: e21
+    parameter: beamwidth
+    value: ~20
+    unit: °
+    variant: SNR-75M / Fan Song E
+    mode: P-15 missile uplink antenna
+    cites: *id012
+  - id: e22
+    parameter: polarisation
+    value: C-Pol
+    variant: SNR-75M / Fan Song E
+    mode: P-15 missile uplink antenna
+    cites: *id013
+  - id: e23
+    parameter: beamwidth
+    value: 10.0° x 1.1
+    unit: °
+    variant: earlier variants
+    mode: narrow beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 5
+  - id: e24
+    parameter: scan arc
+    value: '20'
+    unit: °
+    variant: earlier variants
+    mode: narrow beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 5
+  - id: e25
+    parameter: antenna type
+    value: pair of roof mounted narrow beam parabolic antennas
+    variant: late model Fan Song E
+    mode: transmit
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 5
+  - id: e26
+    parameter: scan type
+    value: Scan On Receive Only (SORO)
+    variant: late model Fan Song E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 5
+  - id: e27
+    parameter: polarisation
+    value: mutually orthogonal polarisations
+    variant: late model Fan Song E
+    mode: separate transmit antennas
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 5
+  - id: e28
+    parameter: beamwidth
+    value: 7.5° x 16
+    unit: °
+    mode: search, wide beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 5
+  - id: e29
+    parameter: frequency
+    value: S/X
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 2
+  - id: e30
+    parameter: frequency
+    value: E band/F band and G band
+    cites:
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e31
+    parameter: mounting
+    value: trailer-mounted
+    cites:
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e32
+    parameter: number of targets tracked
+    value: '6'
+    unit: targets
+    cites:
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e33
+    parameter: number of missiles guided
+    value: up to three
+    unit: missiles
+    mode: against one target
+    cites:
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+    - file_name: SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf
+      page: 1
+  - id: e34
+    parameter: number of antennas
+    value: two orthogonal antennas
+    unit: antennas
+    cites:
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e35
+    parameter: beamwidth
+    value: 10 × 2
+    unit: degree
+    cites:
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e36
+    parameter: beamwidth
+    value: 7.5 x 1.5
+    unit: degree
+    variant: G band
+    cites:
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e37
+    parameter: number of additional parabolic dishes
+    value: two
+    variant: Fan Song E
+    cites:
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e38
+    parameter: beamwidth
+    value: 10x2
+    unit: deg
+    variant: E/F band
+    cites:
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e39
+    parameter: range
+    value: 60-120
+    unit: km
+    variant: E/F band
+    cites:
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e40
+    parameter: range
+    value: 75-145
+    unit: km
+    variant: G band
+    cites:
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  - id: e41
+    parameter: peak power
+    value: '1.0'
+    unit: MW
+    variant: G band
+    cites: *id014
+  - id: e42
+    parameter: frequency
+    value: near 3
+    unit: GHz
+    variant: RSNA-75M, as configured for Vietnam
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 3
+  - id: e43
+    parameter: frequency
+    value: S-Band
+    variant: RSNA-75M, as configured for Vietnam
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 3
+  - id: e44
+    parameter: scan sector in azimuth and elevation
+    value: '20'
+    unit: degrees
+    variant: RSNA-75M, as configured for Vietnam
+    mode: search
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 3
+  - id: e45
+    parameter: number of scanning antennas
+    value: two
+    unit: large antennas
+    variant: RSNA-75M
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 3
+  - id: e46
+    parameter: antenna type
+    value: folded lens with a rotating feed horn (Lewis Scanner)
+    variant: RSNA-75M
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 3
+  - id: e47
+    parameter: number of missiles tracked and controlled
+    value: up to three
+    unit: missiles
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 4
+  - id: e48
+    parameter: range accuracy
+    value: about 450
+    unit: ft
+    mode: search
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 5
+  - id: e49
+    parameter: beamwidth
+    value: '1.1'
+    unit: degree
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 5
+  - id: e50
+    parameter: azimuth and elevation accuracy
+    value: about 4,400
+    unit: ft
+    mode: search, at 40 nm range
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 5
+  - id: e51
+    parameter: elevation scan sector
+    value: '20'
+    unit: Degree
+    mode: search
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 5
+  - id: e52
+    parameter: azimuth scan sector
+    value: '20'
+    unit: Degree
+    mode: search
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 5
+  - id: e53
+    parameter: scan rate (amplitude modulation as the feed passes by)
+    value: '16'
+    unit: Hz
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 8
+  - id: e54
+    parameter: number of targets acquired
+    value: as many as four
+    unit: targets
+    cites:
+    - file_name: SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf
+      page: 1
+  - id: e55
+    parameter: peak power
+    value: '300'
+    unit: kW
+    mode: worked jamming example
+    cites: *id015
+  - id: e56
+    parameter: frequency
+    value: '2.45'
+    unit: GHz
+    mode: worked jamming example
+    cites:
+    - file_name: Images_Demo_Doc.pdf
+      page: 8
+  - id: e57
+    parameter: main lobe gain (g0)
+    value: '20'
+    unit: dB
+    mode: worked jamming example
+    cites:
+    - file_name: Images_Demo_Doc.pdf
+      page: 8
+  - id: e58
+    parameter: side lobe gain (gs)
+    value: −3
+    unit: dB
+    mode: worked jamming example
+    cites:
+    - file_name: Images_Demo_Doc.pdf
+      page: 8
+  - id: e59
+    parameter: required signal-to-noise ratio (snrreq)
+    value: '13'
+    unit: dB
+    mode: worked jamming example
+    cites:
+    - file_name: Images_Demo_Doc.pdf
+      page: 8
+  - id: e60
+    parameter: mounting
+    value: Towed
+    variant: SNR-75 PV, UV and AV cabins
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 7
+  - id: e61
+    parameter: range
+    value: about 65
+    unit: km
+    also: 40 mi
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 18
+  - id: e62
+    parameter: frequency
+    value: 5.010-5.090
+    unit: GHz
+    variant: Fan Song C/E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+  - id: e63
+    parameter: frequency
+    value: 4.910-4.990
+    unit: GHz
+    variant: Fan Song C/E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 6
+  - id: e64
+    parameter: number of antennas
+    value: two orthogonal antennas (one azimuth, one elevation)
+    cites:
+    - file_name: SNR-75 - Wikipedia.pdf
+      page: 1
+  blank:
+  - pulse repetition interval
+  - average power
+  - range resolution
+- id: l03
+  question: List every parameter the documents give for the P-12 Spoon Rest radar, with its value and
+    unit.
+  capability:
+  - cross_doc
+  - table
+  answer: list
+  system: P-12 Spoon Rest radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+  - file_name: Radar Basics.pdf
+  - file_name: SA-2 Surface-to-Air Missile _ National Museum of the United States Air Force™ _ Display.pdf
+  - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+  - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+  entries:
+  - id: e01
+    parameter: radar type
+    value: 2D acquisition radar
+    variant: P-12/18
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 12
+  - id: e02
+    parameter: frequency
+    value: near 70
+    unit: MHz
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 3
+  - id: e03
+    parameter: frequency
+    value: four
+    unit: operator selectable frequency bands
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 3
+  - id: e04
+    parameter: azimuth coverage
+    value: '360'
+    unit: degree
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 3
+  - id: e05
+    parameter: range
+    value: over 100
+    unit: nmi
+    cites: *id016
+  - id: e06
+    parameter: antenna type
+    value: two rows of YAGI antennas
+    cites:
+    - file_name: SA-2_and_SR-71_17_Apr_2020.pdf
+      page: 3
+  - id: e07
+    parameter: frequency
+    value: 150 - 170
+    unit: megahertzes
+    also: lower VHF-Band
+    variant: P-12 NP (Spoon Rest B)
+    cites:
+    - file_name: Radar Basics.pdf
+      page: 1
+  - id: e08
+    parameter: pulse repetition time (prt)
+    value: '2.77'
+    unit: milliseconds
+    variant: P-12 NP (Spoon Rest B)
+    cites:
+    - file_name: Radar Basics.pdf
+      page: 1
+  - id: e09
+    parameter: prf
+    value: '360'
+    unit: Hz
+    variant: P-12 NP (Spoon Rest B)
+    cites: *id017
+  - id: e10
+    parameter: pulse duration
+    value: '6'
+    unit: microseconds
+    variant: P-12 NP (Spoon Rest B)
+    cites: *id018
+  - id: e11
+    parameter: receive time
+    value: '2.4'
+    unit: milliseconds
+    variant: P-12 NP (Spoon Rest B)
+    cites:
+    - file_name: Radar Basics.pdf
+      page: 1
+  - id: e12
+    parameter: dead time
+    value: '377'
+    unit: microseconds
+    variant: P-12 NP (Spoon Rest B)
+    cites:
+    - file_name: Radar Basics.pdf
+      page: 1
+  - id: e13
+    parameter: peak power
+    value: 160 to 250
+    unit: kilowatts
+    variant: P-12 NP (Spoon Rest B)
+    cites: *id019
+  - id: e14
+    parameter: average power
+    value: up to 540
+    unit: watts
+    variant: P-12 NP (Spoon Rest B)
+    cites: *id020
+  - id: e15
+    parameter: displayed range
+    value: '200'
+    unit: nautical miles
+    variant: P-12 NP (Spoon Rest B)
+    cites:
+    - file_name: Radar Basics.pdf
+      page: 1
+  - id: e16
+    parameter: range resolution
+    value: ½
+    unit: nautical mile
+    variant: P-12 NP (Spoon Rest B)
+    cites: *id021
+  - id: e17
+    parameter: beamwidth
+    value: '8'
+    unit: degrees
+    variant: P-12 NP (Spoon Rest B)
+    cites: *id022
+  - id: e18
+    parameter: hits per scan
+    value: '> 15'
+    variant: P-12 NP (Spoon Rest B)
+    cites:
+    - file_name: Radar Basics.pdf
+      page: 1
+  - id: e19
+    parameter: antenna rotation
+    value: 6 ... 30
+    unit: seconds
+    also: 0 ... 10 rpm.
+    variant: P-12 NP (Spoon Rest B)
+    cites:
+    - file_name: Radar Basics.pdf
+      page: 1
+  - id: e20
+    parameter: mounting
+    value: trailer-mounted
+    variant: P-12 NP (1RL 14 PIR) "Spoon Rest B"
+    cites:
+    - file_name: Radar Basics.pdf
+      page: 1
+  - id: e21
+    parameter: mounting
+    value: truck-mounted
+    variant: P-12 MA "Spoon Rest A"; P-12 NA
+    cites:
+    - file_name: Radar Basics.pdf
+      page: 1
+  - id: e22
+    parameter: detection range
+    value: as far as 70
+    unit: miles
+    cites: *id023
+  - id: e23
+    parameter: mounting
+    value: SP
+    variant: P-12M/P-18
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 7
+  - id: e24
+    parameter: range
+    value: about 275
+    unit: km
+    also: 171 mi
+    cites: *id024
+  - id: e25
+    parameter: frequency
+    value: lower VHF-Band
+    variant: P-12 NP, Spoon Rest B
+    cites:
+    - file_name: Radar Basics.pdf
+      page: 1
+- id: l04
+  question: List every parameter the documents give for the Land Roll radar of the 9K33 Osa (SA-8), with
+    its value and unit.
+  capability:
+  - table
+  answer: list
+  system: Land Roll radar of the 9K33 Osa (SA-8)
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: antenna lobe 1 width in azimuth
+    value: '1.23'
+    unit: °
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e02
+    parameter: antenna lobe 1 width in elevation
+    value: '4.0'
+    unit: °
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e03
+    parameter: antenna lobe 2 width in azimuth
+    value: '1.23'
+    unit: °
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e04
+    parameter: antenna lobe 2 width in elevation
+    value: '4.0'
+    unit: °
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e05
+    parameter: antenna lobe 3 width in azimuth
+    value: '1.4'
+    unit: °
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e06
+    parameter: antenna lobe 3 width in elevation
+    value: 18.0-22.0
+    unit: °
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e07
+    parameter: scan rate
+    value: '33.0'
+    unit: RPM
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 45
+  - id: e08
+    parameter: peak power
+    value: '180.0'
+    unit: kW
+    mode: engagement radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e09
+    parameter: sensitivity
+    value: 10^-13
+    unit: W
+    mode: engagement radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e10
+    parameter: prf
+    value: '2.8'
+    unit: kHz
+    mode: engagement radar; acquisition radar
+    cites: *id025
+  - id: e11
+    parameter: if frequency
+    value: '30.0'
+    unit: MHz
+    mode: engagement radar; acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 46
+  - id: e12
+    parameter: pulse duration
+    value: '0.225'
+    unit: usec
+    mode: engagement radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e13
+    parameter: tracking envelope, target range
+    value: 0-28.0
+    unit: km
+    mode: engagement radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e14
+    parameter: tracking envelope, elevation
+    value: -12° to +78
+    unit: °
+    mode: engagement radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e15
+    parameter: tracking envelope, azimuth
+    value: '330'
+    unit: °
+    mode: engagement radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e16
+    parameter: slew rate in elevation
+    value: '30.0'
+    unit: °/sec
+    mode: engagement radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e17
+    parameter: slew rate in azimuth
+    value: '15.0'
+    unit: °/sec
+    mode: engagement radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e18
+    parameter: angular resolution
+    value: 00-20
+    mode: engagement radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e19
+    parameter: range resolution
+    value: '55'
+    unit: m
+    mode: engagement radar
+    cites: *id026
+  - id: e20
+    parameter: range accuracy
+    value: +/-10
+    unit: m
+    mode: engagement radar
+    cites: *id027
+  - id: e21
+    parameter: azimuth accuracy
+    value: '1.3'
+    unit: °
+    mode: engagement radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e22
+    parameter: elevation accuracy
+    value: '0.9'
+    unit: °
+    mode: engagement radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e23
+    parameter: search sector in elevation
+    value: -12° to 78
+    unit: °
+    mode: missile tracking receivers
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e24
+    parameter: search sector in azimuth
+    value: +/-15
+    unit: °
+    mode: missile tracking receivers
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e25
+    parameter: capture angle
+    value: '22.8'
+    unit: °
+    mode: missile tracking receivers
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e26
+    parameter: maximum error
+    value: '10'
+    unit: °
+    mode: missile tracking receivers
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e27
+    parameter: beamwidth
+    value: '14'
+    unit: °
+    mode: missile tracking receivers, wide beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e28
+    parameter: beamwidth
+    value: '2.2'
+    unit: °
+    mode: missile tracking receivers, medium beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e29
+    parameter: beamwidth
+    value: '0.6'
+    mode: missile tracking receivers, narrow beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e30
+    parameter: peak power
+    value: '100.0'
+    unit: kW
+    mode: missile uplink transmitters
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e31
+    parameter: pulse duration
+    value: '0.72'
+    unit: usec
+    mode: missile uplink transmitters
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e32
+    parameter: beamwidth
+    value: 10-18
+    unit: °
+    mode: missile uplink transmitters, wide beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e33
+    parameter: beamwidth
+    value: '3'
+    unit: °
+    mode: missile uplink transmitters, medium beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 47
+  - id: e34
+    parameter: missile capture range
+    value: 60 - 150
+    unit: m
+    mode: wide beam
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 46
+  - id: e35
+    parameter: peak power
+    value: '270.0'
+    unit: kW
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 46
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 45
+  - id: e36
+    parameter: receiver sensitivity
+    value: 10^-13
+    unit: W
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 46
+  - id: e37
+    parameter: pulse duration
+    value: '0.45'
+    unit: usec
+    mode: acquisition radar
+    cites: *id028
+  - id: e38
+    parameter: angular accuracy
+    value: '2'
+    unit: °
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 46
+  - id: e39
+    parameter: range accuracy
+    value: '300'
+    unit: m
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 46
+  - id: e40
+    parameter: detection range
+    value: '45.0'
+    unit: km
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 46
+  - id: e41
+    parameter: azimuth coverage
+    value: '360'
+    unit: °
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 46
+  - id: e42
+    parameter: elevation coverage
+    value: 0-30
+    unit: °
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 46
+  - id: e43
+    parameter: antenna type
+    value: mechanically steered stabilised paraboloid section
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 45
+  - id: e44
+    parameter: number of feeds
+    value: three
+    unit: feeds
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 45
+  - id: e45
+    parameter: beamwidth
+    value: 1° - 4
+    unit: °
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 45
+  - id: e46
+    parameter: beamwidth
+    value: '19'
+    unit: °
+    mode: acquisition radar
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 45
+  - id: e47
+    parameter: antenna type
+    value: truncated paraboloid primary reflector
+    mode: tracking and missile guidance
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 45
+  - id: e48
+    parameter: beamwidth
+    value: ~1
+    unit: °
+    mode: tracking and missile guidance
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 45
+  - id: e49
+    parameter: peak power
+    value: ~200
+    unit: kiloWatt
+    mode: tracking and missile guidance
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 45
+  - id: e50
+    parameter: receiver sensitivity
+    value: 2*10^-13
+    unit: Watt
+    mode: tracking and missile guidance
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 45
+  - id: e51
+    parameter: angle tracking type
+    value: monopulse
+    mode: tracking and missile guidance
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 45
+  - id: e52
+    parameter: missile guidance type
+    value: Command to Line of Sight (CLOS)
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 45
+  - id: e53
+    parameter: frequency
+    value: S/X
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 2
+  - id: e54
+    parameter: frequency
+    value: X/Ku
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 2
+- id: l05
+  question: List every parameter the documents give for the 9S36 engagement radar, with its value and
+    unit.
+  capability:
+  - table
+  answer: list
+  system: 9S36 engagement radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: antenna type
+    value: passive phased array
+    also: PESA
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 65
+  - id: e02
+    parameter: mast height
+    value: '21'
+    unit: metre
+    variant: standalone mast mounted 9S36
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 65
+  - id: e03
+    parameter: azimuth coverage
+    value: ±45
+    unit: °
+    mode: target acquisition
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 65
+  - id: e04
+    parameter: elevation coverage
+    value: 0 - 50
+    unit: °
+    mode: target acquisition
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 65
+  - id: e05
+    parameter: azimuth coverage
+    value: ±60
+    unit: °
+    mode: target tracking
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 65
+  - id: e06
+    parameter: elevation coverage
+    value: -5 - 85
+    unit: °
+    mode: target tracking
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 65
+  - id: e07
+    parameter: detection range
+    value: '100'
+    unit: km
+    mode: MiG-21 RCS target
+    cites: *id029
+  - id: e08
+    parameter: acquisition/tracking range
+    value: '95'
+    unit: km
+    mode: MiG-21 RCS target
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 65
+  - id: e09
+    parameter: number of tracked targets
+    value: '4'
+    cites: *id030
+  - id: e10
+    parameter: antenna type
+    value: Passive ESA
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 64
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 65
+- id: l06
+  question: List every parameter the documents give for the engagement radars of the Pantsir (1RS2, 1RS2-1
+    and 1L36), with its value and unit.
+  capability:
+  - table
+  answer: list
+  system: engagement radars of the Pantsir (1RS2, 1RS2-1 and 1L36)
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: frequency
+    value: Ku-band
+    variant: 1RS2-1 / 1RS2-1E; 1RS2/1RS2-E Shlem (SSTsR); 1RS2-1; 1L36-01 Roman
+    mode: target and missile beacon tracking
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 87
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 80
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 83
+  - id: e02
+    parameter: antenna type
+    value: PESA
+    variant: 1RS2-1 / 1RS2-1E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 87
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 3
+  - id: e03
+    parameter: number of targets
+    value: single target
+    variant: 1RS2-E Shlem
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 85
+  - id: e04
+    parameter: antenna type
+    value: parabolic reflector antenna with a quad waveguide feed
+    variant: 1L36-01 Roman
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 83
+  - id: e05
+    parameter: angle tracking type
+    value: dual plane monopulse
+    variant: 1L36-01 Roman
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 83
+  - id: e06
+    parameter: frequency
+    value: X-band and Ku-band
+    variant: 1L36-01 Roman
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 83
+  - id: e07
+    parameter: frequency
+    value: MMW band
+    variant: 1L36-01 Roman and 1RS2-E Shlem
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e08
+    parameter: angle tracking type
+    value: monopulse
+    variant: 1L36-01 Roman and 1RS2-E Shlem
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e09
+    parameter: radar type
+    value: pulse Doppler
+    variant: 1RS2/1RS2-E Shlem (SSTsR)
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e10
+    parameter: tracking range
+    value: '30'
+    unit: km
+    variant: 1RS2/1RS2-E Shlem (SSTsR)
+    mode: 2 m2 target
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e11
+    parameter: rms angular error
+    value: 0.3-0.8
+    unit: milliradians
+    variant: 1RS2/1RS2-E Shlem (SSTsR)
+    mode: X-band operation
+    cites: *id031
+  - id: e12
+    parameter: rms angular error
+    value: 0.2-0.4
+    unit: milliradians
+    variant: 1RS2/1RS2-E Shlem (SSTsR)
+    mode: Ku-band operation
+    cites: *id032
+  - id: e13
+    parameter: range error
+    value: '5'
+    unit: metre
+    variant: 1RS2/1RS2-E Shlem (SSTsR)
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e14
+    parameter: frequency
+    value: X-band
+    variant: 1RS2/1RS2-E Shlem (SSTsR); 1L36-01 Roman
+    mode: target tracking and missile command uplink
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 83
+  - id: e15
+    parameter: number of missiles guided
+    value: one or two
+    unit: missile rounds
+    variant: 1RS2/1RS2-E Shlem (SSTsR)
+    mode: against a single target
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e16
+    parameter: operating centre wavelength
+    value: '8'
+    unit: mm
+    variant: 1RS2-1 / 1RS2-1E
+    mode: claimed by KBP
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e17
+    parameter: frequency
+    value: K-band
+    variant: 1RS2-1 / 1RS2-1E
+    mode: claimed by KBP
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e18
+    parameter: operating centre wavelength
+    value: 15 mm to 18
+    unit: mm
+    also: 20 GHz to 16.7 GHz
+    variant: 1RS2-1 / 1RS2-1E
+    mode: suggested by antenna geometry
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e19
+    parameter: beamsteering angle
+    value: up to ±45
+    unit: ° of arc
+    variant: 1RS2-1 / 1RS2-1E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e20
+    parameter: mechanical boresight steering in elevation
+    value: -5° and 82
+    unit: °
+    variant: 1RS2-1 / 1RS2-1E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e21
+    parameter: number of targets tracked
+    value: nine
+    unit: targets
+    variant: 1RS2-1 / 1RS2-1E
+    mode: track while scan
+    cites: *id033
+  - id: e22
+    parameter: probability of initial target acquisition
+    value: '90'
+    unit: '%'
+    variant: 1RS2-1 / 1RS2-1E
+    mode: within 1 second of coordinate transfer from the 2RL80
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e23
+    parameter: target acquisition time
+    value: within 1
+    unit: second
+    variant: 1RS2-1 / 1RS2-1E
+    mode: 90% probability, after coordinate transfer from the 2RL80
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e24
+    parameter: tracking error in azimuth
+    value: '0.2'
+    unit: milliradians
+    variant: 1RS2-1 / 1RS2-1E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e25
+    parameter: tracking error in elevation
+    value: '0.3'
+    unit: milliradians
+    variant: 1RS2-1 / 1RS2-1E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e26
+    parameter: tracking error in range
+    value: '5'
+    unit: metres
+    variant: 1RS2-1 / 1RS2-1E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e27
+    parameter: tracking error in velocity
+    value: '2'
+    unit: metres / sec
+    variant: 1RS2-1 / 1RS2-1E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e28
+    parameter: target velocity
+    value: 10 to 1,100
+    unit: metres / sec
+    variant: 1RS2-1 / 1RS2-1E
+    mode: tracking airborne targets
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e29
+    parameter: number of missiles captured after launch
+    value: '4'
+    unit: missiles
+    variant: 1RS2-1 / 1RS2-1E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e30
+    parameter: number of missiles tracked
+    value: 3 to 4
+    unit: missiles
+    variant: 1RS2-1 / 1RS2-1E
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e31
+    parameter: missile velocity
+    value: 30 to 2,100
+    unit: metres / sec
+    variant: 1RS2-1 / 1RS2-1E
+    mode: tracking outbound missiles
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e32
+    parameter: detection range
+    value: '24'
+    unit: km
+    variant: 1RS2-1 / 1RS2-1E
+    mode: 2.0 m2 RCS airborne target
+    cites: *id034
+  - id: e33
+    parameter: detection range
+    value: '21'
+    unit: km
+    variant: 1RS2-1 / 1RS2-1E
+    mode: 1 m2 RCS airborne target
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e34
+    parameter: detection range
+    value: '16'
+    unit: km
+    variant: 1RS2-1 / 1RS2-1E
+    mode: 0.5 m2 RCS airborne target
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e35
+    parameter: detection range
+    value: '10'
+    unit: km
+    variant: 1RS2-1 / 1RS2-1E
+    mode: 0.1 m2 RCS airborne target
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e36
+    parameter: detection range
+    value: '7'
+    unit: km
+    variant: 1RS2-1 / 1RS2-1E
+    mode: 0.03 m2 RCS airborne target
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 81
+  - id: e37
+    parameter: antenna type
+    value: passive phased array
+    variant: 1RS2-1
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 80
+  - id: e38
+    parameter: number of targets engaged
+    value: up to four
+    unit: targets
+    variant: 1RS2-1
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 80
+  - id: e39
+    parameter: frequency
+    value: X
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 3
+- id: l07
+  question: List every parameter the documents give for the 1S32 Pat Hand radar, with its value and unit.
+  capability:
+  - table
+  answer: list
+  system: 1S32 Pat Hand radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: number of antennas
+    value: four
+    unit: antennas
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 19
+  - id: e02
+    parameter: antenna type
+    value: monopulse narrow beam
+    mode: target track antenna
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 19
+  - id: e03
+    parameter: antenna type
+    value: monopulse wide angle
+    mode: missile track antenna
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 19
+  - id: e04
+    parameter: peak power
+    value: '750'
+    unit: kiloWatts
+    cites: *id035
+  - id: e05
+    parameter: sensitivity
+    value: 10^-13
+    unit: Watts
+    cites: *id036
+  - id: e06
+    parameter: angle track error
+    value: '0.06'
+    unit: °
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 19
+  - id: e07
+    parameter: range error
+    value: '15.0'
+    unit: metres
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 19
+  - id: e08
+    parameter: frequency
+    value: S/X
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 2
+- id: l08
+  question: List every parameter the documents give for the 1S91 Straight Flush radar, with its value
+    and unit.
+  capability:
+  - table
+  answer: list
+  system: 1S91 Straight Flush radar
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: peak power
+    value: '600'
+    unit: kiloWatt
+    variant: 1S11
+    mode: acquisition, each of two MTI channels
+    cites: *id037
+  - id: e02
+    parameter: prf
+    value: '2.0'
+    unit: kHz
+    variant: 1S11
+    mode: acquisition
+    cites: *id038
+  - id: e03
+    parameter: pulse duration
+    value: '0.5'
+    unit: μsec
+    variant: 1S11
+    mode: acquisition
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+  - id: e04
+    parameter: receiver sensitivity
+    value: 10^-13
+    unit: Watts
+    variant: 1S11
+    mode: acquisition
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+  - id: e05
+    parameter: beamwidth
+    value: ~1.0
+    unit: °
+    variant: 1S11
+    mode: acquisition
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+  - id: e06
+    parameter: mainlobe elevation steering
+    value: '20'
+    unit: °
+    variant: 1S11
+    mode: acquisition
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+  - id: e07
+    parameter: radar type
+    value: pulsed
+    variant: 1S31
+    mode: tracking and illumination
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+  - id: e08
+    parameter: angle tracking type
+    value: monopulse
+    variant: 1S31
+    mode: tracking and illumination
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+  - id: e09
+    parameter: prf
+    value: '2.0'
+    unit: kHz
+    variant: 1S31
+    mode: tracking and illumination
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+  - id: e10
+    parameter: pulse duration
+    value: '0.45'
+    unit: μsec
+    variant: 1S31
+    mode: tracking and illumination
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+  - id: e11
+    parameter: peak power
+    value: '270'
+    unit: kiloWatt
+    variant: 1S31
+    mode: tracking and illumination, each of two channels
+    cites: *id039
+  - id: e12
+    parameter: number of peak power channels
+    value: Two
+    unit: channels
+    variant: 1S31
+    mode: tracking and illumination
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+  - id: e13
+    parameter: beamwidth
+    value: ~1.0
+    unit: °
+    variant: 1S31
+    mode: tracking and illumination
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+  - id: e14
+    parameter: maximum antenna slew rate
+    value: '20'
+    unit: °/sec
+    variant: 1S31
+    mode: tracking and illumination
+    cites: *id040
+  - id: e15
+    parameter: elevation rate
+    value: '10'
+    unit: °/sec
+    variant: 1S31
+    mode: tracking and illumination
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+  - id: e16
+    parameter: number of independently steerable radars
+    value: two
+    unit: radar systems
+    variant: 1S91
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 40
+  - id: e17
+    parameter: antenna type
+    value: paraboloid section antenna with stacked feeds
+    variant: 1S11
+    mode: acquisition
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 40
+  - id: e18
+    parameter: radar type
+    value: coherent pulsed
+    variant: 1S11
+    mode: acquisition
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 40
+  - id: e19
+    parameter: azimuth coverage
+    value: '360'
+    unit: °
+    variant: 1S11
+    mode: acquisition
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 40
+  - id: e20
+    parameter: scan rate
+    value: '15'
+    unit: RPM
+    variant: 1S11, early variants
+    mode: acquisition
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 40
+  - id: e21
+    parameter: scan rate
+    value: '20'
+    unit: RPM
+    variant: 1S11, later variants
+    mode: acquisition
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 40
+  - id: e22
+    parameter: frequency
+    value: lower X-band
+    variant: 1S11
+    mode: acquisition
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 40
+  - id: e23
+    parameter: number of mti channels
+    value: two
+    unit: independent MTI channels
+    variant: 1S11
+    mode: acquisition
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 40
+  - id: e24
+    parameter: frequency
+    value: S/X
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 2
+  - id: e25
+    parameter: frequency
+    value: X
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 2
+  - id: e26
+    parameter: terminal illumination type
+    value: CW
+    mode: 1S31 (tracking and illumination)
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 41
+- id: l09
+  question: List every parameter the documents give for the Scrum Half radar of the Tor (SA-15), with
+    its value and unit.
+  capability:
+  - table
+  answer: list
+  system: Scrum Half radar of the Tor (SA-15)
+  expected_sources:
+  - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+  entries:
+  - id: e01
+    parameter: antenna type
+    value: PESA
+    variant: Scrum Half / PESA
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 72
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 2
+  - id: e02
+    parameter: antenna type
+    value: mechanically steered paraboloid section
+    variant: first generation
+    mode: acquisition radar component
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 73
+  - id: e03
+    parameter: antenna elevation angle
+    value: '32'
+    unit: °
+    variant: first generation
+    mode: acquisition radar component
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 73
+  - id: e04
+    parameter: antenna rotation rate
+    value: '60'
+    unit: RPM
+    variant: first generation
+    mode: acquisition radar component
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 73
+  - id: e05
+    parameter: beamwidth
+    value: ~4.0
+    unit: °
+    variant: first generation
+    mode: acquisition radar component
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 73
+  - id: e06
+    parameter: target designation accuracy in range
+    value: '100'
+    unit: m
+    variant: first generation
+    mode: acquisition radar component
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 73
+  - id: e07
+    parameter: target designation accuracy in azimuth
+    value: '20'
+    unit: min
+    variant: first generation
+    mode: acquisition radar component
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 73
+  - id: e08
+    parameter: target designation accuracy in elevation
+    value: '2'
+    unit: deg
+    variant: first generation
+    mode: acquisition radar component
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 73
+  - id: e09
+    parameter: radar type
+    value: coherent pulse Doppler
+    mode: tracking radar component
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 73
+  - id: e10
+    parameter: antenna type
+    value: mechanically elevated, low element count phased array
+    mode: tracking radar component
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 73
+  - id: e11
+    parameter: mainlobe deflection in elevation
+    value: '7'
+    unit: °
+    mode: tracking radar component
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 73
+  - id: e12
+    parameter: mainlobe deflection in azimuth
+    value: '3'
+    unit: °
+    mode: tracking radar component
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 73
+  - id: e13
+    parameter: time from initial detection to automatic tracking
+    value: 400 to 600
+    unit: msec
+    mode: tracking radar component
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 73
+  - id: e14
+    parameter: pulse compression
+    value: employed
+    mode: tracking radar component
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 73
+  - id: e15
+    parameter: frequency
+    value: X
+    variant: Scrum Half / PESA
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 2
+  - id: e16
+    parameter: frequency
+    value: K
+    cites:
+    - file_name: Engagement and Fire Control Radars (S-Band, X-band).pdf
+      page: 2
+- id: l10
+  question: List every parameter the documents give for the V-750 (1D) missile of the SA-2, with its value
+    and unit.
+  capability:
+  - cross_doc
+  - table
+  answer: list
+  system: V-750 (1D) missile of the SA-2
+  expected_sources:
+  - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+  - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+  entries:
+  - id: e01
+    parameter: warhead type
+    value: V-88 warhead
+    variant: 1D (V-750)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 3
+  - id: e02
+    parameter: fuze type
+    value: Shmel radio proximity fuse
+    variant: 1D (V-750)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 3
+  - id: e03
+    parameter: oxidiser
+    value: AK-20F oxidiser melange
+    variant: 1D (V-750)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 3
+  - id: e04
+    parameter: fuel
+    value: TG-02 propellant
+    variant: 1D (V-750)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 3
+  - id: e05
+    parameter: autopilot
+    value: AP-75
+    variant: 1D (V-750)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 3
+  - id: e06
+    parameter: guidance type
+    value: FR-15Yu command link module
+    variant: 1D (V-750)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 3
+  - id: e07
+    parameter: turbopump gas-generator propellant
+    value: OT-155 Isonite (isopropyl nitrate)
+    variant: 1D (V-750)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 3
+  - id: e08
+    parameter: sustainer propulsion
+    value: Isayev S2.711 (S5.711) liquid propellant sustainer powerplant
+    variant: 1D (V-750)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 3
+  - id: e09
+    parameter: booster engine
+    value: PRD-18 boost powerplant
+    variant: 1D (V-750)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 4
+  - id: e10
+    parameter: booster burn time
+    value: 2-4
+    unit: sec
+    variant: 1D (V-750)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 4
+  - id: e11
+    parameter: booster propellant
+    value: 14 tubes of NMF-2 propellant
+    unit: tubes
+    variant: 1D (V-750)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 4
+  - id: e12
+    parameter: oxidiser to propellant ratio
+    value: ~3.2:1
+    variant: 1D (V-750)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 4
+  - id: e13
+    parameter: oxidiser composition
+    value: ~80% nitric acid / ~20% N2O4 / fluorine inhibitor additive
+    unit: '%'
+    variant: 1D (V-750), AK-20F
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 4
+  - id: e14
+    parameter: fuel composition
+    value: 50% isomeric xylidine / 48.5% triethylamine / 1.5% diethylamine
+    unit: '%'
+    variant: 1D (V-750), TG-02
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 4
+  - id: e15
+    parameter: maximum range
+    value: '29000'
+    unit: m
+    variant: 1D (SA-2A)
+    cites: *id041
+  - id: e16
+    parameter: minimum range
+    value: '8000'
+    unit: m
+    variant: 1D (SA-2A)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e17
+    parameter: maximum altitude
+    value: '22000'
+    unit: m
+    variant: 1D (SA-2A)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e18
+    parameter: minimum altitude
+    value: '3000'
+    unit: m
+    variant: 1D (SA-2A)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e19
+    parameter: maximum approaching target speed
+    value: '417'
+    unit: m/s
+    variant: 1D (SA-2A)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e20
+    parameter: length
+    value: '10726'
+    unit: mm
+    variant: 1D (SA-2A)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e21
+    parameter: weight
+    value: '2163'
+    unit: kg
+    variant: 1D (SA-2A)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e22
+    parameter: warhead weight
+    value: '190'
+    unit: kg
+    variant: 1D (SA-2A)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e23
+    parameter: first stage diameter
+    value: '654'
+    unit: mm
+    variant: 1D (SA-2A)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e24
+    parameter: first stage weight
+    value: '1135'
+    unit: kg
+    variant: 1D (SA-2A)
+    cites: *id042
+  - id: e25
+    parameter: second stage diameter
+    value: '500'
+    unit: mm
+    variant: 1D (SA-2A)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e26
+    parameter: second stage weight
+    value: '1028'
+    unit: kg
+    variant: 1D (SA-2A)
+    cites: *id043
+  - id: e27
+    parameter: number of stages
+    value: two-stage
+    variant: V-750
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 11
+  - id: e28
+    parameter: mass
+    value: 2,300
+    unit: kg
+    also: 5,100 lb
+    variant: V-750
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 12
+  - id: e29
+    parameter: length
+    value: 10,600
+    unit: mm
+    also: 420 in
+    variant: V-750
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 12
+  - id: e30
+    parameter: diameter
+    value: '700'
+    unit: mm
+    also: 28 in
+    variant: V-750
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 12
+  - id: e31
+    parameter: warhead type
+    value: Frag-HE
+    variant: V-750
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 12
+  - id: e32
+    parameter: warhead weight
+    value: '200'
+    unit: kg
+    also: 440 lb
+    variant: V-750
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 12
+  - id: e33
+    parameter: detonation mechanism
+    value: Command
+    variant: V-750
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 12
+  - id: e34
+    parameter: propulsion type
+    value: Solid-fuel booster and a storable liquid-fuel upper stage
+    variant: V-750
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 12
+  - id: e35
+    parameter: operational range
+    value: '45'
+    unit: km
+    also: 28 mi
+    variant: V-750
+    cites: *id044
+  - id: e36
+    parameter: flight altitude
+    value: 25,000
+    unit: m
+    also: 82,000 ft
+    variant: V-750
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 12
+  - id: e37
+    parameter: oxidiser
+    value: red fuming nitric acid
+    variant: V-750
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 12
+  - id: e38
+    parameter: fuel
+    value: kerosene
+    variant: V-750
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 12
+  - id: e39
+    parameter: range
+    value: 7–29
+    unit: km
+    variant: V-750 (1D)
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 15
+  - id: e40
+    parameter: altitude
+    value: 3,000–23,000
+    unit: m
+    variant: V-750 (1D)
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 15
+- id: l11
+  question: List every parameter the documents give for the V-755 (20D) missile of the SA-2, with its
+    value and unit.
+  capability:
+  - cross_doc
+  - table
+  answer: list
+  system: V-755 (20D) missile of the SA-2
+  expected_sources:
+  - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+  - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+  entries:
+  - id: e01
+    parameter: number of warhead fragments
+    value: 32,000
+    unit: fragments
+    variant: 20D
+    cites: *id045
+  - id: e02
+    parameter: sustainer engine
+    value: S2.720
+    variant: 20D
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 5
+  - id: e03
+    parameter: sustainer thrust
+    value: between 2,075 and 3,500
+    unit: kp
+    also: 4,580 lbf and 7,700 lbf
+    variant: 20D, S2.720
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 5
+  - id: e04
+    parameter: oxidiser
+    value: AK-27I
+    variant: 20D and later missile rounds
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 5
+  - id: e05
+    parameter: oxidiser composition
+    value: ~73% nitric acid, ~27% N2O4 and an inhibitor additive
+    unit: '%'
+    variant: 20D and later missile rounds
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 5
+  - id: e06
+    parameter: fuel
+    value: TM185 (with TG-02 "starter fuel")
+    variant: 20D and later missile rounds
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 5
+  - id: e07
+    parameter: fuel composition
+    value: 56% Kerosene and 40% Trikresol
+    unit: '%'
+    variant: 20D and later missile rounds
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 5
+  - id: e08
+    parameter: maximum range
+    value: '43000'
+    unit: m
+    variant: 20D (SA-2C)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e09
+    parameter: minimum range
+    value: '7000'
+    unit: m
+    variant: 20D (SA-2C)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e10
+    parameter: maximum altitude
+    value: '30000'
+    unit: m
+    variant: 20D (SA-2C)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e11
+    parameter: minimum altitude
+    value: '1000'
+    unit: m
+    variant: 20D (SA-2C)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e12
+    parameter: maximum approaching target speed
+    value: '639'
+    unit: m/s
+    variant: 20D (SA-2C)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e13
+    parameter: maximum receding target speed
+    value: '417'
+    unit: m/s
+    variant: 20D (SA-2C)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e14
+    parameter: length
+    value: '10778'
+    unit: mm
+    variant: 20D (SA-2C); V-755 (20D)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 16
+  - id: e15
+    parameter: maximum speed
+    value: '885'
+    unit: m/s
+    variant: 20D (SA-2C)
+    cites: *id046
+  - id: e16
+    parameter: weight
+    value: '2391'
+    unit: kg
+    variant: 20D (SA-2C)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e17
+    parameter: warhead weight
+    value: '190'
+    unit: kg
+    variant: 20D (SA-2C)
+    cites: *id047
+  - id: e18
+    parameter: first stage diameter
+    value: '654'
+    unit: mm
+    variant: 20D (SA-2C)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e19
+    parameter: first stage span
+    value: '2566'
+    unit: mm
+    variant: 20D (SA-2C)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e20
+    parameter: first stage weight
+    value: '1011'
+    unit: kg
+    variant: 20D (SA-2C)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e21
+    parameter: second stage diameter
+    value: '500'
+    unit: mm
+    variant: 20D (SA-2C)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e22
+    parameter: second stage span
+    value: '1691'
+    unit: mm
+    variant: 20D (SA-2C)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e23
+    parameter: second stage weight
+    value: '1380'
+    unit: kg
+    variant: 20D (SA-2C)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 7
+  - id: e24
+    parameter: range
+    value: 7–43
+    unit: km
+    variant: V-755 (20D)
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 16
+  - id: e25
+    parameter: altitude
+    value: 3,000–30,000
+    unit: m
+    variant: V-755 (20D)
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 16
+  - id: e26
+    parameter: weight
+    value: 2,360–2,396
+    unit: kg
+    variant: V-755 (20D)
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 16
+  - id: e27
+    parameter: warhead weight
+    value: '196'
+    unit: kg
+    variant: V-755 (20D)
+    cites: *id048
+- id: l12
+  question: List every parameter the documents give for the V-759 (5Ya23) missile of the SA-2, with its
+    value and unit.
+  capability:
+  - cross_doc
+  - table
+  answer: list
+  system: V-759 (5Ya23) missile of the SA-2
+  expected_sources:
+  - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+  - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+  entries:
+  - id: e01
+    parameter: number of warhead fragments
+    value: 29,000
+    unit: fragments
+    variant: 5Ya23
+    cites: *id049
+  - id: e02
+    parameter: oxidiser
+    value: AK-27I
+    variant: 20D and later missile rounds
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 5
+  - id: e03
+    parameter: oxidiser composition
+    value: ~73% nitric acid, ~27% N2O4 and an inhibitor additive
+    unit: '%'
+    variant: 20D and later missile rounds
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 5
+  - id: e04
+    parameter: fuel
+    value: TM185 (with TG-02 "starter fuel")
+    variant: 20D and later missile rounds
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 5
+  - id: e05
+    parameter: fuel composition
+    value: 56% Kerosene and 40% Trikresol
+    unit: '%'
+    variant: 20D and later missile rounds
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 5
+  - id: e06
+    parameter: maximum range
+    value: '76000'
+    unit: m
+    variant: 5Ya23 (SA-2D)
+    cites: *id050
+  - id: e07
+    parameter: minimum range
+    value: '6000'
+    unit: m
+    variant: 5Ya23 (SA-2D)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e08
+    parameter: maximum altitude
+    value: '30000'
+    unit: m
+    variant: 5Ya23 (SA-2D)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e09
+    parameter: minimum altitude
+    value: '50'
+    unit: m
+    variant: 5Ya23 (SA-2D)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e10
+    parameter: maximum approaching target speed
+    value: '1000'
+    unit: m/s
+    variant: 5Ya23 (SA-2D)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e11
+    parameter: length
+    value: '10798'
+    unit: mm
+    variant: 5Ya23 (SA-2D)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e12
+    parameter: weight
+    value: '2406'
+    unit: kg
+    variant: 5Ya23 (SA-2D); V-759 (5Ja23, 5V23)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 17
+  - id: e13
+    parameter: warhead weight
+    value: '197'
+    unit: kg
+    variant: 5Ya23 (SA-2D)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e14
+    parameter: first stage diameter
+    value: '654'
+    unit: mm
+    variant: 5Ya23 (SA-2D)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e15
+    parameter: first stage span
+    value: '2566'
+    unit: mm
+    variant: 5Ya23 (SA-2D)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e16
+    parameter: first stage weight
+    value: '1007'
+    unit: kg
+    variant: 5Ya23 (SA-2D)
+    cites: *id051
+  - id: e17
+    parameter: second stage diameter
+    value: '500'
+    unit: mm
+    variant: 5Ya23 (SA-2D)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e18
+    parameter: second stage span
+    value: '1691'
+    unit: mm
+    variant: 5Ya23 (SA-2D)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 6
+  - id: e19
+    parameter: second stage weight
+    value: '1399'
+    unit: kg
+    variant: 5Ya23 (SA-2D)
+    cites:
+    - file_name: SA-2 Guideline _ Зенитный Ракетный Комплекс С-75 Двина_Десна_Волхов.pdf
+      page: 7
+  - id: e20
+    parameter: range
+    value: 6–56
+    unit: km
+    variant: V-759 (5Ja23, 5V23)
+    cites: *id052
+  - id: e21
+    parameter: range
+    value: 6–60
+    unit: km
+    variant: V-759 (5Ja23, 5V23)
+    cites: *id053
+  - id: e22
+    parameter: range
+    value: 6–66
+    unit: km
+    variant: V-759 (5Ja23, 5V23)
+    cites: *id054
+  - id: e23
+    parameter: altitude
+    value: 100–30,000
+    unit: m
+    variant: V-759 (5Ja23, 5V23)
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 17
+  - id: e24
+    parameter: altitude
+    value: 100–35,000
+    unit: m
+    variant: V-759 (5Ja23, 5V23)
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 17
+  - id: e25
+    parameter: length
+    value: 10,806
+    unit: mm
+    variant: V-759 (5Ja23, 5V23)
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 17
+  - id: e26
+    parameter: warhead weight
+    value: 197–201
+    unit: kg
+    variant: V-759 (5Ja23, 5V23)
+    cites:
+    - file_name: S-75 Dvina _ Military Wiki _ Fandom.pdf
+      page: 17

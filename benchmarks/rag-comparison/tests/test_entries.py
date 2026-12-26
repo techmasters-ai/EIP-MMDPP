@@ -1,5 +1,5 @@
 """The scoring code on the cases that matter: a selection of agentic-mmdp's own tests of it
-(packages/evaluation/tests/test_entries.py, commit 8084c5de)."""
+(packages/evaluation/tests/test_entries.py, commit 8084c5de, with those of the correction of 2026-12-26)."""
 
 import pytest
 
@@ -392,6 +392,49 @@ def test_another_system_s_value_is_counted_apart():
     assert (s.others, s.wrong, s.unsettled, s.complete) == ([other], [], [], True)
     third = stated("range", "45", "km", own=False, system="Pat Hand")
     assert score(LOW_BLOW, [other, third], []).others == [other, third]
+
+
+# A key whose system is named more widely than the question asks: the 1S31 is a part of the 1S91
+PART = item([
+    entry("e01", "peak power", "270", "kiloWatt", variant="1S31"),
+    entry("e02", "maximum antenna slew rate", "20", "degrees/sec", variant="1S31"),
+    entry("e03", "polarisation", "C-Pol"),
+], answer="values", system="1S91 Straight Flush radar")
+
+
+@pytest.mark.parametrize("system", [
+    "1S31", "1S31 tracking and illumination radar", "the 1s31", "1S11/1S31"])
+def test_a_part_the_key_entry_names_is_not_another_system(system):
+    said = stated("peak power", "270", "kW", key="e01", same=True, own=False, system=system,
+                  variant="1S31")
+    s = score(PART, [said], [])
+    assert (s.found, s.wrong, s.unsettled, s.others) == (["e01"], [], [], [])
+
+
+@pytest.mark.parametrize("kw", [
+    {"system": "1S32 Pat Hand"},  # another designation
+    {"system": "Straight Flush"},  # none
+    {"system": None},
+    {"system": "1S31", "same": False},  # the judge finds another value
+    {"system": "1S31", "key": None, "same": False},
+    {"system": "1S310"},  # only a whole designation counts
+])
+def test_any_other_value_of_another_system_stays_its_own(kw):
+    said = stated("peak power", "270", "kW", **{"key": "e01", "same": True, "own": False} | kw)
+    s = score(PART, [said], [])
+    assert (s.found, s.wrong, s.unsettled, s.others) == ([], [], [], [said])
+
+
+def test_a_key_entry_without_a_variant_makes_no_other_system_the_asked_one():
+    said = stated("polarisation", "C-Pol", key="e03", same=True, own=False, system="1S31")
+    assert score(PART, [said], []).others == [said]
+
+
+def test_the_judge_s_word_brings_a_part_s_value_in_but_does_not_confirm_it():
+    said = stated("peak power", "720", "kW", key="e01", same=True, own=False, system="1S31",
+                  variant="1S31")
+    s = score(PART, [said], [])
+    assert (s.found, s.wrong) == ([], [said])
 
 
 def test_an_unpaired_entry_waits_and_keeps_the_answer_incomplete():

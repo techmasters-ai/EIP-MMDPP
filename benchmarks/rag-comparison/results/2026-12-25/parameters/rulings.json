@@ -7616,6 +7616,19 @@
    "entry": "e01",
    "reason": "Very late 5Ya23 29,000 fragments, SA-2 Guideline p.5",
    "note": "simple search; one reader, who knew that these came from one system"
+  },
+  {
+   "item": "d03",
+   "parameter": "maximum intercept range",
+   "value": "66.0",
+   "unit": "km",
+   "variant": "Sinitsa-23/Korshun (5Ja23)",
+   "mode": null,
+   "outcome": "wrong",
+   "verdict": "in_key",
+   "entry": "e04",
+   "reason": "Matches key value; S-75 Fandom p.17",
+   "note": "correction of 2026-12-26: carried over from the readers' ruling on the same value and missile, whose names stood in another order there; no reader saw this spelling"
   }
  ],
  "answers": [

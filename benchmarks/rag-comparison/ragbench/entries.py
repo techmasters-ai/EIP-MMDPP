@@ -1,4 +1,5 @@
-# Copied unchanged but for its imports from agentic-mmdp, commit 8084c5de (2026-12-25),
+# Copied unchanged but for its imports from agentic-mmdp, branch feat/parameter-questions, commit
+# 8084c5de with the correction of 2026-12-26 (`_Scorer.of_part`),
 # packages/evaluation/src/mmdp_eval/entries.py. Do not edit: the stored figures rest on it.
 """Scoring the parameters an answer states against the key (parameter questions design §5, §6).
 
@@ -38,8 +39,9 @@ Open = Literal["unsettled", "to_check", "wrong"]
 @dataclass(frozen=True, kw_only=True)
 class StatedEntry:
     """One value an answer states, as the judge read it. `own`: the text gives the value to the
-    system asked about. `key`: the key entry of the same parameter, if any; `same`: the judge
-    finds value, unit, variant and mode all equal to it."""
+    system asked about (`_Scorer.of_part` corrects it for a part of that system). `key`: the key
+    entry of the same parameter, if any; `same`: the judge finds value, unit, variant and mode all
+    equal to it."""
 
     segment: int
     verified: bool
@@ -973,6 +975,15 @@ class _Scorer:
                    for count in range(2, len(group) + 1)
                    for some in itertools.permutations(group, count))
 
+    def of_part(self, s: StatedEntry, paired: KeyEntry | None) -> bool:
+        """Whether a value given to another system belongs to the question all the same: the judge
+        finds it the `paired` entry's, and the system it names holds a designation of that
+        entry's own variant. A question about the 1S31 whose item names the 1S91, of which it is
+        a part, has a key of 1S31 values, and an answer that says 1S31 means the asked radar."""
+        return paired is not None and s.same and bool(
+            _designations(_name_words(normalize_text(s.system or "")))
+            & _designations(_name_words(normalize_text(paired.variant or ""))))
+
     def in_key(self, s: StatedEntry) -> KeyEntry | None:
         """The entry a person says the key holds, when the judge paired it with none and only one
         value can be meant."""
@@ -1037,7 +1048,9 @@ def _rulings(scorer: _Scorer, settled: Iterable[Settled]) -> list[Settled]:
 def score(item: BenchmarkItem, stated: Iterable[StatedEntry],
           settled: Iterable[Settled]) -> EntryScore:
     """How much of the item's key an answer states, and what it states wrongly. Only a verified
-    entry is found; a wrong one counts wherever the answer shows it."""
+    entry is found; a wrong one counts wherever the answer shows it. A value the answer gives to
+    another system counts neither way, unless that system is the part of the asked one its key
+    entry is about (`_Scorer.of_part`): it is then checked like any other."""
     if not item.entries:
         raise ValueError(f"item {item.id!r} has no entries to score")
     key = {e.id: e for e in item.entries}
@@ -1052,13 +1065,13 @@ def score(item: BenchmarkItem, stated: Iterable[StatedEntry],
     for s in stated:
         if _is_blank(s.value):
             continue
-        if not s.own:
+        paired = key.get(s.key) if s.key is not None else None
+        if not s.own and not scorer.of_part(s, paired):
             others.add(s)
             continue
         if s.key is None and item.answer == "values" and not any(
                 _same_parameter(s.parameter, e.parameter) for e in item.entries):
             continue  # only what was asked for counts
-        paired = key.get(s.key) if s.key is not None else None
         outcome, right, reason = (scorer.check(s, paired) if paired is not None
                                   else (_Outcome.UNSETTLED, None, ""))
         if outcome is not _Outcome.FOUND or reason:  # a person rules on all but the code's yes

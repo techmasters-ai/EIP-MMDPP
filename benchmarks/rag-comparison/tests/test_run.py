@@ -217,9 +217,9 @@ def test_from_a_file_to_the_final_figures(servers, tmp_path, capsys):
     fill(sheet / "answers-a.tsv", lambda r: {"verdict": "says_so"})
     assert main(["settle", str(folder)]) == 0
     assert "| mine | 1 of 1 | 0 | 0 |" in report_of(folder, capsys)
-    assert main(answers_file(tmp_path, [  # the same value in other spacing is ruled already
+    assert main(answers_file(tmp_path, [  # in other spacing, and `null` for no variant: ruled already
         {"item": "v01", "repeat": 2, "text": "the odd prf is 7 hz"}])) == 0
-    servers.judged = [stated(parameter="P R F", value="7", unit="hz")]
+    servers.judged = [stated(parameter="P R F", value="7", unit="hz", variant="null")]
     assert main(["score", str(folder)]) == 0
     assert main(["sheet", str(folder), "--force"]) == 0
     assert "nothing is left" in capsys.readouterr().out
@@ -311,4 +311,4 @@ def test_two_readers_share_some_values(tmp_path, capsys):
     write_sheet(run, readers=2)
     ids = [{r["id"] for r in csv.DictReader((tmp_path / "sheet" / f"values-{w}.tsv").open(
         encoding="utf-8", newline=""), delimiter="\t")} for w in "ab"]
-    assert (len(ids[0] | ids[1]), len(ids[0] & ids[1])) == (392 + 130, 60)
+    assert (len(ids[0] | ids[1]), len(ids[0] & ids[1])) == (394 + 130, 60)

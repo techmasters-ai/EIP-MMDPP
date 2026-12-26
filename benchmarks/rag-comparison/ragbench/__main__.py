@@ -50,7 +50,7 @@ def _items(args: argparse.Namespace, question_file: str) -> set[str] | None:
 
 def _ask(args: argparse.Namespace) -> int:
     run = Run(args.run)
-    question_file = args.questions or run.meta.get("questions", "parameters-v1")
+    question_file = args.questions or run.meta.get("questions", "parameters-v2")
     title = args.title or run.meta.get("title") or args.run.name
     if args.system == "file":
         if not args.file or not args.name:
@@ -122,7 +122,7 @@ def _parser() -> argparse.ArgumentParser:
 
     a = command("ask", _ask, "ask a system the questions, or take its answers from a file")
     a.add_argument("system", choices=[*ADAPTERS, "file"])
-    a.add_argument("--questions", help="question file in questions/ (default: parameters-v1)")
+    a.add_argument("--questions", help="question file in questions/ (default: parameters-v2)")
     a.add_argument("--repeats", type=int, default=3)
     a.add_argument("--items", help="only these questions: v01,l02")
     a.add_argument("--name", help="another name for the system in this run")

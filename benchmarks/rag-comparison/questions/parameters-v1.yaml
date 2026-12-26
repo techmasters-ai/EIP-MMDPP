@@ -1,3 +1,5 @@
+# Version 1 of the key: the stored results of 2026-12-25 were read with it, so it stays as it was.
+# Known fault: the `system` of v17 is too wide (see parameters-v2.yaml and the README's correction).
 benchmark_id: parameters-v1
 version: 1
 marking:

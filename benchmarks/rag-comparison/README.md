@@ -8,16 +8,38 @@ In December 2026 two document-search systems, EIP-MMDPP and agentic-mmdp, were a
 
 | | Values: mean share found | fully right | Disagree: share | Lists: share | Answers with a wrong value (of 111) | No answer exists: says so | Median s (values / lists) |
 |---|---|---|---|---|---|---|---|
-| EIP Basic | 0.85 | 48 of 60 | 0.58 | 0.40 | 6 | 9 of 9 | 4 / 8 |
-| EIP Hybrid | 0.72 | 39 of 60 | 0.52 | 0.26 | 3 | 6 of 9 | 10 / 10 |
-| Simple search (offline trial) | 0.78 | 42 of 60 | 0.73 | 0.57 | 9 | 9 of 9 | 2 / 13 |
-| agentic-mmdp, thorough | 0.69 | 33 of 60 | 0.67 | 0.28 | 27 | 2 of 9 | 218 / 142 |
-| agentic-mmdp, fast | 0.70 | 36 of 60 | 0.42 | 0.16 | 8 | 4 of 9 | 60 / 52 |
-| EIP Global | 0.03 | 0 of 60 | 0.18 | 0.12 | 9 | 9 of 9 | 44 / 52 |
-| EIP System Dossier | 0.07 | 0 of 60 | 0.20 | 0.06 | 24 | 9 of 9 | 1 / 2 |
+| EIP Basic | 0.90 | 51 of 60 | 0.58 | 0.40 | 6 | 9 of 9 | 4 / 8 |
+| EIP Hybrid | 0.78 | 42 of 60 | 0.52 | 0.26 | 3 | 6 of 9 | 10 / 10 |
+| Simple search (offline trial) | 0.83 | 45 of 60 | 0.73 | 0.57 | 9 | 9 of 9 | 2 / 13 |
+| agentic-mmdp, thorough | 0.74 | 36 of 60 | 0.67 | 0.29 | 27 | 2 of 9 | 218 / 142 |
+| agentic-mmdp, fast | 0.75 | 39 of 60 | 0.42 | 0.16 | 8 | 4 of 9 | 60 / 52 |
+| EIP Global | 0.04 | 0 of 60 | 0.20 | 0.13 | 9 | 9 of 9 | 44 / 52 |
+| EIP System Dossier | 0.09 | 0 of 60 | 0.20 | 0.06 | 24 | 9 of 9 | 1 / 2 |
 | agentic-mmdp, graph only | void: a fault left all 120 answers empty | | | | | | |
 
-*Share found*: how much of the answer key an answer states. *Fully right*: all of it, and nothing wrong. Read "How the scoring works" before you compare two rows.
+*Share found*: how much of the answer key an answer states. *Fully right*: all of it, and nothing wrong. Read "How the scoring works" before you compare two rows. These are the figures as corrected on 26 December:
+
+### Correction of 26 December
+
+**What.** Question v17 asks about the 1S31 radar, but the key's field `system` named the larger 1S91 Straight Flush, of which the 1S31 is a part. The field was too wide.
+
+**Why it mattered.** The judge therefore marked right answers about "the 1S31" as values of another system, and they counted neither way, for every system asked. The same happened to some values of the 1S31 and the 1S11 in list l08, and to a few in l03 and d03.
+
+**The rule now, the same for all.** A value given to another system still belongs to the question if the judge found it equal to a line of the key and the system it names holds a designation of that line's own variant. The code then checks it like any other value.
+
+**How much.** The order of the systems stays the same, as nearly all gain from the same question; the number of answers with a wrong value stays the same.
+
+| | Values: share | fully right | Disagree: share | Lists: share |
+|---|---|---|---|---|
+| EIP Basic | 0.85 → 0.90 | 48 → 51 | 0.58 | 0.40 |
+| EIP Hybrid | 0.72 → 0.78 | 39 → 42 | 0.52 | 0.26 |
+| Simple search | 0.78 → 0.83 | 42 → 45 | 0.73 | 0.57 |
+| agentic-mmdp, thorough | 0.69 → 0.74 | 33 → 36 | 0.67 | 0.28 → 0.29 |
+| agentic-mmdp, fast | 0.70 → 0.75 | 36 → 39 | 0.42 | 0.16 |
+| EIP Global | 0.03 → 0.04 | 0 | 0.18 → 0.20 | 0.12 → 0.13 |
+| EIP System Dossier | 0.07 → 0.09 | 0 | 0.20 | 0.06 |
+
+`questions/parameters-v2.yaml` is version 2 of the key, with v17's field put right; new runs ask it by default. The stored readings were made with version 1, which stays as it was, and are scored with the rule. One ruling was carried over for this: Global's 66 km in d03, which the readers had accepted with the missile's names in another order (`note` in `rulings.json`).
 
 The other comparisons, each with its own report (commands below):
 
@@ -25,7 +47,7 @@ The other comparisons, each with its own report (commands below):
 - **The same questions, before and after EIP's reranker fix, 25 December:** with 30 passages Basic went from 57 to 77 right of 120, Hybrid from 63 to 69.
 - **The stored graphs, 25 December:** 480 stored facts looked up in the documents, and the 363 values of the key's lists looked up in both graphs. Of EIP's 213 numeric values 45 % are right and 43 % wrong (without one repeated mass of 200 kg: 61 % and 22 %); of agentic-mmdp's 151, 54 % are right and 4 % wrong. Of the 363 values, EIP's graph holds 43 in full, agentic-mmdp's 49.
 
-`report` on the stored files gives exactly the figures published at the time: for the parameter questions, the simple search, the first comparison, the reranker rerun with its intervals, and the graphs. The tests check this. The scoring code was also compared with the original answer by answer: for the 666 scored answers in the first published table every value ended in the same place.
+`report` on the stored files gives the figures published at the time for the first comparison, the reranker rerun with its intervals, and the graphs, and the corrected figures for the parameter questions. The tests check this. Before the correction the scoring code was also compared with the original answer by answer: for the 666 scored answers in the first published table every value ended in the same place.
 
 ## Setup
 
@@ -94,7 +116,7 @@ For the fact questions add `--questions facts-v1` to `ask`; the first comparison
 3. What the code cannot decide is `unsettled` and waits for a person. So does everything it calls `wrong`: in the first six systems' runs 70 of 111 such values turned out not to be wrong.
 4. A person's ruling stands above the code's. A value the documents give but the key lacks counts neither way.
 
-In the stored runs 392 doubtful values of the first six systems were ruled on by two readers, along with 130 of the 443 values the code had accepted only with a remark. All 130 were right. On 60 cases both read, they agreed on 57. These two readers were models, not people; they looked every value up in the documents and did not know which system had answered.
+When the stored runs were judged, 392 doubtful values of the first six systems were ruled on by two readers, along with 130 of the 443 values the code had accepted only with a remark. All 130 were right. On 60 cases both read, they agreed on 57. These two readers were models, not people; they looked every value up in the documents and did not know which system had answered.
 
 **Fact questions.** The judge decides for each fact of the key whether the answer states it, contradicts it or leaves it out. `declined` means the answer says it does not know.
 
@@ -114,7 +136,7 @@ In the stored runs 392 doubtful values of the first six systems were ruled on by
 
 Two readers (models again), who did not know of each other, wrote down every parameter from the **page images**: no text extraction, and nothing either system had produced. `questions/reading-task.md` is their task. In 87 % of cases both had the same system, page and value; no clearly printed value was read as two different numbers. Differences were settled on the page image, and the owner was shown the draft. The rules: values as printed; technical descriptions count, history and dates do not; one value in several documents counts once, with all its pages; values that disagree are separate entries; a value given only for "the SA-2" is not one of a single missile.
 
-To add a question, edit `questions/parameters-v1.yaml`, or better a copy such as `questions/parameters-v2.yaml` (`ask --questions parameters-v2`), so the stored results keep their key:
+To add a question, make a copy of `questions/parameters-v2.yaml`, such as `parameters-v3.yaml`, and ask with `--questions parameters-v3`, so older runs keep their key. Let `system` name exactly what the question asks about, not the larger system it belongs to (see the correction above):
 
 ```yaml
 - id: v21                       # first letter: v values, d documents disagree, l list, x no answer
@@ -161,11 +183,13 @@ A system that marks which of its statements it has checked gives `segments` in p
 
 | Path | What it is |
 |---|---|
-| `questions/parameters-v1.yaml`, `parameters-v1-key.html` | the 40 parameter questions with their key; the same for reading |
+| `questions/parameters-v2.yaml` | the 40 parameter questions with their key, for new runs |
+| `questions/parameters-v1.yaml` | version 1, which the stored results were read with |
+| `questions/parameters-v1-key.html` | the key for reading; questions and values are the same in both versions |
 | `questions/facts-v1.yaml` | the 40 fact questions with their facts |
 | `questions/documents.json` | the documents, and what only agentic-mmdp held |
 | `questions/reading-task.md`, `settle-rules.md` | the task of the key's readers; the rules for doubtful values |
-| `ragbench/` | the program. `entries.py`, `values.py`, `benchmark.py` and the texts in `prompts.py` are copies from agentic-mmdp, commit `8084c5de`; do not edit them |
+| `ragbench/` | the program. `entries.py`, `values.py`, `benchmark.py` and the texts in `prompts.py` are copies from agentic-mmdp, commit `8084c5de`, `entries.py` with the correction of 26 December; do not edit them |
 | `results/2026-12-25/<comparison>/` | our runs, in the form below |
 | `tests/` | the scoring on the cases that matter, the published figures, a whole run with stubs |
 

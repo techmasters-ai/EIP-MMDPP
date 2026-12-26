@@ -34,8 +34,9 @@ def value_key(item: str, entry: Row, outcome: str) -> ValueKey:
 
 
 def loose(key: ValueKey) -> ValueKey:
-    """The key a ruling is found by: case and spaces tell no two values apart."""
-    return tuple(None if k is None else "".join(k.lower().split()) for k in key)
+    """The key a ruling is found by: case and spaces tell no two values apart, and a judge that
+    writes the word `null` for a variant, mode or unit means none."""
+    return tuple(None if k in (None, "null") else "".join(k.lower().split()) for k in key)
 
 
 def ruling_key(ruling: Row) -> ValueKey:
@@ -80,12 +81,17 @@ def _stated(key: ValueKey) -> str:
 
 def reuse(run: Run, other: Run, say: Callable[[str], Any] = print) -> int:
     """Take over another run's rulings on values this run states too: the documents say the same
-    whichever system gave the value. How many were taken."""
-    if run.benchmark() != other.benchmark():
+    whichever system gave the value. Only for questions with the same text and key in both runs.
+    How many were taken."""
+    mine, theirs = run.items(), other.items()
+    same = {i for i in mine.keys() & theirs.keys() if (
+        mine[i].question, mine[i].entries) == (theirs[i].question, theirs[i].entries)}
+    if not same:
         raise Stop("the other run asks other questions: its rulings do not fit")
     ruled = {ruling_key(r) for r in run.rulings["values"]}
     stated = {loose(k) for k in doubtful(run)} - ruled
-    taken = [r for r in other.rulings["values"] if ruling_key(r) in stated]
+    taken = [r for r in other.rulings["values"] if r["item"] in same
+             and ruling_key(r) in stated]
     if taken:
         run.rulings["values"] += taken
         run.write("rulings.json", run.rulings)

@@ -2,6 +2,7 @@
 import csv
 
 import pytest
+
 from ragbench.settle import _cell, _write
 
 
