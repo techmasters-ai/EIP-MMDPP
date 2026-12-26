@@ -116,11 +116,13 @@ def _hand_answers(run: Run) -> list[tuple[str, str, int, str]]:
 
 
 def _cell(value: object) -> object:
-    """A text a spreadsheet would run as a formula, made plain text. Answers and documents are
-    not ours; only id, verdict, key_entry and reason are read back."""
-    if isinstance(value, str) and (value[:1] in "\t\r" or value.lstrip()[:1] in tuple("=+-@")):
-        return "'" + value if value.strip() else value
-    return value
+    """A text on one line (a line break would start a row of its own) that no spreadsheet runs
+    as a formula. Answers and documents are not ours; only id, verdict, key_entry and reason are
+    read back."""
+    if not isinstance(value, str):
+        return value
+    text = " ".join(re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]", " ", value).split())
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "＝", "＋", "－", "＠") else text
 
 
 def _write(path: Path, columns: list[str], rows: Iterable[Row]) -> None:
