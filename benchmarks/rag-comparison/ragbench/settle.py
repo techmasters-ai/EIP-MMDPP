@@ -115,11 +115,19 @@ def _hand_answers(run: Run) -> list[tuple[str, str, int, str]]:
     return out
 
 
+def _cell(value: object) -> object:
+    """A text a spreadsheet would run as a formula, made plain text. Answers and documents are
+    not ours; only id, verdict, key_entry and reason are read back."""
+    if isinstance(value, str) and (value[:1] in "\t\r" or value.lstrip()[:1] in tuple("=+-@")):
+        return "'" + value if value.strip() else value
+    return value
+
+
 def _write(path: Path, columns: list[str], rows: Iterable[Row]) -> None:
     with path.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, columns, delimiter="\t", restval="", lineterminator="\n")
         w.writeheader()
-        w.writerows(rows)
+        w.writerows({k: _cell(v) for k, v in row.items()} for row in rows)
 
 
 def _expected(item: BenchmarkItem) -> str:

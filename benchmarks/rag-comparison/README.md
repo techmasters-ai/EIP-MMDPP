@@ -100,6 +100,7 @@ In the stored runs 392 doubtful values of the first six systems were ruled on by
 
 **Limits: read these before you quote a figure.**
 
+- **An answer could try to steer the judge.** For the parameter questions the answer stands in a marked block and code confirms each number. The prompt for the fact questions is the original one, without such a block, so that new scores compare with the stored ones; do not use it to rank systems whose answers you do not trust.
 - The judge is a model (Gemma 4 31B in the stored runs), the same one that wrote most of the answers. Another judge gives other readings, so `ragbench` refuses to mix two judges for one system. Compare runs scored by the same one.
 - **What counts as found differs.** agentic-mmdp checks its statements against the documents, and only checked ones count. EIP and the simple search check nothing, so their whole text counts. A wrong value counts wherever it stands.
 - **Test files.** agentic-mmdp also held files of its own tests, one with a made-up range chart. Wrong values it took from there (11 in thorough, 7 in fast) are shown apart as "from test files", as EIP could not make that mistake.
