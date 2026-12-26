@@ -1,6 +1,7 @@
 FIXES IN EIP-MMDPP THAT CLAUDE COULD NOT CARRY OUT
 Graph extraction and graph-only queries, compared with agentic-mmdp
-Written 26 December 2026
+Written 26 December 2026; completed the same day after going through every
+rated fact and the exported graph once more (sections 5 and 10 are new)
 
 
 1. WHY THEY WERE NOT DONE
@@ -70,20 +71,25 @@ What this says:
     because most of its facts still wait for a name to be approved.
 
 
-4. THE SIX FIXES, IN ORDER
-==========================
+4. THE SIX FIXES THAT WERE APPROVED, IN ORDER
+=============================================
 
 FIX 1. Reject a value that its passage does not support
 -------------------------------------------------------
 Seen:     91 of 213 numbers are wrong. 56 of them are one and the same mass,
           stored for 56 different systems. The documents give that number only
           as the weight of a component of two systems.
+          Of the other 35 wrong numbers, 29 are true for ANOTHER system that
+          is described nearby. The remaining 6 have a different meaning or
+          belong to something that is no system (fixes 8 and 9).
 Cause:    EIP does check evidence, but only whether the number appears anywhere
           in the batch of text being read. It does not ask whether the number
           belongs to that system and that property.
 Change:   Tighten the existing check. Keep a value only if ONE passage holds
           the number, its unit, and a name or alias of that system. Prefer the
-          same table row or the same sentence.
+          same table row or the same sentence. When a passage names several
+          systems, take the one whose heading, row or sentence holds the number;
+          if that is not clear, do not store it.
           Second rule: hold back a value of the same property that appears for
           more than five systems, until a person has looked at it.
 Expected: Tried on the rated facts, both rules together cut wrong numbers from
@@ -98,11 +104,19 @@ Size:     small. No change to the data model.
 
 FIX 2. Reject relations without support
 ---------------------------------------
-Seen:     19 of 39 relations are wrong. Ten link a system to itself.
+Seen:     19 of 39 relations are wrong:
+            10  link a system to itself ("variant of" itself)
+             7  tie equipment of other systems to one and the same system
+             1  ties two items of different generations
+             1  has its direction reversed (who feeds whom)
 Change:   Refuse a relation whose two ends are the same entity, also after
-          names have been merged. Require one passage that names both ends.
+          names have been merged. Require one passage that names both ends AND
+          states the relation; standing in the same document is not enough.
+          Check the direction against that sentence. Hold back a system that
+          collects links from many unrelated ones until a person has looked.
 Test:     A to A is refused; A to an alias of A is refused; two systems named
-          only in different passages are refused.
+          only in different passages are refused; "A feeds B" is not stored as
+          "B feeds A".
 Size:     small.
 
 FIX 3. Add the missing fields
@@ -115,7 +129,7 @@ Change:   Add the missing fields in the ontology bundle, not in code: one for
           where ranges occur. Give each a description that says what does NOT
           belong in it.
           Also add a place for a value that fits no field ("other property",
-          with its printed name). A value without a place ends up in a wrong one.
+          with its printed name). A value without a place lands in a wrong one.
 Size:     medium. Documents must be processed again.
 
 FIX 4. Allow several values for one property
@@ -163,7 +177,77 @@ Learned in agentic-mmdp since then:
 Size:     large. Do it last; without fixes 1 and 5 it adds more wrong values.
 
 
-5. IMPROVEMENTS FOR GRAPH-ONLY QUERIES
+5. MORE FIXES, FOUND WHEN CHECKING THIS LIST
+============================================
+
+FIX 7. Text fields: do not guess
+--------------------------------
+Seen:     23 of 60 checked text fields are wrong (225 are stored in all):
+            10  "other designation": 4 repeat the entry's own name, 4 name a
+                component of the system, 2 name another variant
+             7  "scan type": a value from a fixed list that the text does not
+                support, or that belongs to another system
+             5  "function / type": the same, or a component's function given to
+                the whole system
+             1  a value of another variant
+Change:   Store a choice from a fixed list only with a quote that states it.
+          Give each list an "unknown", and make it the default.
+          Refuse a designation that equals the entry's own name. Accept one only
+          when the text says that both names mean the same thing ("also known
+          as", or one in brackets behind the other). A component's designation
+          belongs to the component.
+          Then check the other 165 text fields; they were never looked at.
+Size:     small to medium.
+
+FIX 8. Names that name nothing
+------------------------------
+Seen:     Entries called by one letter of a table ("B", "C"), by half a name
+          ("Song"), by a general word ("Engagement Radar") or by the label of a
+          table row (a date abbreviation). 10 of the 27 partly right numbers and
+          all 3 partly right relations suffer only from this; 2 numbers are
+          wrong because of it.
+Change:   Refuse a name that is a single letter, a general word or a row label.
+          Complete it from the table's title, the column head or the section's
+          heading ("variant C of <system>"). Never cut a name of several words.
+          If no full name can be found, do not store the fact.
+Test:     a table with columns B to F under one system gives five full names;
+          the general words of the ontology never become an entry.
+Size:     medium. Do it together with fix 5.
+
+FIX 9. Keep the condition, the variant and the part
+---------------------------------------------------
+Seen:     17 of the 27 partly right numbers lost what they hold for: "at least",
+          "more than", one mode of operation, one variant, or one component
+          (a radar's value stored for the whole system). 4 wrong numbers have
+          another meaning than their field: a reload time stored as the time
+          between launches, a swept arc as a limit.
+Change:   Store with each value its qualifier (exactly, at least, up to, about),
+          its condition (mode, variant) and the component it belongs to.
+          Describe in the ontology what each field means and what it does not.
+          If the text's own word for the quantity differs from the field's,
+          send the value to a person.
+Size:     medium. Do it with fixes 3 and 4: one change of the data model.
+
+FIX 10. Clean up the stored graph
+---------------------------------
+Seen:     237 systems are stored.
+            144  have not a single number (69 of 92 and 75 of 145)
+            205  have no link to another system
+              8  names have several entries that differ only in spaces, hyphens
+                 or capitals; 7 of them stand in two classes at once
+              5  names are shared by several entries of one class (see fix 5)
+            237  have the extraction confidence 1.0, right or wrong
+             44  have no evidence for their fields
+Change:   Merge entries that differ only in spelling; decide on one class.
+          Mark entries without values and links as "name only" and keep them out
+          of graph-only answers. Remove or replace the confidence (see Q7).
+          Fields without evidence: search it again, or mark as unsupported.
+Caution:  This deletes and merges data. Back up first, list what would change,
+          and let a person approve the list.
+Size:     medium.
+
+
+6. IMPROVEMENTS FOR GRAPH-ONLY QUERIES
 ======================================
 
   Q1. Say when the graph has no answer. System Dossier gave 24 of 111 answers
@@ -185,7 +269,7 @@ Size:     large. Do it last; without fixes 1 and 5 it adds more wrong values.
       more.
 
 
-6. WHERE AGENTIC-MMDP HAS THE SAME PROBLEMS
+7. WHERE AGENTIC-MMDP HAS THE SAME PROBLEMS
 ===========================================
 
 So nobody copies these:
@@ -195,7 +279,7 @@ So nobody copies these:
   - Most facts wait for a person to approve a name, so searches cannot use them.
 
 
-7. KEEP IT GENERAL
+8. KEEP IT GENERAL
 ==================
 
 The pipelines should work for other subjects; only the ontology changes per
@@ -205,7 +289,7 @@ place on the page and by the shape of a value, not by lists of known units or
 systems.
 
 
-8. HOW TO CHECK THE RESULT
+9. HOW TO CHECK THE RESULT
 ==========================
 
   1. Back up the graph. Process ONE document again in a copy, and compare old
@@ -216,13 +300,43 @@ systems.
      benchmarks/rag-comparison (README.md explains how).
   5. Then test documents of another subject, to see whether it generalizes.
 
-Suggested order: 1 and 2 (small, fewer wrong values at once), then 5 and Q1 to
-Q3 (what is stored becomes reachable), then 3 and 4 together (one change of the
-data model, one reprocessing), then 6.
+Suggested order: 1, 2 and 7 (fewer wrong facts at once), then 5, 8 and Q1 to Q3
+(what is stored gets its right name and can be found), then 3, 4 and 9 together
+(one change of the data model, one reprocessing), then 6 (many more values), and
+10 at the end, or right away on a copy.
 
 
-9. WHERE THE EVIDENCE IS
-========================
+10. EVERY KIND OF ERROR AND ITS FIX
+===================================
+
+Kind of error                                     how many          fix
+  one mass repeated for 56 systems                56 of 91 numbers  1, 3
+  a neighbouring system's number                  29 of 91          1
+  a number with another meaning                    4 of 91          9
+  a table row's label taken for a system           2 of 91          8
+  half, general or one-letter name                10 of 27 partly   8
+  condition, variant or component lost            17 of 27 partly   9
+  a relation to itself                            10 of 19          2
+  equipment tied to the wrong system               8 of 19          2
+  direction reversed                               1 of 19          2
+  relation right, name cut in half                 3 of 3 partly    8
+  designation wrong or repeated                   10 of 23 texts    7
+  scan type or function not supported             12 of 23          7
+  text of another variant                          1 of 23          7
+  text only partly right (names, detail lost)      5 of 60          7, 8, 9
+  value missing                                   297 of 363        6, 3
+  only one value per property                     all fields        4
+  16 entries with one name                        16 of 145         5, Q3
+  numbers without a linked passage                148 of 213        Q2, 10
+  confidence without meaning                      all 237           Q7, 10
+  empty, unlinked or double entries               see fix 10        10
+  graph-only answers with a wrong value           24 of 111         Q1 to Q5
+
+Not checked: 165 of the 225 text fields, and the schematics.
+
+
+11. WHERE THE EVIDENCE IS
+=========================
 
 In the repository agentic-mmdp (the two reports are on main):
   docs/superpowers/ledgers/2026-12-25-graph-extraction-comparison.md
