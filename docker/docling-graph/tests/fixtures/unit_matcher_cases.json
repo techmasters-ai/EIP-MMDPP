@@ -14,6 +14,9 @@
     {"text": "discuss the radar system", "units": ["µs", "us", "microsec"], "expect": false}
   ],
   "value_in_chunk_cases": [
+    {"text": "mass 3,200 kg", "num_strs": ["200"], "units": ["kg"], "expect": null},
+    {"text": "mass 3,200 given in kg", "num_strs": ["200"], "units": ["kg"], "expect": null},
+    {"text": "items 10, 200 kg each", "num_strs": ["200"], "units": ["kg"], "expect": "adjacent"},
     {"text": "the 50 sites were observed", "num_strs": ["50"], "units": ["s"], "expect": null},
     {"text": "elapsed 50 s before launch", "num_strs": ["50"], "units": ["s"], "expect": "adjacent"},
     {"text": "burn time 50s total", "num_strs": ["50"], "units": ["s", "sec", "second", "seconds"], "expect": "adjacent"},

@@ -6,8 +6,9 @@
   preserve numeric values that appear in batch evidence text)
 - evidence_gate._clear_unsupported_missile_properties (missile equivalent)
 
-All consumers must use the same predicate so a value the resolver
-treats as "supported" isn't simultaneously nulled by the postprocessor.
+The postprocessors judge numbers with app.services.number_support
+(value_is_supported_by_text). build_auto_field_evidence still matches the
+looser value_match_candidates, so it can cite text the postprocessors reject.
 
 Spec §4.8.
 
@@ -64,8 +65,7 @@ _UNIT_HINTS_BY_SUFFIX: dict[str, list[str]] = {
 # Excluded on purpose:
 # - dBi <-> dBd, dBW <-> dBm: logarithmic offsets (not scale factors)
 # - Mach <-> m/s: depends on altitude / atmospheric state
-# - lbs <-> kg: missile postprocessor's _mechanically_supported_missile_fields()
-#   regex already covers this case-specifically; not generalized here yet
+# - lbs <-> kg: not in these candidate lists; number_support converts it
 _UNIT_CONVERSIONS_BY_SUFFIX: dict[str, list[tuple[str, float]]] = {
     # Frequency
     "_mhz": [
@@ -113,9 +113,6 @@ _UNIT_CONVERSIONS_BY_SUFFIX: dict[str, list[tuple[str, float]]] = {
         ("metric ton", 1000.0),
         ("g", 0.001),
         ("grams", 0.001),
-        # NOTE: lbs <-> kg is handled case-specifically by
-        # _mechanically_supported_missile_fields() in evidence_gate.py;
-        # not duplicated here.
     ],
     # Speed
     "_mps": [
@@ -228,32 +225,23 @@ def value_match_candidates(value: Any, field_name: str) -> list[str]:
 def value_is_supported_by_text(
     value: Any, field_name: str, evidence_text: str,
 ) -> bool:
-    """Return True iff *value*'s stringified form appears in *evidence_text*.
+    """Return True iff *evidence_text* supports *value*.
 
-    "Stringified form" includes:
-    1. The bare numeric form ("35", "35.0").
-    2. The field's expected unit suffix appended ("35 dBi" for gain_dbi).
-    3. Cross-unit converted forms with the appropriate other-unit text
-       ("10 GHz" for value 10000 in nominal_rf_mhz; "1.5 tonnes" for
-       value 1500 in total_mass_kg).
-
-    Cross-unit conversion is governed by _UNIT_CONVERSIONS_BY_SUFFIX and
-    only emits values consistent with the canonical field. Same-magnitude-
-    different-unit matches like "3000 GHz" for value 3000 in field
-    nominal_rf_mhz are NEVER generated (would be physically wrong:
-    3000 GHz != 3000 MHz).
-
-    Logarithmic conversions (dBW <-> dBm, dBi <-> dBd) and Mach <-> m/s
-    remain out of scope — see _UNIT_CONVERSIONS_BY_SUFFIX docstring.
-
-    Whitespace is collapsed and case is folded before comparison.
-    None / empty-string values are vacuously supported — the caller's
-    null-check happens upstream of this predicate.
+    Numbers must appear whole and with the field's unit, after unit conversion
+    (``app.services.number_support``). Strings must appear verbatim, ignoring
+    case and whitespace. None / empty strings are vacuously supported — the
+    caller's null-check happens upstream of this predicate.
     """
     if value is None:
         return True
     if isinstance(value, str) and not value.strip():
         return True
+    if isinstance(value, (int, float)):
+        # Imported here: tests load this module with the service package as
+        # ``app``, which has no ``services``; the image copies the file in.
+        from app.services.number_support import supports
+
+        return supports(value, field_name, evidence_text or "")
     candidates = value_match_candidates(value, field_name)
     if not candidates:
         return False

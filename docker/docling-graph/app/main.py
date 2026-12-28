@@ -180,7 +180,8 @@ from app.config_builder import build_pipeline_config, DoclingGraphSettings
 from app.evidence_gate import (
     apply_bundle_postprocessing as _apply_bundle_postprocessing,
     collect_entity_identity_examples as _collect_entity_identity_examples,
-    collect_batch_evidence_text as _collect_batch_evidence_text,
+    collect_batch_evidence_lines as _collect_batch_evidence_lines,
+    normalize_evidence_text as _normalize_evidence_text,
     filter_pass_output_by_batch_text as _filter_pass_output_by_batch_text,
     filter_provenance_rows_by_allowed_identities as _filter_provenance_rows_by_allowed_identities,
     summarize_pass_output as _summarize_pass_output,
@@ -1820,7 +1821,8 @@ async def extract_pass(request: Request, body: ExtractPassRequest):
             body.document_id, body.bundle_key, body.pass_name,
         )
 
-        evidence_text = _collect_batch_evidence_text(body.docling_document_json)
+        evidence_lines = _collect_batch_evidence_lines(body.docling_document_json)
+        evidence_text = _normalize_evidence_text(evidence_lines)
         filtered_pass_output, service_filter_stats, allowed_identities = _filter_pass_output_by_batch_text(
             pass_output,
             template_cls,
@@ -1859,7 +1861,7 @@ async def extract_pass(request: Request, body: ExtractPassRequest):
                 body.bundle_key,
                 body.pass_name,
                 pass_output,
-                evidence_text,
+                evidence_lines,
                 body.upstream_entities,
                 _ceh,
                 alias_map_by_entity_type=_alias_map_by_entity_type,

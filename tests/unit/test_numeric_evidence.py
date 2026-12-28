@@ -198,10 +198,7 @@ def test_value_is_supported_by_text_cross_unit_power_megawatts():
 def test_value_is_supported_by_text_cross_unit_mass_tonnes():
     """value 1500.0 in total_mass_kg, evidence "1.5 tonnes" → True.
 
-    Missile-flavored cross-unit case. The missile postprocessor's
-    _mechanically_supported_missile_fields() handles "WEIGHT: X LBS"
-    (lbs → kg) case-specifically; this generalizes to tonnes via the
-    new conversion table.
+    Missile-flavored cross-unit case.
     """
     assert value_is_supported_by_text(
         1500.0, "total_mass_kg", "total launch weight 1.5 tonnes",

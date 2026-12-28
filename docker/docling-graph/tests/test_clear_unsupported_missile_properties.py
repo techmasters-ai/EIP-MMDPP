@@ -1,14 +1,10 @@
 """Regression test for _clear_unsupported_missile_properties (spec §4.8 missile pattern).
 
 The function preserves these behaviors:
-1. Mechanical-support extraction ("WEIGHT: X LBS" → total_mass_kg via lb→kg
-   plus synth-table-block "Min Alt: 3000" / "Max Alt: 30000" → km).
-2. Mechanical override for 5 fields: min/max_intercept_km,
-   min/max_altitude_km, total_mass_kg.
-3. Unconditional-null for 2 fields (max_launch_angle_deg, missile_photo).
-   2026-05-16: min_altitude_km removed from the unconditional-null set;
-   it now goes through the mechanical-support + evidence-verify path so
-   `Min Alt: 3000` in a synth table block can fill it (1000 m → 1.0 km).
+1. Mechanical extraction from the entity's own synth-table block
+   ("Min Alt: 3000" / "Max Alt: 30000" → km).
+2. That extraction overrides the LLM value; text outside the block never does.
+3. Every other numeric value must be supported by the evidence text.
 
 The CHANGED behavior: the strict_null_fields tuple loop is replaced with
 value_is_supported_by_text verification — values that appear in evidence
@@ -55,16 +51,12 @@ def test_unsupported_numeric_is_nulled():
     assert item["body_length_m"] is None
 
 
-def test_mechanical_override_path():
-    """LLM emits total_mass_kg=9999, evidence has "WEIGHT: 2300 LBS" → mechanical override wins."""
+def test_weight_that_names_no_system_does_not_override():
+    """A bare "WEIGHT: 2300 LBS" may be another item's: the LLM value is only
+    verified, never replaced."""
     item = {"system_name": "5V55K", "total_mass_kg": 9999.0}
-    evidence = "WEIGHT: 2300 LBS"
-    cleared = _clear(item, evidence)
-    # Mechanical conversion: 2300 / 2.205 ≈ 1043.1
-    assert item["total_mass_kg"] is not None
-    assert 1040 <= item["total_mass_kg"] <= 1046, (
-        f"expected ~1043.1 from mechanical conversion; got {item['total_mass_kg']}"
-    )
+    _clear(item, "WEIGHT: 2300 LBS")
+    assert item["total_mass_kg"] is None
 
 
 def test_mechanical_override_absent_supported():
@@ -86,14 +78,7 @@ def test_mechanical_override_absent_unsupported():
 
 
 def test_cross_unit_tonnes_to_kg():
-    """Cross-unit conversion (Option A from cross-unit-conversion-followup-todo.md).
-
-    The missile postprocessor's mechanical-override path for total_mass_kg
-    falls through to value_is_supported_by_text when no "WEIGHT: X LBS"
-    match exists. After Option A, "1.5 tonnes" in source text is now a
-    valid alternate for total_mass_kg=1500 — the cross-unit candidate
-    "1.5 tonnes" appears in candidate list.
-    """
+    """"1.5 tonnes" in the source supports total_mass_kg=1500."""
     item = {"system_name": "5V55K", "total_mass_kg": 1500.0}
     evidence = "5V55K total launch weight 1.5 tonnes"
     cleared = _clear(item, evidence)
@@ -126,9 +111,7 @@ def test_text_field_preserved_by_exact_branch():
 
 
 def test_max_launch_angle_deg_preserved_when_evidence_supports():
-    """Step 5 (2026-05-19): max_launch_angle_deg evidence parser now reads
-    anchored angle phrases. The Session 1 unconditional-null contract was
-    superseded — explicit launch-angle phrases preserve the value."""
+    """An angle the source states is preserved."""
     item = {"system_name": "5V55K", "max_launch_angle_deg": 85.0}
     evidence = "5V55K maximum launch angle: 85 degrees."
     cleared = _clear(item, evidence)

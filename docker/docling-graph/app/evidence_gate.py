@@ -141,7 +141,11 @@ def normalize_evidence_text(value: str) -> str:
     ).strip()
 
 
-def collect_batch_evidence_text(docling_document_json: dict[str, Any]) -> str:
+def collect_batch_evidence_lines(docling_document_json: dict[str, Any]) -> str:
+    """The batch text, normalized line by line.
+
+    Numbers need the line breaks: "sample 4" over "250 kg" is not 4,250 kg.
+    """
     parts: list[str] = []
 
     def visit(node: Any) -> None:
@@ -156,7 +160,13 @@ def collect_batch_evidence_text(docling_document_json: dict[str, Any]) -> str:
                 visit(item)
 
     visit(docling_document_json)
-    return normalize_evidence_text("\n".join(parts))
+    lines = (normalize_evidence_text(line) for part in parts for line in part.splitlines())
+    return "\n".join(line for line in lines if line)
+
+
+def collect_batch_evidence_text(docling_document_json: dict[str, Any]) -> str:
+    """The batch text on one line, for matching names and phrases."""
+    return normalize_evidence_text(collect_batch_evidence_lines(docling_document_json))
 
 
 def _find_model_class(annotation: Any) -> type[BaseModel] | None:
@@ -412,27 +422,36 @@ def apply_bundle_postprocessing(
     if bundle_key not in _AIR_DEFENSE_BUNDLE_KEYS or not isinstance(pass_output, dict):
         return pass_output, {}
 
-    if pass_name in RADAR_PASS_NAMES:
-        return _postprocess_air_defense_radars(pass_output, evidence_text)
-    if pass_name in MISSILE_PASS_NAMES:
-        # Step 6: designation alias expansion and the predecessor-
-        # slash-artifact filter apply ONLY to the identity pass.
-        # Numeric passes (missile_kinematics, missile_propulsion, etc.)
-        # must not have their merge identity altered by alias
-        # enrichment or have partial rows dropped — both would change
-        # which round entity their numeric values merge onto.
-        is_identity_pass = pass_name == "missile_identity"
-        return _postprocess_air_defense_missiles(
-            pass_output, evidence_text,
-            normalized_tables=normalized_tables if is_identity_pass else None,
-            is_identity_pass=is_identity_pass,
-        )
-    if pass_name == "system_links":
-        return _postprocess_air_defense_system_links(
-            pass_output, evidence_text, upstream_entities, cross_entity_hints,
-            alias_map_by_entity_type=alias_map_by_entity_type,
-        )
-    return pass_output, {}
+    from app.services.number_support import clear_cache
+
+    # *evidence_text* may keep its line breaks: numbers are checked against them,
+    # names and phrases against the text on one line.
+    numeric_text, evidence_text = evidence_text, normalize_evidence_text(evidence_text)
+    try:
+        if pass_name in RADAR_PASS_NAMES:
+            return _postprocess_air_defense_radars(pass_output, evidence_text, numeric_text)
+        if pass_name in MISSILE_PASS_NAMES:
+            # Step 6: designation alias expansion and the predecessor-
+            # slash-artifact filter apply ONLY to the identity pass.
+            # Numeric passes (missile_kinematics, missile_propulsion, etc.)
+            # must not have their merge identity altered by alias
+            # enrichment or have partial rows dropped — both would change
+            # which round entity their numeric values merge onto.
+            is_identity_pass = pass_name == "missile_identity"
+            return _postprocess_air_defense_missiles(
+                pass_output, evidence_text,
+                numeric_text=numeric_text,
+                normalized_tables=normalized_tables if is_identity_pass else None,
+                is_identity_pass=is_identity_pass,
+            )
+        if pass_name == "system_links":
+            return _postprocess_air_defense_system_links(
+                pass_output, evidence_text, upstream_entities, cross_entity_hints,
+                alias_map_by_entity_type=alias_map_by_entity_type,
+            )
+        return pass_output, {}
+    finally:
+        clear_cache()  # it caches the whole batch text
 
 
 def _status_is_explicit_for_entity(status_value: Any, identity_value: Any, evidence_text: str) -> bool:
@@ -617,69 +636,6 @@ def _is_non_radar_context(system_name: str, evidence_text: str) -> bool:
     return saw_non_radar
 
 
-# Step 4: spec fact overlay bridge — applies parsed prose spec facts to
-# the `supported` dict in `_mechanically_supported_missile_fields`.
-# Only fills fields that don't already have a value from the synth-block
-# or museum-display channels (those are entity-scoped / higher priority).
-# Generic — operates purely on canonical labels.
-_SPEC_OVERLAY_FIELD_MAP: dict[str, str] = {
-    "max_range":     "max_intercept_km",
-    "min_range":     "min_intercept_km",
-    "max_altitude":  "max_altitude_km",
-    "min_altitude":  "min_altitude_km",
-    "launch_angle":  "max_launch_angle_deg",
-    "weight":        "total_mass_kg",
-}
-
-
-def _apply_spec_overlay_to_supported(supported: dict[str, float], evidence_text: str) -> None:
-    """Parse prose spec facts from `evidence_text` and fill `supported`
-    fields that don't already have a value. Bridges
-    `app.services.spec_overlay` into the missile evidence path. Soft
-    import — if spec_overlay isn't available (older container image),
-    the function is a no-op."""
-    try:
-        from app.services.spec_overlay import parse_spec_facts_from_evidence_text
-    except Exception:
-        return
-    if not evidence_text:
-        return
-    facts = parse_spec_facts_from_evidence_text(evidence_text)
-    for fact in facts:
-        target_field = _SPEC_OVERLAY_FIELD_MAP.get(fact.label_canonical)
-        if not target_field or target_field in supported:
-            continue
-        # Prefer the metric-converted value matching the field's unit class
-        if target_field.endswith("_km") and fact.value_metric_km is not None:
-            supported[target_field] = round(fact.value_metric_km, 3)
-        elif target_field.endswith("_kg") and fact.value_metric_kg is not None:
-            supported[target_field] = round(fact.value_metric_kg, 3)
-        elif target_field == "max_launch_angle_deg":
-            try:
-                supported[target_field] = float(fact.value_raw)
-            except (ValueError, TypeError):
-                pass
-
-
-# Step 5: missile launch-angle patterns. Anchored on explicit launch/
-# elevation context. Generic — no equipment names anywhere.
-# Label form: "MAX LAUNCH ANGLE: 60°" / "LAUNCH ANGLE: 60 DEGREES"
-_LAUNCH_ANGLE_LABEL_RE = re.compile(
-    r"\b(?:MAX\s+)?LAUNCH\s+ANGLE\s*:?\s*(\d+(?:\.\d+)?)\s*(?:DEGREES?|°)",
-    re.IGNORECASE,
-)
-# Elevation form: "LAUNCH ELEVATION 45°" / "LAUNCH ELEVATION: 45 DEGREES"
-_LAUNCH_ELEVATION_RE = re.compile(
-    r"\bLAUNCH\s+ELEVATION\s*:?\s*(\d+(?:\.\d+)?)\s*(?:DEGREES?|°)",
-    re.IGNORECASE,
-)
-# Prose form: "launched (the) (missile) at 60 degrees"
-_LAUNCHED_AT_RE = re.compile(
-    r"\bLAUNCHED?\s+(?:THE\s+)?(?:MISSILE\s+)?AT\s+(\d+(?:\.\d+)?)\s*DEGREES?",
-    re.IGNORECASE,
-)
-
-
 def _infer_radar_emitter_function(system_name: Any, evidence_text: str) -> str | None:
     """Infer `emitter_function` from prose context.
 
@@ -817,7 +773,10 @@ RADAR_PASS_NAMES: tuple[str, ...] = (
 
 
 def _clear_unsupported_radar_properties(
-    item: dict[str, Any], evidence_text: str,
+    item: dict[str,
+    Any],
+    evidence_text: str,
+    numeric_text: str | None = None,
 ) -> list[str]:
     """Null radar properties whose values aren't supported by batch text.
 
@@ -835,9 +794,16 @@ def _clear_unsupported_radar_properties(
     )
     for field_name in exact_text_fields:
         value = item.get(field_name)
-        if value is not None and not _value_is_quoted_in_text(value, evidence_text):
-            item[field_name] = None
-            cleared.append(field_name)
+        if value is None or _value_is_quoted_in_text(value, evidence_text):
+            continue
+        if field_name == "scan_type" and isinstance(value, str):
+            # Imported here for the reason given in _numeric_evidence.
+            from app.services.enum_support import scan_type_is_described
+
+            if scan_type_is_described(value, evidence_text):
+                continue
+        item[field_name] = None
+        cleared.append(field_name)
 
     # Numeric (and the bool / coverage-limits) fields are preserved when
     # value_is_supported_by_text accepts them; nulled otherwise. The
@@ -847,7 +813,7 @@ def _clear_unsupported_radar_properties(
         value = item.get(field_name)
         if value is None:
             continue
-        if not value_is_supported_by_text(value, field_name, evidence_text):
+        if not value_is_supported_by_text(value, field_name, numeric_text or evidence_text):
             item[field_name] = None
             cleared.append(field_name)
 
@@ -951,6 +917,7 @@ def _apply_display_name_canonicalization(
 def _postprocess_air_defense_radars(
     pass_output: dict[str, Any],
     evidence_text: str,
+    numeric_text: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     updated = dict(pass_output)
     radar_rows = updated.get("radar_systems")
@@ -984,12 +951,15 @@ def _postprocess_air_defense_radars(
                 "reason": "auxiliary_equipment_context_in_evidence",
             })
             continue
-        inferred_emitter = _infer_radar_emitter_function(system_name, evidence_text)
-        if inferred_emitter is not None:
-            if item.get("emitter_function") != inferred_emitter:
-                stats["emitter_function_overrides"][str(system_name or "")] = inferred_emitter
-            item["emitter_function"] = inferred_emitter
-        elif item.get("emitter_function") is not None and not _value_is_quoted_in_text(item.get("emitter_function"), evidence_text):
+        # The inferred role fills an empty value or confirms the model's. It
+        # never replaces one: a disagreement leaves the field empty.
+        emitter = item.get("emitter_function")
+        inferred = _infer_radar_emitter_function(system_name, evidence_text)
+        if emitter is None:
+            if inferred is not None:
+                stats["emitter_function_overrides"][str(system_name or "")] = inferred
+                item["emitter_function"] = inferred
+        elif emitter != inferred and not _value_is_quoted_in_text(emitter, evidence_text):
             item["emitter_function"] = None
 
         if item.get("system_status") and not _status_is_explicit_for_entity(
@@ -1004,7 +974,7 @@ def _postprocess_air_defense_radars(
         if explicit_nomenclature is not None:
             item["nomenclature"] = explicit_nomenclature
 
-        cleared_fields = _clear_unsupported_radar_properties(item, evidence_text)
+        cleared_fields = _clear_unsupported_radar_properties(item, evidence_text, numeric_text)
         if cleared_fields:
             stats["unsupported_properties_cleared"][str(system_name or "")] = sorted(set(cleared_fields))
         # Item 5: canonicalize identity-style display names AFTER all
@@ -1030,25 +1000,6 @@ def _postprocess_air_defense_radars(
     if not stats["non_radar_dropped"]:
         stats.pop("non_radar_dropped")
     return updated, stats
-
-
-def _extract_museum_display_range_notes(evidence_text: str) -> dict[str, float]:
-    out: dict[str, float] = {}
-    if not evidence_text:
-        return out
-    range_match = re.search(
-        r"RANGE:\s*MINIMUM\s+(?P<min>\d+(?:\.\d+)?)\s+MILES;\s*"
-        r"MAXIMUM EFFECTIVE RANGE(?: ABOUT)?\s+(?P<max>\d+(?:\.\d+)?)\s+MILES"
-        r"(?:;\s*MAXIMUM SLANT RANGE\s+(?P<slant>\d+(?:\.\d+)?)\s+MILES)?",
-        evidence_text,
-    )
-    if range_match:
-        out["min_intercept_km"] = round(float(range_match.group("min")) * 1.60934, 1)
-        out["max_intercept_km"] = round(float(range_match.group("max")) * 1.60934, 1)
-    ceiling_match = re.search(r"CEILING:\s*UP TO\s+(?P<ceiling>[\d,]+)\s*FT", evidence_text)
-    if ceiling_match:
-        out["max_altitude_km"] = round(float(ceiling_match.group("ceiling").replace(",", "")) * 0.0003048, 1)
-    return out
 
 
 def _value_is_quoted_in_text(value: Any, evidence_text: str) -> bool:
@@ -1178,55 +1129,24 @@ def _evidence_has_si_unit_hint(evidence_text: str, block: str) -> bool:
 def _mechanically_supported_missile_fields(
     evidence_text: str,
     *,
-    system_name: str | None = None,
+    system_name: str | None,
     aliases: list[str] | None = None,
 ) -> dict[str, float]:
-    """Extract mechanically-supported missile numeric values from evidence.
+    """Numeric values from this entity's own synth-table block (`Min Alt: 1000`,
+    `Max Range: 45000`, etc.).
 
-    Two channels:
-    1. Museum-display range note (entity-agnostic — fine to apply globally).
-    2. Synth-table block per-entity numerics (`Min Alt: 1000`, `Max Range:
-       45000`, etc.) — ENTITY-SCOPED via `_extract_synth_block_for_entity`
-       when `system_name` is provided. Without `system_name`, the synth-
-       block channel is skipped to prevent cross-contamination (the first
-       `Min Alt` in the doc would otherwise apply to every missile).
+    Only the block scoped to ``system_name`` is read: a value found elsewhere in
+    the batch may belong to another system or to a component.
 
-    Unit handling per the synth-block channel:
+    Unit handling:
     - Explicit `KM` suffix → value used as-is.
     - Explicit `M` suffix → value / 1000.
     - Bare numeric AND the block contains the SI UNIT_HINT preamble → value
       / 1000 (SI-base metres assumption).
     - Bare numeric AND no UNIT_HINT → skipped (no inference from arbitrary prose).
     """
-    supported = _extract_museum_display_range_notes(evidence_text)
+    supported: dict[str, float] = {}
 
-    # Existing WEIGHT pattern — kept entity-agnostic for backward compat.
-    weight_match = re.search(r"WEIGHT:\s*(?P<weight>[\d,]+(?:\.\d+)?)\s*LBS?\.?\b", evidence_text)
-    if weight_match:
-        supported["total_mass_kg"] = round(float(weight_match.group("weight").replace(",", "")) / 2.205, 1)
-
-    # Step 5: launch-angle evidence patterns — entity-agnostic, anchored to
-    # explicit launch/elevation context so unrelated "N degrees" phrases
-    # (e.g. "rotated 360 degrees" referring to launcher azimuth) do not
-    # false-trigger. Generic — no equipment names. First match wins.
-    angle_match = (
-        _LAUNCH_ANGLE_LABEL_RE.search(evidence_text)
-        or _LAUNCH_ELEVATION_RE.search(evidence_text)
-        or _LAUNCHED_AT_RE.search(evidence_text)
-    )
-    if angle_match:
-        try:
-            supported["max_launch_angle_deg"] = float(angle_match.group(1))
-        except (ValueError, IndexError):
-            pass
-
-    # Step 4: spec fact overlay — parse labeled prose key-value blocks
-    # from evidence_text (single-line, bullet-pair, paired max/min forms).
-    # Generic, no equipment names; only fills fields the synth-block
-    # channel didn't already populate.
-    _apply_spec_overlay_to_supported(supported, evidence_text)
-
-    # Synth-table block channel — entity-scoped only.
     block = _extract_synth_block_for_entity(
         evidence_text, system_name=system_name, aliases=aliases,
     )
@@ -1249,8 +1169,6 @@ def _mechanically_supported_missile_fields(
         (r"MAX\s+RANGE",          "max_intercept_km"),
     )
     for label_re, field in _NUMERIC_FROM_SYNTH:
-        if field in supported:
-            continue  # museum-display notes take precedence
         m = re.search(_LINE.format(label=label_re), block, re.IGNORECASE)
         if not m:
             continue
@@ -1293,23 +1211,18 @@ MISSILE_PASS_NAMES: tuple[str, ...] = (
 )
 
 
-def _clear_unsupported_missile_properties(item: dict[str, Any], evidence_text: str) -> list[str]:
-    """Spec §4.8 pattern adapted for missile (mechanical-support path preserved).
+def _clear_unsupported_missile_properties(
+    item: dict[str,
+    Any],
+    evidence_text: str,
+    numeric_text: str | None = None,
+) -> list[str]:
+    """Null missile properties the batch text doesn't support (spec §4.8).
 
-    Refactor scope (Session 1):
-    - PRESERVE: _mechanically_supported_missile_fields() pattern extraction
-      and the override path for min_intercept_km / max_intercept_km /
-      max_altitude_km / total_mass_kg (existing behavior).
-    - PRESERVE: unconditional-null branch for min_altitude_km /
-      max_launch_angle_deg / missile_photo (Session 1 keeps existing
-      behavior; relaxing these is Session 2).
-    - PRESERVE: exact-text branch for string fields and the
-      _enum_is_explicit branches for guidance_type / seeker_type.
-    - REPLACE: the strict_null_fields tuple loop. The previous code
-      unconditionally nulled these. New code preserves values whose
-      stringified form appears in evidence_text via
-      value_is_supported_by_text — same predicate the auto-evidence
-      resolver uses.
+    Range and altitude values from the system's own synth-table block replace
+    the model's. Otherwise numbers must pass value_is_supported_by_text, string
+    fields must be quoted, and guidance_type / seeker_type need an explicit
+    phrase.
     """
     cleared: list[str] = []
     # 2026-05-16: pass system_name so the synth-block channel scopes per-
@@ -1372,19 +1285,12 @@ def _clear_unsupported_missile_properties(item: dict[str, Any], evidence_text: s
         value = item.get(field_name)
         if value is None:
             continue
-        if not value_is_supported_by_text(value, field_name, evidence_text):
+        if not value_is_supported_by_text(value, field_name, numeric_text or evidence_text):
             item[field_name] = None
             cleared.append(field_name)
 
-    # Mechanical-support override for kinematic numerics. Mechanical
-    # conversion takes priority over the LLM's value when available;
-    # otherwise fall back to the same evidence-verification predicate.
-    # 2026-05-16: min_altitude_km added (was previously hard-cleared by the
-    # below "unconditional-null" branch — see run history at
-    # docs/sa2_extraction_runs.md for the regression that exposed this).
-    # 2026-05-19 (Step 5): max_launch_angle_deg added — evidence parser
-    # now reads anchored angle phrases (LAUNCH ANGLE / LAUNCHED AT N
-    # DEGREES / LAUNCH ELEVATION). Unconditional null branch removed.
+    # A value from this system's own table block (range and altitude are all it
+    # yields) replaces the model's. Without one, the model's must be supported.
     for field_name in (
         "min_intercept_km",
         "max_intercept_km",
@@ -1397,7 +1303,7 @@ def _clear_unsupported_missile_properties(item: dict[str, Any], evidence_text: s
             item[field_name] = supported_numeric[field_name]
         elif item.get(field_name) is not None:
             value = item[field_name]
-            if not value_is_supported_by_text(value, field_name, evidence_text):
+            if not value_is_supported_by_text(value, field_name, numeric_text or evidence_text):
                 item[field_name] = None
                 cleared.append(field_name)
 
@@ -1536,29 +1442,25 @@ def _postprocess_air_defense_missiles(
     evidence_text: str,
     normalized_tables: list[Any] | None = None,
     is_identity_pass: bool = False,
+    numeric_text: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     updated = dict(pass_output)
     missile_rows = updated.get("missile_systems")
     if not isinstance(missile_rows, list):
         return updated, {}
 
-    parsed_notes = _mechanically_supported_missile_fields(evidence_text)
     stats: dict[str, Any] = {
         "status_cleared": [],
-        "range_overrides": {},
         "unsupported_properties_cleared": {},
         "display_name_canonicalized": [],
     }
     cleaned_rows: list[Any] = []
-
-    apply_note_overrides = "TECHNICAL NOTES:" in evidence_text and len(missile_rows) == 1
 
     for row in missile_rows:
         if not isinstance(row, dict):
             cleaned_rows.append(row)
             continue
         item = dict(row)
-        original_item = dict(item)
         system_name = item.get("system_name")
 
         # Step 6 follow-up: drop predecessor-context slash-group artifacts
@@ -1591,15 +1493,10 @@ def _postprocess_air_defense_missiles(
             stats["status_cleared"].append(str(system_name or ""))
             item["system_status"] = None
 
-        cleared_fields = _clear_unsupported_missile_properties(item, evidence_text)
+        cleared_fields = _clear_unsupported_missile_properties(item, evidence_text, numeric_text)
         if cleared_fields:
             stats["unsupported_properties_cleared"][str(system_name or "")] = sorted(set(cleared_fields))
 
-        if apply_note_overrides and parsed_notes:
-            for field_name, corrected_value in parsed_notes.items():
-                if original_item.get(field_name) != corrected_value:
-                    stats["range_overrides"][field_name] = corrected_value
-                item[field_name] = corrected_value
         # Item 5: canonicalize identity-style display names AFTER all
         # evidence-text quoting checks (same ordering rationale as radar).
         stats["display_name_canonicalized"].extend(
@@ -1621,8 +1518,6 @@ def _postprocess_air_defense_missiles(
     updated["missile_systems"] = cleaned_rows
     if not stats["status_cleared"]:
         stats.pop("status_cleared")
-    if not stats["range_overrides"]:
-        stats.pop("range_overrides")
     if not stats["unsupported_properties_cleared"]:
         stats.pop("unsupported_properties_cleared")
     if not stats["display_name_canonicalized"]:

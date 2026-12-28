@@ -221,23 +221,22 @@ def test_apply_bundle_postprocessing_rewrites_air_defense_fields_from_evidence()
         evidence_text,
     )
 
-    assert radar_output["radar_systems"][0]["emitter_function"] == "FIRE_CONTROL"
+    # The model's TRACKING disagrees with the inferred role: left empty.
+    assert radar_output["radar_systems"][0]["emitter_function"] is None
     assert radar_output["radar_systems"][1]["emitter_function"] == "SEARCH"
     assert radar_output["radar_systems"][0]["system_status"] is None
     assert radar_output["radar_systems"][1]["system_status"] is None
-    assert radar_stats["emitter_function_overrides"] == {"Fan Song": "FIRE_CONTROL", "Spoon Rest": "SEARCH"}
+    assert radar_stats["emitter_function_overrides"] == {"Spoon Rest": "SEARCH"}
     assert radar_stats["status_cleared"] == ["Fan Song", "Spoon Rest"]
 
     missile = missile_output["missile_systems"][0]
-    assert missile["min_intercept_km"] == 8.0
-    assert missile["max_intercept_km"] == 30.6
-    assert missile["max_altitude_km"] == 18.3
+    # 5 km and 19 km are not the note's 5 and 19 miles, and the note names no
+    # missile: cleared, not replaced.
+    assert missile["min_intercept_km"] is None
+    assert missile["max_intercept_km"] is None
+    assert "max_altitude_km" not in missile
     assert missile["system_status"] is None
-    assert missile_stats["range_overrides"] == {
-        "min_intercept_km": 8.0,
-        "max_intercept_km": 30.6,
-        "max_altitude_km": 18.3,
-    }
+    assert "range_overrides" not in missile_stats
     assert missile_stats["status_cleared"] == ["SA-2"]
 
 
@@ -388,7 +387,8 @@ def test_missile_postprocess_clears_recurring_sa2_hallucinated_properties():
     assert missile["guidance_type"] is None
     assert missile["body_length_m"] is None
     assert missile["body_diameter_m"] is None
-    assert missile["total_mass_kg"] == 2199.5
+    # 2320 kg is not the 4,850 lbs in the note: cleared, not replaced.
+    assert missile["total_mass_kg"] is None
     assert missile["average_speed_mps"] is None
     assert missile["max_speed_mps"] is None
     assert missile["confidence"] is None
@@ -400,14 +400,10 @@ def test_missile_postprocess_clears_recurring_sa2_hallucinated_properties():
             "confidence",
             "guidance_type",
             "max_speed_mps",
+            "total_mass_kg",
         ]
     }
-    assert missile_stats["range_overrides"] == {
-        "min_intercept_km": 8.0,
-        "max_intercept_km": 30.6,
-        "max_altitude_km": 18.3,
-        "total_mass_kg": 2199.5,
-    }
+    assert "range_overrides" not in missile_stats
 
 
 def test_apply_bundle_postprocessing_derives_sa2_system_links_from_evidence(monkeypatch):

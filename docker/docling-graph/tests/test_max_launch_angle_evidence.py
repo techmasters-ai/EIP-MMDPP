@@ -1,10 +1,6 @@
-"""Tests for Step 5 partial: max_launch_angle_deg evidence support
-+ removal of the unconditional hard-clear.
+"""max_launch_angle_deg: kept only when the text supports the model's value.
 
-Source statements that must populate `max_launch_angle_deg`:
-- "launched the missile at 60 degrees" → 60
-- "Max launch angle: 60°"              → 60
-- "Launch angle: 75 degrees"           → 75
+Angle phrases are never copied onto a missile from batch text.
 """
 import importlib.util
 import sys
@@ -29,63 +25,13 @@ _SPEC.loader.exec_module(_EVIDENCE_GATE)
 
 # ===== Evidence parsing =====
 
-def test_launched_at_n_degrees_prose():
-    """Dvina pattern: 'launched the missile at 60 degrees' → 60."""
+def test_angle_in_prose_is_not_filled_into_every_missile():
     evidence = _EVIDENCE_GATE.normalize_evidence_text(
-        "The S-75's launcher rotated 360 degrees and usually launched the missile at 60 degrees."
+        "Max launch angle: 75 degrees. Usually launched the missile at 60 degrees."
     )
-    fields = _EVIDENCE_GATE._mechanically_supported_missile_fields(
+    assert _EVIDENCE_GATE._mechanically_supported_missile_fields(
         evidence, system_name="S-75",
-    )
-    assert fields.get("max_launch_angle_deg") == 60.0
-
-
-def test_max_launch_angle_label_phrase():
-    """'Max launch angle: 75°' or 'Max launch angle: 75 degrees' → 75."""
-    evidence = _EVIDENCE_GATE.normalize_evidence_text(
-        "S-75 specifications: Max launch angle: 75 degrees"
-    )
-    fields = _EVIDENCE_GATE._mechanically_supported_missile_fields(
-        evidence, system_name="S-75",
-    )
-    assert fields.get("max_launch_angle_deg") == 75.0
-
-
-def test_launch_angle_degree_symbol():
-    """'45°' (Unicode degree sign) → 45."""
-    evidence = _EVIDENCE_GATE.normalize_evidence_text(
-        "S-75 launch elevation 45° from horizontal"
-    )
-    fields = _EVIDENCE_GATE._mechanically_supported_missile_fields(
-        evidence, system_name="S-75",
-    )
-    assert fields.get("max_launch_angle_deg") == 45.0
-
-
-def test_no_angle_in_evidence_returns_nothing():
-    """No angle in evidence → field is NOT in the returned dict."""
-    evidence = _EVIDENCE_GATE.normalize_evidence_text(
-        "The S-75 is a surface-to-air missile."
-    )
-    fields = _EVIDENCE_GATE._mechanically_supported_missile_fields(
-        evidence, system_name="S-75",
-    )
-    assert "max_launch_angle_deg" not in fields
-
-
-def test_rotation_360_does_not_set_launch_angle():
-    """Source phrase 'rotated 360 degrees' refers to launcher azimuth,
-    NOT launch angle. Must not populate max_launch_angle_deg.
-    (Prefer matching 'launch'-anchored or 'launched'-anchored phrasing.)"""
-    evidence = _EVIDENCE_GATE.normalize_evidence_text(
-        "The launcher could be transported on four wheels and rotated 360 degrees."
-    )
-    fields = _EVIDENCE_GATE._mechanically_supported_missile_fields(
-        evidence, system_name="S-75",
-    )
-    # If 360 leaked through, that would be wrong — 360-degree rotation
-    # is the azimuth coverage, not the missile launch angle.
-    assert fields.get("max_launch_angle_deg") != 360
+    ) == {}
 
 
 # ===== Hard-clear removal =====
@@ -114,14 +60,10 @@ def test_clear_unsupported_missile_clears_angle_when_no_evidence():
     assert "max_launch_angle_deg" in cleared
 
 
-def test_mechanical_override_takes_priority():
-    """When the LLM emitted a different value than the evidence supports,
-    the mechanical extraction wins (matches existing behavior for
-    min/max_intercept_km, min/max_altitude_km, etc.)."""
+def test_model_angle_the_text_does_not_hold_is_cleared_not_replaced():
     evidence = _EVIDENCE_GATE.normalize_evidence_text(
         "S-75 specifications: Max launch angle: 75 degrees"
     )
-    item = {"system_name": "S-75", "max_launch_angle_deg": 60.0}  # LLM said 60
+    item = {"system_name": "S-75", "max_launch_angle_deg": 60.0}
     _EVIDENCE_GATE._clear_unsupported_missile_properties(item, evidence)
-    # Mechanical evidence wins → 75
-    assert item.get("max_launch_angle_deg") == 75.0
+    assert item.get("max_launch_angle_deg") is None

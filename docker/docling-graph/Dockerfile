@@ -101,10 +101,11 @@ COPY ontology_bundles /app/ontology_bundles
 # __init__.py from line 91's COPY).
 COPY app/services/__init__.py /app/app/services/__init__.py
 COPY app/services/table_normalization /app/app/services/table_normalization
-# Step 4 (2026-05-19): spec_overlay parses labeled prose key-value blocks
-# into structured facts that evidence_gate consumes for mechanical
-# numeric population. Generic — no equipment names.
-COPY app/services/spec_overlay.py /app/app/services/spec_overlay.py
+# number_support decides whether a text supports a numeric value (whole number,
+# right unit); shared with the worker's passage gate.
+COPY app/services/number_support.py /app/app/services/number_support.py
+# enum_support: the prose that states a scan type, shared the same way.
+COPY app/services/enum_support.py /app/app/services/enum_support.py
 # Step 6 (2026-05-19): designation_alias_overlay attaches Industry /
 # Military / NATO designations from normalized tables onto canonical
 # missile round entities. Operates on the existing NormalizedTable

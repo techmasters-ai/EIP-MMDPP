@@ -1083,12 +1083,12 @@ def _vg_value_in_chunk(num_strs: set[str], units: list[str], text_nfc: str) -> b
     units_nfc = [_vg_nfc(u) for u in units]
     for ns in num_strs:
         for u in units_nfc:
-            if re.search(r"(?<![\d.])" + re.escape(ns) + r"\s*[\(\-–]?\s*" + _vg_unit_token_regex(u), text_nfc):
+            if re.search(r"(?<![\d.])(?<!\d,)" + re.escape(ns) + r"\s*[\(\-–]?\s*" + _vg_unit_token_regex(u), text_nfc):
                 return True
     if _vg_has_unit_token(text_nfc, units_nfc):
         for ns in num_strs:
             if len(re.sub(r"\D", "", ns)) >= 2 and re.search(
-                r"(?<!\d)" + re.escape(ns) + r"(?!\d)(?!\.\d)", text_nfc
+                r"(?<!\d)(?<!\d[,.])" + re.escape(ns) + r"(?!\d)(?![,.]\d)", text_nfc
             ):
                 return True
     return False

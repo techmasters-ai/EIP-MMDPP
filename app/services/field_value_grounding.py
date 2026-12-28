@@ -147,12 +147,12 @@ def value_in_chunk(num_strs: set[str], units: Iterable[str], text_nfc: str) -> s
     units_nfc = [nfc(u) for u in units]
     for ns in num_strs:
         for u in units_nfc:
-            if re.search(r"(?<![\d.])" + re.escape(ns) + r"\s*[\(\-–]?\s*" + unit_token_regex(u), text_nfc):
+            if re.search(r"(?<![\d.])(?<!\d,)" + re.escape(ns) + r"\s*[\(\-–]?\s*" + unit_token_regex(u), text_nfc):
                 return ADJACENT
     if has_unit_token(text_nfc, units_nfc):
         for ns in num_strs:
             # require >=2 digits for the table tier to avoid coincidental single-digit hits
-            if len(re.sub(r"\D", "", ns)) >= 2 and re.search(r"(?<!\d)" + re.escape(ns) + r"(?!\d)(?!\.\d)", text_nfc):
+            if len(re.sub(r"\D", "", ns)) >= 2 and re.search(r"(?<!\d)(?<!\d[,.])" + re.escape(ns) + r"(?!\d)(?![,.]\d)", text_nfc):
                 return SAME_CHUNK
     return None
 

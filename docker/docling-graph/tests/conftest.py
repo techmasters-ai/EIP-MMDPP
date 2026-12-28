@@ -101,3 +101,29 @@ def dg_schemas():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+# The image copies these app/services files into the service's ``app`` package.
+# Here ``app`` may be the service package without ``services``, so register each
+# shared file under the name the service imports it by.
+def _register_shared_modules() -> None:
+    import importlib
+    import importlib.util
+
+    services = _DG_SERVICE_ROOT.parent.parent / "app" / "services"
+    for stem in ("number_support", "enum_support"):
+        name = f"app.services.{stem}"
+        try:  # in the service image the files sit inside ``app`` itself
+            importlib.import_module(name)
+            continue
+        except ModuleNotFoundError:
+            pass
+        spec = importlib.util.spec_from_file_location(name, services / f"{stem}.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+
+
+@pytest.fixture(autouse=True)
+def _shared_modules_available():
+    _register_shared_modules()
