@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Callable, Iterable, Literal
@@ -1111,75 +1112,98 @@ def _resolve_relationship(
 # ---------------------------------------------------------------------------
 
 
-_CANONICALIZE_MIN_TOKEN_LEN = 2  # tokens shorter than this don't count for matching
+def _name_words(text: str) -> tuple[str, ...]:
+    """The words of a name, one-character ones included: SA-2 is ("SA", "2")."""
+    return tuple(re.findall(r"[^\W_]+", text.upper()))
 
 
-def _identity_token_bag(model: Any, max_fields: int = 3) -> set[str]:
-    """Tokenize system_name + nomenclature + name (and similar identity-side
-    fields) into a UPPERCASE token set, dropping single-char tokens.
-    Used for deciding whether two entity instances refer to the same physical
-    entity."""
-    import re
+def _system_words(system_name: str, entity_type: str) -> tuple[str, ...]:
+    """The words that identify the system.
 
-    parts: list[str] = []
-    for fname in ("system_name", "nomenclature", "name"):
-        v = getattr(model, fname, None)
-        if isinstance(v, str) and v:
-            parts.append(v)
-    if not parts:
-        return set()
-    text = " ".join(parts)
-    return {
-        t.upper()
-        for t in re.split(r"[^A-Za-z0-9]+", text)
-        if len(t) >= _CANONICALIZE_MIN_TOKEN_LEN
-    }
-
-
-def _likely_same_entity(a: Any, b: Any) -> bool:
-    """Return True iff `a` and `b` plausibly refer to the same physical entity.
-
-    Decision rule:
-      - Same `system_name` → trivially same.
-      - Otherwise: tokenize a's `system_name` (the bare canonical token), and
-        check whether ALL of those tokens appear in b's combined identity
-        token bag (system_name + nomenclature + name). Symmetric.
-
-    This catches the cross-pass drift case where:
-      • missile_identity emits system_name='MIM-104F' AND nomenclature='MIM-104F
-        Patriot Advanced Capability-3 (PAC-3)' AND name='Patriot'
-      • missile_airframe emits system_name='PAC-3' (no nomenclature/name)
-    The 'PAC-3' system_name's tokens {PAC} are a subset of MIM-104F's combined
-    token bag {MIM, 104F, PATRIOT, ADVANCED, CAPABILITY, PAC} → match.
-
-    It also correctly REJECTS unrelated systems: 'PAC-3' tokens {PAC} are not
-    a subset of 'SM-6' / 'RIM-174 Standard Missile 6 (SM-6) Block IA'.
+    Words of its own type at the end say what it is, not which one: a RADAR_SYSTEM
+    called "Bar Lock Radar" is "Bar Lock".
     """
-    a_name = getattr(a, "system_name", None)
-    b_name = getattr(b, "system_name", None)
-    if not isinstance(a_name, str) or not isinstance(b_name, str):
-        return False
-    if a_name == b_name:
-        return True
+    words = _name_words(system_name)
+    kind = _name_words(entity_type.replace("_", " "))
+    end = len(words)
+    while end and words[end - 1] in kind:
+        end -= 1
+    return words[:end] or words
 
-    import re
-    a_only_tokens = {
-        t.upper()
-        for t in re.split(r"[^A-Za-z0-9]+", a_name)
-        if len(t) >= _CANONICALIZE_MIN_TOKEN_LEN
+
+def _contains_words(words: tuple[str, ...], part: tuple[str, ...]) -> bool:
+    size = len(part)
+    return any(words[i : i + size] == part for i in range(len(words) - size + 1))
+
+
+def _same_series(a: str, b: str) -> bool:
+    """True iff *a* and *b* differ in their numbers only, as SA2 and SA10 do."""
+    return a != b and re.sub(r"\d+", "#", a) == re.sub(r"\d+", "#", b)
+
+
+def _group_same_systems(instances: list[Any], entity_type: str) -> list[list[Any]]:
+    """Group the instances that name one system.
+
+    Two names are one system when they differ only in spacing and punctuation, or
+    when one stands word for word inside the other's name fields: "SA-2" in "SA-2
+    Guideline", "PAC-3" in a nomenclature that ends in "(PAC-3)". A designation
+    matches as a whole, so "SA-2" is in neither "SA-20" nor "SA-2D".
+
+    A name found in several names that are not each other's is a family ("Fan
+    Song" of "Fan Song A" and "Fan Song E"). It stays on its own: joining it to
+    all of them would make its variants one system. Neither does a name that lists
+    several systems ("SA-10/SA-12") join them, and no chain of names ever joins two
+    numbers of one series.
+    """
+    members: dict[str, list[Any]] = {}
+    for inst in instances:
+        words = _system_words(getattr(inst, "system_name", None) or "", entity_type)
+        if words:
+            members.setdefault("".join(words), []).append(inst)
+
+    names = {
+        k: {_system_words(i.system_name, entity_type) for i in group}
+        for k, group in members.items()
     }
-    b_only_tokens = {
-        t.upper()
-        for t in re.split(r"[^A-Za-z0-9]+", b_name)
-        if len(t) >= _CANONICALIZE_MIN_TOKEN_LEN
+    texts = {
+        k: {
+            _name_words(value)
+            for inst in group
+            for value in (getattr(inst, f, None) for f in ("system_name", "nomenclature", "name"))
+            if isinstance(value, str)
+        }
+        for k, group in members.items()
     }
-    if not a_only_tokens or not b_only_tokens:
-        return False
+    holders: dict[str, set[str]] = {k: set() for k in members}
+    for other in members:
+        inside = [
+            k
+            for k in members
+            if k != other
+            and any(_contains_words(text, name) for text in texts[other] for name in names[k])
+        ]
+        if not any(_same_series(a, b) for a in inside for b in inside):
+            for k in inside:
+                holders[k].add(other)
 
-    a_full = _identity_token_bag(a)
-    b_full = _identity_token_bag(b)
+    groups = {k: {k} for k in members}
+    for k in sorted(members):
+        found = sorted(holders[k])
+        if not all(a == b or a in holders[b] or b in holders[a] for a in found for b in found):
+            continue
+        for other in found:
+            joined = groups[k] | groups[other]
+            if not any(_same_series(a, b) for a in joined for b in joined):
+                for member in joined:
+                    groups[member] = joined
 
-    return a_only_tokens.issubset(b_full) or b_only_tokens.issubset(a_full)
+    def find(k: str) -> str:
+        return min(groups[k])
+
+    grouped: dict[str, list[Any]] = {}
+    for k, group in members.items():
+        grouped.setdefault(find(k), []).extend(group)
+    return list(grouped.values())
 
 
 def _pick_canonical_name(names: Iterable[str]) -> str:
@@ -1244,54 +1268,19 @@ def canonicalize_cross_pass_identities(
                     continue
                 all_instances.append(inst)
 
-        if len(all_instances) <= 1:
-            continue
-
-        # Union-Find on similarity links.
-        n = len(all_instances)
-        parent = list(range(n))
-
-        def find(x: int) -> int:
-            while parent[x] != x:
-                parent[x] = parent[parent[x]]
-                x = parent[x]
-            return x
-
-        def union(x: int, y: int) -> None:
-            rx, ry = find(x), find(y)
-            if rx != ry:
-                parent[rx] = ry
-
-        for i in range(n):
-            for j in range(i + 1, n):
-                if _likely_same_entity(all_instances[i], all_instances[j]):
-                    union(i, j)
-
-        # Group by component.
-        from collections import defaultdict
-        components: dict[int, list[int]] = defaultdict(list)
-        for i in range(n):
-            components[find(i)].append(i)
-
-        # For each multi-member component, pick canonical and rewrite.
-        for member_idxs in components.values():
-            if len(member_idxs) <= 1:
-                continue
-            names = [getattr(all_instances[i], "system_name", "") for i in member_idxs]
-            canonical = _pick_canonical_name(names)
-            if not canonical:
-                continue
-            for i in member_idxs:
-                inst = all_instances[i]
-                if getattr(inst, "system_name", None) != canonical:
-                    try:
-                        inst.system_name = canonical
-                        rewrites += 1
-                    except Exception as exc:  # pragma: no cover - defensive
-                        logger.warning(
-                            "canonicalize: failed to mutate system_name on "
-                            "%s instance: %s", entity_type, exc,
-                        )
+        for group in _group_same_systems(all_instances, entity_type):
+            canonical = _pick_canonical_name(inst.system_name for inst in group)
+            for inst in group:
+                if inst.system_name == canonical:
+                    continue
+                try:
+                    inst.system_name = canonical
+                    rewrites += 1
+                except Exception as exc:  # pragma: no cover - defensive
+                    logger.warning(
+                        "canonicalize: failed to mutate system_name on "
+                        "%s instance: %s", entity_type, exc,
+                    )
 
     if rewrites:
         logger.info(

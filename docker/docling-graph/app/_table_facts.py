@@ -1279,7 +1279,7 @@ def extract_table_overlay(doc_json: dict) -> tuple["TableOverlay", dict]:
     clusters = _extract_alias_clusters(
         winner_table, entity_type=winner_entity_type,
     )
-    sub_map: dict[str, str] = {}
+    meanings: dict[str, set[str]] = {}
     canonical_per_col: list[str] = []
     for cluster in clusters:
         canonical = _pick_canonical(cluster, entity_type=winner_entity_type)
@@ -1288,12 +1288,13 @@ def extract_table_overlay(doc_json: dict) -> tuple["TableOverlay", dict]:
             stats["columns_skipped_no_canonical"] += 1
             continue
         for alias in cluster.values():
-            if alias and alias != canonical:
-                sub_map[alias] = canonical
             if alias:
-                # Identity: also map canonical → canonical so
-                # downstream rewrite is idempotent.
-                sub_map.setdefault(alias, canonical)
+                meanings.setdefault(alias, set()).add(canonical)
+        # Also map canonical → canonical so the later rewrite is idempotent.
+        meanings.setdefault(canonical, set()).add(canonical)
+    # A name heading several columns ("S-75" above 13D and 13DM) means none of
+    # them in particular, so it renames nothing.
+    sub_map = {alias: min(found) for alias, found in meanings.items() if len(found) == 1}
 
     alias_map_by_entity_type: dict[str, dict[str, str]] = {}
     if sub_map:

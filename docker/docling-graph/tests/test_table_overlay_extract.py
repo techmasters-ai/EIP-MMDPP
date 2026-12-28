@@ -194,3 +194,43 @@ def test_extract_table_overlay_sa2_shape_yields_alias_map():
     # 13DM column
     assert sub.get("S-75M") == "13DM"
     assert sub.get("SA-2D") == "13DM"
+
+
+def _variants_table(rows):
+    cells = [
+        {
+            "text": text,
+            "start_row_offset_idx": r,
+            "end_row_offset_idx": r + 1,
+            "start_col_offset_idx": c,
+            "end_col_offset_idx": c + 1,
+            "col_span": 1,
+            "row_span": 1,
+            "row_header": c == 0,
+            "column_header": False,
+        }
+        for r, row in enumerate(rows)
+        for c, text in enumerate(row)
+    ]
+    data = {"table_cells": cells, "num_rows": len(rows), "num_cols": len(rows[0])}
+    return {"tables": [{"data": data}]}
+
+
+def test_a_name_shared_by_several_columns_is_no_ones_alias():
+    """S-75 heads the columns of two missiles, so it means neither of them."""
+    tf = _load_table_facts()
+    doc = _variants_table(
+        [
+            ["Industry Designation", "SA-75", "S-75", "S-75", "S-75M"],
+            ["Missile Type", "1D", "13D", "13DM", "20D"],
+            ["Max Range [km]", "29", "34", "43", "44"],
+            ["Min Range [km]", "8", "8", "8", "7"],
+        ]
+    )
+    overlay, stats = tf.extract_table_overlay(doc)
+    assert stats["tables_processed"] == 1
+    aliases = overlay.alias_map_by_entity_type["MISSILE_SYSTEM"]
+    assert "S-75" not in aliases
+    assert aliases["SA-75"] == "1D"
+    assert aliases["S-75M"] == "20D"
+    assert aliases["13DM"] == "13DM"
