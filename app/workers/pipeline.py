@@ -1469,6 +1469,28 @@ def _apply_post_merge_yield_updates(pipeline_run_id, merged, manifest) -> None:
         session.commit()
 
 
+def _document_datetime(stated: object) -> str | None:
+    """*stated* as an ISO timestamp, or None unless it names one day for certain.
+
+    The model writes the date as the document does ("8/30/2018", "1957-present").
+    ArcadeDB refuses anything but a timestamp in this column and fails the whole
+    write. "11-07-2011" may be July or November, so it is not guessed.
+    """
+    from datetime import datetime
+
+    if not isinstance(stated, str):
+        return None
+    days: set[datetime] = set()
+    formats = ["%Y-%m-%d", "%d %B %Y", "%d %b %Y", "%B %d, %Y", "%b %d, %Y"]
+    formats += [f"{a}{sep}{b}{sep}%Y" for sep in "/-." for a, b in (("%d", "%m"), ("%m", "%d"))]
+    for fmt in formats:
+        try:
+            days.add(datetime.strptime(stated.strip(), fmt))
+        except ValueError:
+            continue
+    return days.pop().isoformat() if len(days) == 1 else None
+
+
 def _build_provenance_envelope(
     document_id: str,
     pipeline_run_id: str | None,
@@ -1507,9 +1529,7 @@ def _build_provenance_envelope(
                 upload_dt = doc_row.created_at.isoformat()
             meta = doc_row.document_metadata or {}
             if isinstance(meta, dict):
-                raw_dt = meta.get("date_of_information")
-                if isinstance(raw_dt, str) and raw_dt and raw_dt.lower() != "unknown":
-                    document_dt = raw_dt
+                document_dt = _document_datetime(meta.get("date_of_information"))
 
     return ProvenanceMetadata(
         document_id=str(document_id),
