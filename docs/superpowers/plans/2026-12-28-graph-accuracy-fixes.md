@@ -88,14 +88,14 @@ units added to the matcher; `designation` and `dieqp` count as system names;
 (`app/services/enum_support.py`). Gate-cited rows now carry `document_id`.
 
 Next:
-1. Developer decides how the passage gate should tie a value to a system (see
-   "Replay on stored runs"). Do not set `enforce` before that.
+1. Do not set `enforce` yet: right values are still held (see "Replay on stored
+   runs"). Side-by-side tables, the largest group, belong to Phase 4.
 2. With the developer's go-ahead: rebuild the docling-graph image (new COPY
    lines), run the workers on this code, process real documents in shadow mode.
 
 Replay on stored runs (2026-12-28, read-only, no model calls): the pass outputs of
 the latest run of 17 ingested documents were merged and gated with this code.
-- 183 of 216 values and 4 of 31 relations would be held. Many are wrong, such as
+- At first 183 of 216 values and 4 of 31 relations would be held. Many are wrong, such as
   one 200 kg weight on 50 systems of the S-75 wiki page, but about half of the
   held values outside that page are right.
 - Right values are held because the document names the system once, then states
@@ -107,6 +107,17 @@ the latest run of 17 ingested documents were merged and gated with this code.
   seconds", and an interval stated as its PRF. Now 0. This was measured on whole
   documents; the live check sees one batch at a time.
 - Also fixed: a long chain of numbers made the matcher run exponentially long.
+- Then the gate learned to carry a system from the sentence that opens with it to
+  the ones after it, and to give a passage that names no system to the document's
+  only system of that type (named in at least 25% of the passages; the documents
+  about one system had 31-79%, a demo document with a generic radar 12%). 167 of
+  216 values are now held; the 16 newly kept ones all match their text.
+- Read one by one, about 30 of the 64 values still held outside the wiki page are
+  right: comparison tables, and sentences that name two systems ("Like the 9S19,
+  the 9S32 ..."). The 103 held on the wiki page were not all judged; 50 are the
+  repeated 200 kg.
+- Known limit: a system nobody extracted, whose name has no digits ("Grave
+  Stone"), does not end the previous system's text.
 
 Reviews done: cleanup, both Codex reviews, Opus 5.5 after each round. Codex did not
 see the fixes made after it. Final suites match the base: 112 unit failures (with a
