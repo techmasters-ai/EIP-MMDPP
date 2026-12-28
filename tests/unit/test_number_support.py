@@ -2,6 +2,7 @@
 
 import importlib.util
 import pathlib
+import time
 
 import pytest
 
@@ -212,3 +213,54 @@ def test_a_label_with_its_own_number_does_not_cover_other_lines(value, field_nam
 )
 def test_a_heading_with_a_number_later_on_its_line_still_covers_the_rows(value, field_name, text):
     assert supports(value, field_name, text)
+
+
+@pytest.mark.parametrize("separator", ["-", " - ", "/", " to ", ".."])
+@pytest.mark.parametrize("number", ["1,000", "1 000", "1.5", "1000"])
+def test_a_long_chain_of_numbers_is_scanned_quickly(separator, number):
+    """Uploaded text must not be able to hang the matcher by backtracking."""
+    started = time.perf_counter()
+    assert not supports(7, "max_intercept_km", separator.join([number] * 500))
+    assert time.perf_counter() - started < 1
+
+
+def test_a_chain_of_numbers_still_shares_the_unit_at_its_end():
+    assert supports(10, "max_intercept_km", "10/20/30/40 km")
+    assert supports(1000, "max_altitude_m", "1,000 - 25,000 m")
+
+
+@pytest.mark.parametrize(
+    "value,field_name,text,expected",
+    [
+        # Wordings found in the ingested documents.
+        (28.968, "max_intercept_km", "Maximum/minimum effective range:\n18 miles/5 miles", True),
+        (24.994, "max_altitude_km", "effective altitude:\n82,000 feet/1,500 feet", True),
+        (2163, "total_mass_kg", "Weight, 1 = kg. Weight, 2 = 2163. Weight, 3 = 2283.", True),
+        (10.726, "body_length_m", "Length, 1 = mm. Length, 2 = 10726.", True),
+        (2163, "total_mass_kg", "| Weight | kg | 2163 |", True),
+        (300, "tx_peak_power_kw", r"a peak power $P_t = 300 \text{ kW}$", True),
+        (2450, "nominal_rf_mhz", r"$f = 2.45 \text{ GHz}$ (S-band)", True),
+        (6, "booster_time_sec", "then dropped off after about six seconds", True),
+        # Their counterparts that must not count.
+        (650, "max_intercept_km", "Max speed, 1 = m/s. Max speed, 2 = 650.", False),
+        (45, "max_intercept_km", "a speed of 45 km/h", False),
+        (2, "max_intercept_km", "two systems at 40 km", False),
+        (4, "total_mass_kg", "Weight, 1 = kg. Weight, 2 = 2163.\nCrew, 2 = 4.", False),
+    ],
+)
+def test_wordings_from_real_documents(value, field_name, text, expected):
+    assert supports(value, field_name, text) is expected
+
+
+@pytest.mark.parametrize(
+    "value,field_name,text,expected",
+    [
+        (500, "nominal_pri_usec", "Cited PRF is 2.0 kHz, with a 0.5 μsec pulse width.", True),
+        (2000, "nominal_pri_usec", "a PRF of 500 Hz", True),
+        (400, "nominal_pri_usec", "Cited PRF is 2.0 kHz", False),
+        (500, "nominal_pd_usec", "Cited PRF is 2.0 kHz", False),
+    ],
+)
+def test_a_pulse_interval_may_be_stated_as_its_frequency(value, field_name, text, expected):
+    """The schema tells the model to convert: PRI_usec = 1_000_000 / PRF_Hz."""
+    assert supports(value, field_name, text) is expected

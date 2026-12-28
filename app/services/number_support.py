@@ -163,12 +163,13 @@ for _suffix, _forms in _SPELLINGS.items():
 _UNITS["s"] = _UNITS["sec"]
 _UNITS["us"] = _UNITS["usec"]
 _SI_PREAMBLE = "numeric values in this block are in si base units"
+_HERTZ = {"hz": 1, "khz": 1e3, "кгц": 1e3}
 _SI_BASE = {"km": 0.001, "m": 1.0, "kg": 1.0, "mps": 1.0, "sec": 1.0}
 
 _ALL_UNITS = sorted({u for table in _UNITS.values() for u in table}, key=len, reverse=True)
 _UNIT = (
     "(?:"
-    + "|".join(re.escape(u) + (r"(?![\w/])" if u[-1].isalnum() else "") for u in _ALL_UNITS)
+    + "|".join(re.escape(u) + (r"(?!\w|/[^\W\d_])" if u[-1].isalnum() else "") for u in _ALL_UNITS)
     + ")"
 )
 # Thousands are grouped by a comma or a space; "0,125" is a decimal. A plain space
@@ -179,10 +180,29 @@ _THOUSANDS = (
     r"(?:(?:[,\u00a0\u202f]\d{3})+(?!\d)(?:\.\d+)?"
     r"|(?: \d{3})+(?!\d)(?! \d{3}(?!\d))(?!(?:\.\d+)?-[^\W\d_])(?:\.\d+)?)"
 )
-_NUMBER = rf"(?:{_THOUSANDS}|\d+(?:[.,]\d+)?)"
+# Atomic: "1,000" fits both forms, and trying each one along a chain of numbers
+# would double the work per number.
+_NUMBER = rf"(?>{_THOUSANDS}|\d+(?:[.,]\d+)?)"
 _NUMBER_RE = re.compile(_NUMBER)
-_RANGE_TAIL = rf"(?:\s*(?:-|–|—|to|\.\.+|/)\s*{_NUMBER})*"
-_ADJACENT_RE = re.compile(rf"{_RANGE_TAIL}\s*[\(\[\-–]?\s*(?P<unit>{_UNIT})")
+_RANGE_TAIL = rf"(?:\s*(?:-|–|—|to|\.\.+|/)\s*{_NUMBER}){{0,5}}+"
+_LATEX = r"(?:\\(?:text|mathrm)\s*\{\s*)?"  # 300 \\text{ kW}
+_ADJACENT_RE = re.compile(rf"{_RANGE_TAIL}\s*[\(\[\-–]?\s*{_LATEX}(?P<unit>{_UNIT})")
+# Spelled-out numbers count only right before a unit: "six seconds".
+_WORDS = [
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+]
+_WORD_NUMBER_RE = re.compile(rf"(?<![^\W_])({'|'.join(_WORDS)})[\s\-]+(?P<unit>{_UNIT})")
 _PREFIXED_RE = re.compile(r"(?<![^\W\d_])(mach|m=)\s*$")
 # A unit that labels other numbers: "(km)", "Weight, kg", "кг:". A single
 # letter is too often a word ("с") or part of one ("launcher(s)") to count
@@ -190,7 +210,9 @@ _PREFIXED_RE = re.compile(r"(?<![^\W\d_])(mach|m=)\s*$")
 _LABEL_RE = re.compile(
     rf"(?<![^\W_])[\(\[]\s*(?P<a>{_UNIT})\s*[\)\]]"
     rf"|,\s*(?P<b>{_UNIT})(?=\s*(?:[\)\]:=|,]|\d|$))"
-    rf"|(?<![\w/])(?P<c>{_UNIT})\s*[:=\)\]]",
+    rf"|(?<![\w/])(?P<c>{_UNIT})\s*[:=\)\]]"
+    # a table cell holding only the unit: "Weight, 1 = kg." or "| kg |"
+    rf"|[=|]\s*(?P<d>{_UNIT})(?=\s*(?:\||\.\s|\.?$))",
     re.MULTILINE,
 )
 # Digits that belong to a designation ("S-75", "V750") are not quantities.
@@ -212,7 +234,7 @@ def _parse(token: str) -> float:
 
 def _is_label(match: re.Match[str], text: str) -> bool:
     """False where the match is really a number's own unit, or a stray letter."""
-    if match.group("a"):
+    if match.group("a") or match.group("d"):
         return True
     group = "b" if match.group("b") else "c"
     unit = match.group(group)
@@ -232,17 +254,18 @@ def _scan(text: str) -> tuple[tuple[Number, ...], frozenset[str], bool]:
 
     Each number comes with the unit written against it and the label units of
     its own line. A label with its number straight after it ("Mass (kg): 12")
-    describes that line only; any other label is a heading for the whole text.
+    describes that line only, as does a table cell holding only a unit; any other
+    label is a heading for the whole text.
     """
     folded = text.casefold()
     line_labels: dict[int, set[str]] = {}
     headings: set[str] = set()
     for m in _LABEL_RE.finditer(folded):
         if _is_label(m, folded):
-            group = m.lastgroup or "a"  # exactly one of the three matched
+            group = m.lastgroup or "a"  # exactly one of the four matched
             line = folded.count("\n", 0, m.start(group))
             line_labels.setdefault(line, set()).add(m.group(group))
-            if not _OWN_NUMBER_RE.match(folded, m.end()):
+            if group != "d" and not _OWN_NUMBER_RE.match(folded, m.end()):
                 headings.add(m.group(group))
     numbers: list[Number] = []
     for m in _NUMBER_RE.finditer(folded):
@@ -260,6 +283,8 @@ def _scan(text: str) -> tuple[tuple[Number, ...], frozenset[str], bool]:
             unit = prefix.group(1)
         line = folded.count("\n", 0, m.start())
         numbers.append((value, unit, frozenset(line_labels.get(line, ()))))
+    for m in _WORD_NUMBER_RE.finditer(folded):
+        numbers.append((_WORDS.index(m.group(1)) + 1.0, m.group("unit"), frozenset()))
     return tuple(numbers), frozenset(headings), _SI_PREAMBLE in folded
 
 
@@ -300,9 +325,14 @@ def supports(
         return any(_close(found, value, 1) for found, _, _ in numbers)
     units = _UNITS[suffix]
     si_factor = [_SI_BASE[suffix]] if suffix in _SI_BASE and si_base_units else []
+    # The schema has the model turn a pulse repetition frequency into an interval.
+    from_frequency = field_name.lower().endswith("pri_usec")
     for found, unit, own_labels in numbers:
         if unit is not None:
             if unit in units and _close(found, value, units[unit]):
+                return True
+            hertz = found * _HERTZ.get(unit, 0) if from_frequency else 0
+            if hertz and _close(1e6 / hertz, value, 1):
                 return True
             continue
         # A label on the number's own line outranks those elsewhere.
