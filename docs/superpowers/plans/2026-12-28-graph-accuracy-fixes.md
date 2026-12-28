@@ -94,6 +94,11 @@ How it runs, and how to undo it:
 - The workers were recreated from the main checkout with an override that mounts
   this worktree's `app/` and `ontology_bundles/`, so **edits here reach them at
   their next restart**. The api and beat containers still run the main checkout.
+- Re-extraction started 2026-12-28 (graph backup
+  `eip_knowledge_graph-backup-20261228-213755504.zip` in the ArcadeDB backups
+  volume): run adb5cdbe for `S-75 Dvina.pdf`, then the Engagement document. A first
+  run, 70f8e73d, failed at the anchors step because the free-text document date
+  was written to a DATETIME column; fixed in `_document_datetime`.
 - Undo: `docker tag eip-mmdpp-docling-graph:before-graph-accuracy
   eip-mmdpp-docling-graph:latest`, then in the main checkout `docker compose
   --profile split up -d --no-build --no-deps --force-recreate docling-graph worker
