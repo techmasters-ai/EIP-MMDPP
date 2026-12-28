@@ -1,7 +1,7 @@
 # Graph accuracy fixes: plan
 
 Source list: `FIXES_NOT_DONE_BY_CLAUDE.txt` (FIX 1-10, Q1-Q7).
-Status: **Phase 1 implemented and committed, not deployed. See Handoff at the end.**
+Status: **Phase 1 implemented and running in shadow mode. See Handoff at the end.**
 
 ## Code review findings (2026-12-28)
 
@@ -84,7 +84,21 @@ above). Any reprocessing needs the developer's go-ahead.
 ## Handoff (2026-12-28, after the cleanup pass)
 
 Worktree `.worktrees/graph-accuracy`, branch `feat/graph-accuracy-phase1`, base
-ff8ed26 (`main`). Committed; nothing rebuilt or reprocessed.
+ff8ed26 (`main`). Committed and pushed. Running since 2026-12-28 21:35 UTC in the
+`eip-mmdpp` stack (docling-graph and the four workers); nothing reprocessed yet.
+
+How it runs, and how to undo it:
+- `eip-mmdpp-docling-graph:latest` is the previous image with only the code
+  replaced. A normal rebuild also upgraded 40-odd packages (requirements are not
+  pinned), among them litellm, openai and torch, which would blur a comparison.
+- The workers were recreated from the main checkout with an override that mounts
+  this worktree's `app/` and `ontology_bundles/`, so **edits here reach them at
+  their next restart**. The api and beat containers still run the main checkout.
+- Undo: `docker tag eip-mmdpp-docling-graph:before-graph-accuracy
+  eip-mmdpp-docling-graph:latest`, then in the main checkout `docker compose
+  --profile split up -d --no-build --no-deps --force-recreate docling-graph worker
+  worker-ingest worker-embed worker-graph`. Any plain `up` there also puts the
+  workers back on the main checkout's code, but not docling-graph.
 
 Done: Phase 1 steps 1-4, then the cleanup pass with four fixes the developer
 approved: names replaced by canonicalization count in the passage gate; missing
@@ -95,8 +109,9 @@ units added to the matcher; `designation` and `dieqp` count as system names;
 Next:
 1. Do not set `enforce` yet: right values are still held (see "Replay on stored
    runs"). Side-by-side tables, the largest group, belong to Phase 4.
-2. With the developer's go-ahead: rebuild the docling-graph image (new COPY
-   lines), run the workers on this code, process real documents in shadow mode.
+2. With the developer's go-ahead: back up the graph (the newest automatic backup is
+   from 2026-07-01), then re-extract `S-75 Dvina.pdf` and the Engagement and Fire
+   Control Radars document (mode `graph_only`) in shadow mode.
 
 Replay on stored runs (2026-12-28, read-only, no model calls): the pass outputs of
 the latest run of 17 ingested documents were merged and gated with this code.
