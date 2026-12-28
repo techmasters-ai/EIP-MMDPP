@@ -76,6 +76,36 @@ the extra fields of FIX 3 (Phase 3), since a table column often is a variant.
 - Phase 4: FIX 6 (table rows); Q5, Q6 (query routing)
 - Phase 5: FIX 10, Q7. Deletes and merges data: backup and approved list first.
 
+### Found while preparing Phase 4 (2026-12-28)
+
+**The merge, not table reading, lost most table values.** It compared names by
+their words but skipped one-character words, so "SA-2" became "SA" and joined
+SA-1, SA-10 and SA-2D; joins chained, and the shortest name won. In the stored
+runs 18 groups joined different numbers of one series: ten missiles of the SA-2
+variants table became "1D", some 40 systems became "Osa".
+
+Fixed as the developer asked, without naming any system in the code
+(`_group_same_systems` in `extraction_merge.py`): whole designations are compared;
+words of the entity's own ontology type do not count; a family name, or a name
+listing several systems, joins nothing; two numbers of one series never meet. In
+`_table_facts.py` a name heading several columns is no column's alias.
+
+Replay of the 17 stored documents: systems 226 -> 495, values 215 -> 435, groups
+joining one series 18 -> 0. In the variants table 69 of 72 cells are now stored
+right (before: 7), none wrong; 3 values stand where the cell is empty. The other
+new values were not judged. More systems also means more duplicates of one system
+under its family name (Phase 2: aliases).
+
+For the Phase 4 discussion:
+- `synthesize_table_facts` was withdrawn for its cost (it adds text to the model's
+  input, +10-30 % time), not for wrong cells.
+- `extract_table_overlay` is on and reads cells right, but takes only the first
+  table with four or more system columns and a designation row: 1 of 20 tables.
+  The rest hold one system per row, or label/value pairs of one system.
+- The passage gate holds every table value, since no sentence names the system
+  and the value. A value read from a cell needs that cell as its evidence.
+- `V-75 SA-2 GUIDELINE.pdf` has tables that the parser does not find at all.
+
 ## Checking the result
 
 Section 9 of the source list, but on a fresh copy built from all documents (see
