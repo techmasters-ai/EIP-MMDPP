@@ -1,0 +1,9 @@
+{
+  "framework": "swe-framework",
+  "commit": "fe631afa42be4f5b0d0f9a65f6519a1439e4a3ae",
+  "stack": "fullstack",
+  "profile": "mvp",
+  "devcontainer": false,
+  "last_action": "adopt",
+  "date": "2026-12-28"
+}

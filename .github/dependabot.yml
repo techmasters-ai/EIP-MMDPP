@@ -1,0 +1,35 @@
+# Controlled dependency updates: Dependabot opens grouped pull requests that
+# go through the same CI, review, and approval gates as any other change.
+# Pinned action SHAs are updated by Dependabot as well. The cooldown holds
+# back releases younger than seven days (standards/supply-chain.md).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      python-dev-tools:
+        dependency-type: "development"
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      frontend-dev-tools:
+        dependency-type: "development"
