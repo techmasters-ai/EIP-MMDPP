@@ -357,6 +357,11 @@ class Settings(BaseSettings):
     # ontology's validation_matrix are rejected (raise ValueError).  When
     # false (default), invalid triples are logged and skipped silently.
     graph_reject_invalid_relationships: bool = False
+    # Passage gate (app/services/passage_gate.py): "shadow" records in
+    # PipelineRun.metrics what it would hold back and removes nothing;
+    # "enforce" removes it from the graph import. A nomenclature that only
+    # repeats the entity's name is dropped in both.
+    passage_gate_mode: Literal["shadow", "enforce"] = "shadow"
 
     # Default bundle for brand-new documents when neither the caller nor
     # the Source overrides. Spec §4.5 bundle selection threading + §7.4.

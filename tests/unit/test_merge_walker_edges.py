@@ -215,9 +215,9 @@ def test_step1_b_self_reference_cycle_does_not_infinite_loop():
         document_id="doc-1",
         pipeline_run_id="run-1",
     )
-    # Self-edge emitted and validated (from=to=Root); no infinite recursion.
-    assert len(merged.edges) == 1
-    assert merged.edges[0].rel_type == "CHILD_OF"
+    # The walk terminates; the Root→Root edge it finds is refused.
+    assert merged.edges == []
+    assert [reason.value for _, _, reason in merged.rejected_edges] == ["self_relation"]
 
 
 def test_step1_d_same_edge_two_paths_dedup_to_one():
@@ -415,3 +415,40 @@ def test_per_pass_edge_metrics_populated_for_dto_pass_system_links_shape():
     assert m.attempted == 1
     assert m.accepted == 1
     assert m.rejected == 0
+
+
+def test_a_merged_relation_remembers_how_often_each_pass_emitted_it():
+    """Per-pass counts are per emission, so removing it later needs the number."""
+
+    def _identity(entity_type, field, value):
+        return LogicalIdentity(
+            entity_type=entity_type,
+            identity_field_names=(field,),
+            identity_tuple=(value,),
+            scope="document",
+            document_id="doc-1",
+        )
+
+    def _links(pass_name, times):
+        link = SimpleNamespace(rel_type="INSTALLED_ON", from_ref_id="E001", to_ref_id="E002")
+        template = SimpleNamespace(
+            radar_system_list=[SimpleNamespace(system_name="R1")],
+            platform_list=[SimpleNamespace(name="P1")],
+            relationships=[link] * times,
+        )
+        result = _pass_result(template, pass_name=pass_name)
+        result.upstream_refs = {
+            "E001": _identity("PLATFORM", "name", "P1"),
+            "E002": _identity("RADAR_SYSTEM", "system_name", "R1"),
+        }
+        return result
+
+    merged = merge_and_resolve(
+        pass_results={"first": _links("first", 2), "second": _links("second", 1)},
+        manifest=_manifest({"first": "relationships_only", "second": "relationships_only"}),
+        ontology=ONTOLOGY,
+        document_id="doc-1",
+        pipeline_run_id="run-1",
+    )
+    (edge,) = merged.edges
+    assert edge.emissions == {"first": 2, "second": 1}

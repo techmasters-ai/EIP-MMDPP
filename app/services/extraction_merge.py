@@ -44,6 +44,7 @@ class RelationshipRejectionReason(str, Enum):
     FROM_ENDPOINT_NOT_FOUND = "from_endpoint_not_found"
     TO_ENDPOINT_NOT_FOUND = "to_endpoint_not_found"
     INVALID_TRIPLE = "invalid_triple"
+    SELF_RELATION = "self_relation"
 
 
 # ---------------------------------------------------------------------------
@@ -200,6 +201,9 @@ class FieldEvidenceRow:
     # the parallel chunk positions.
     self_refs: list[str] = field(default_factory=list)
     chunk_indexes: list[int] = field(default_factory=list)
+    # Set by the passage gate: chunk_id is the passage that holds the value and
+    # names the system, so lineage resolution must not replace it.
+    verified: bool = False
 
 
 @dataclass
@@ -436,6 +440,9 @@ class MergedEdgeRecord:
     # edge and a system_links DTO that resolve to the same triple). The
     # cross-pass reducer unions pass_origins across contributing passes.
     pass_origins: set[str]
+    # Accepted emissions per pass before the reducer merged them; the unit of
+    # PerPassEdgeMetrics.accepted.
+    emissions: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass
@@ -1017,7 +1024,8 @@ def _resolve_relationship(
 
     Rejection ordering (spec §6.7):
     MISSING_REL_TYPE → INVALID_IDENTITY_PAYLOAD → UNKNOWN_REF_ID
-    → FROM_ENDPOINT_NOT_FOUND → TO_ENDPOINT_NOT_FOUND → INVALID_TRIPLE
+    → SELF_RELATION → FROM_ENDPOINT_NOT_FOUND → TO_ENDPOINT_NOT_FOUND
+    → INVALID_TRIPLE
     """
     rel_type = getattr(rel, "rel_type", None)
     if not rel_type:
@@ -1055,6 +1063,8 @@ def _resolve_relationship(
     from_identity = _resolve_identity_alias(from_identity, identity_aliases)
     to_identity = _resolve_identity_alias(to_identity, identity_aliases)
 
+    if from_identity == to_identity:
+        return RelationshipRejectionReason.SELF_RELATION
     if from_identity not in entity_index:
         return RelationshipRejectionReason.FROM_ENDPOINT_NOT_FOUND
     if to_identity not in entity_index:
@@ -1609,6 +1619,13 @@ def merge_and_resolve(
                         RelationshipRejectionReason.INVALID_TRIPLE,
                     )
                     continue
+                if parent_identity == child_identity:
+                    _record_rejection(
+                        {"from_type": parent_identity.entity_type,
+                         "rel_type": label, "to_type": child_type},
+                        RelationshipRejectionReason.SELF_RELATION,
+                    )
+                    continue
                 if parent_identity not in entity_index:
                     _record_rejection(
                         {"from_type": parent_identity.entity_type,
@@ -1652,7 +1669,7 @@ def merge_and_resolve(
         key = (e.from_identity, e.rel_type, e.to_identity)
         existing = edge_dedup.get(key)
         if existing is None:
-            edge_dedup[key] = MergedEdgeRecord(
+            existing = edge_dedup[key] = MergedEdgeRecord(
                 from_identity=e.from_identity,
                 to_identity=e.to_identity,
                 rel_type=e.rel_type,
@@ -1662,6 +1679,8 @@ def merge_and_resolve(
         else:
             existing.confidence = max(existing.confidence, e.confidence)
             existing.pass_origins |= e.pass_origins
+        for origin in e.pass_origins:
+            existing.emissions[origin] = existing.emissions.get(origin, 0) + 1
 
     return MergedExtraction(
         entities=list(entity_index.values()),

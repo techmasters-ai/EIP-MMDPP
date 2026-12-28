@@ -300,6 +300,7 @@ def test_every_rejection_reason_has_a_test():
         RelationshipRejectionReason.FROM_ENDPOINT_NOT_FOUND,
         RelationshipRejectionReason.TO_ENDPOINT_NOT_FOUND,
         RelationshipRejectionReason.UNKNOWN_REF_ID,
+        RelationshipRejectionReason.SELF_RELATION,
     }
     missing = enum_values - covered
     assert not missing, f"Missing test fixtures for: {missing}"
@@ -928,3 +929,39 @@ def test_system_links_ref_ids_survive_identity_canonicalization():
         and e.to_identity == missile_identity
         for e in merged.edges
     )
+
+
+def test_system_links_refuses_a_relation_from_a_system_to_itself():
+    ontology = {
+        "entity_types": [
+            {"name": "RADAR_SYSTEM", "identity_fields": ["system_name"],
+             "identity_scope": "global", "properties": ["system_name"]},
+        ],
+        "validation_matrix": [
+            {"source": "RADAR_SYSTEM", "relationship": "ASSOCIATED_WITH",
+             "target": "RADAR_SYSTEM"},
+        ],
+    }
+    radar = LogicalIdentity("RADAR_SYSTEM", ("system_name",), ("R-1",), "global", None)
+    identified = _make_pass_result(
+        pass_name="radar_domain",
+        entities=[("RADAR_SYSTEM", {"system_name": "R-1"}, {})],
+        relationships=[],
+    )
+    links = _make_pass_result(
+        pass_name="system_links",
+        entities=[],
+        relationships=[{"rel_type": "ASSOCIATED_WITH", "from_ref_id": "E001",
+                        "to_ref_id": "E002", "confidence": 0.9}],
+    )
+    # Two refs that name one entity.
+    links.upstream_refs = {"E001": radar, "E002": radar}
+
+    merged = merge_and_resolve(
+        pass_results={"radar_domain": identified, "system_links": links},
+        manifest=_fake_manifest(["radar_domain", "system_links"]),
+        ontology=ontology, document_id="doc-1", pipeline_run_id="run-1",
+    )
+
+    assert merged.edges == []
+    assert [reason.value for _, _, reason in merged.rejected_edges] == ["self_relation"]

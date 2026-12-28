@@ -293,6 +293,8 @@ def _patched_merge(
         # are intercepted (the local import was removed in Task 7 review fix #3;
         # the merge task now uses the module-level binding at import time).
         patch("app.workers.pipeline.celery_chain", mock_chain_fn),
+        patch("app.workers.pipeline._apply_passage_gate_to_merged", return_value=[]),
+        patch("app.workers.pipeline._record_held_values"),
     ]
     if skip_consistency_check:
         patches.append(patch("app.workers.pipeline._assert_stage_run_pass_output_consistency"))
@@ -308,6 +310,7 @@ def _patched_merge(
         "_import_graph_phase_structural_edges", "_build_element_uid_to_artifact_id",
         "_upsert_document_graph_extraction", "_update_document_pipeline_status",
         "_terminalize_doc_and_run", "celery_chain",
+        "_apply_passage_gate_to_merged", "_record_held_values",
     ]
     if skip_consistency_check:
         keys.append("_assert_stage_run_pass_output_consistency")

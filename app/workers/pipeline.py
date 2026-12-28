@@ -580,29 +580,111 @@ def _partition_entities_by_lineage(merged) -> list:
     return rejected
 
 
-def _record_lineage_rejection(run_id, rejected) -> None:
-    """Surface the strict lineage rejection on ``run.metrics`` (MERGE, not
-    replace — ``_write_pipeline_run_metrics`` runs just before and reassigns
-    ``run.metrics`` wholesale, so a read-modify-write is required here to avoid
-    clobbering the quality-signal blob). Hard signal: the run is marked, never
-    silent, when any entity is rejected."""
+def _add_run_metrics(run_id, updates: dict) -> bool:
+    """Add keys to ``run.metrics``, keeping those already there.
+
+    ``_write_pipeline_run_metrics`` reassigns ``run.metrics`` wholesale, so call
+    this after it. False if the run does not exist.
+    """
     from app.models.ingest import PipelineRun
 
     with get_sync_session() as session:
         run = session.get(PipelineRun, run_id)
         if run is None:
-            logger.error(
-                "LINEAGE_GATE: PipelineRun %s not found — cannot record "
-                "lineage rejection signal", run_id,
-            )
-            return
-        metrics = dict(run.metrics or {})              # copy existing (merge)
-        metrics["lineage_rejected_count"] = len(rejected)
-        metrics["lineage_rejected_sample"] = [
-            e.identity.identity_values_dict() for e in rejected
-        ][:20]
-        run.metrics = metrics                          # merged write
+            return False
+        run.metrics = {**(run.metrics or {}), **updates}
         session.commit()
+    return True
+
+
+def _record_lineage_rejection(run_id, rejected) -> None:
+    """Surface the strict lineage rejection on ``run.metrics``. Hard signal: the
+    run is marked, never silent, when any entity is rejected."""
+    recorded = _add_run_metrics(run_id, {
+        "lineage_rejected_count": len(rejected),
+        "lineage_rejected_sample": [e.identity.identity_values_dict() for e in rejected][:20],
+    })
+    if not recorded:
+        logger.error(
+            "LINEAGE_GATE: PipelineRun %s not found — cannot record "
+            "lineage rejection signal", run_id,
+        )
+
+
+def _apply_passage_gate_to_merged(db, document_id, merged) -> list | str:
+    """Check values and relations against the passages of the document.
+
+    In "enforce" mode unsupported ones are removed from ``merged``. In "shadow"
+    mode (the default) they stay. Returns what was, or would be, held back; a
+    shadow check that fails returns the error instead and never stops the
+    merge. See ``app.services.passage_gate``.
+    """
+    import copy
+
+    from sqlalchemy import select
+
+    from app.models.retrieval import TextChunk
+    from app.services.passage_gate import apply_passage_gate, drop_own_designations
+
+    def read(session) -> dict[str, str]:
+        chunks = session.execute(
+            select(TextChunk)
+            .where(TextChunk.document_id == uuid.UUID(str(document_id)))
+            .order_by(TextChunk.chunk_index)
+        ).scalars().all()
+        return {str(c.id): c.chunk_text for c in chunks}
+
+    enforce = settings.passage_gate_mode == "enforce"
+    if enforce:
+        passages = read(db)
+        held = apply_passage_gate(merged, passages)
+    else:
+        passages = {}
+        try:
+            # Its own session: a failed query must not spoil the merge's.
+            with get_sync_session() as session:
+                passages = read(session)
+            held = apply_passage_gate(copy.deepcopy(merged), passages)
+        except SoftTimeLimitExceeded:
+            raise
+        except Exception as exc:
+            logger.exception("PASSAGE_GATE: shadow check failed for document %s", document_id)
+            held = f"{type(exc).__name__}: {exc}"[:500]
+        drop_own_designations(merged.entities)
+    if held and isinstance(held, list):
+        logger.warning(
+            "PASSAGE_GATE: %s %d unsupported facts for document %s (%d passages)",
+            "held back" if enforce else "would hold back",
+            len(held), document_id, len(passages),
+        )
+    return held
+
+
+def _record_held_values(run_id, held) -> None:
+    """Add the outcome of the passage check to ``run.metrics`` for a person."""
+    from collections import Counter
+
+    updates: dict = {"passage_gate_mode": settings.passage_gate_mode}
+    if isinstance(held, str):
+        updates["passage_gate_error"] = held
+    else:
+        updates["passage_gate_held_count"] = len(held)
+        updates["passage_gate_held_by_reason"] = dict(
+            Counter(h.get("detail") or h["reason"] for h in held)
+        )
+        updates["passage_gate_held_by_field"] = dict(
+            Counter(h.get("field") or h["rel_type"] for h in held)
+        )
+        updates["passage_gate_held"] = held
+    try:
+        if not _add_run_metrics(run_id, updates):
+            logger.error("PASSAGE_GATE: PipelineRun %s not found", run_id)
+    except SoftTimeLimitExceeded:
+        raise
+    except Exception:
+        if settings.passage_gate_mode == "enforce":
+            raise
+        logger.exception("PASSAGE_GATE: could not record the shadow check of run %s", run_id)
 
 
 def _write_pipeline_run_metrics(pipeline_run_id, merged, manifest) -> None:
@@ -2262,6 +2344,11 @@ def _resolve_field_evidence_chunk_ids(
 
     for rows in field_evidence.values():
         for row in rows:
+            if getattr(row, "verified", False):
+                # The passage gate chose this chunk because it holds the value.
+                if getattr(row, "page", None) is None:
+                    row.page = chunk_page_map.get(row.chunk_id)
+                continue
             # PRECISE per-field anchor first: the row's own element_uid, else
             # its scalar evidence_id. This is the field's EXACT source ref.
             precise_anchor = (
@@ -9310,12 +9397,14 @@ def derive_ontology_graph_merge(self, document_id: str, run_id: str) -> dict:
         # operate on the filtered `merged` — never committing a lineage-less
         # entity nor leaking it into audit serialization.
         _lineage_rejected = _partition_entities_by_lineage(merged)
+        _held = _apply_passage_gate_to_merged(db, document_id, merged)
         _apply_post_merge_yield_updates(run_id, merged, manifest)
         _write_pipeline_run_metrics(run_id, merged, manifest)
         if _lineage_rejected:
             # AFTER metrics: _write_pipeline_run_metrics REPLACES run.metrics
             # wholesale, so the rejection signal must be merged in afterward.
             _record_lineage_rejection(run_id, _lineage_rejected)
+        _record_held_values(run_id, _held)
 
         provenance_envelope = _build_provenance_envelope(
             document_id, run_id, merged.entities, db,
