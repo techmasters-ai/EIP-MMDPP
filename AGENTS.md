@@ -51,19 +51,25 @@ the lines you change; leave the rest of each file as it is.
 
 ## Coding Standards
 
-- Everything runs without internet access: add no runtime cloud dependency.
+- The target deployment has no internet access: add no runtime cloud
+  dependency. The Docling image still downloads some models on first use
+  unless `/opt/huggingface` is filled at build time (see its Dockerfile).
 - All model calls go to a configurable provider and model; keep Ollama working.
 - Configuration comes from environment variables, documented in
   `.env.example` and `env.example`.
 - Change database schemas through Alembic migrations.
-- Graph mutations require dual-curator approval; keep that gate.
+- Curator patches can require two approvals for graph changes
+  (`GOVERNANCE_DUAL_APPROVAL_REQUIRED`, off by default). The graph ingest
+  routes and document deletion write to the graph without approval.
 
 ## Hard Rules
 
 - Never print or commit `.env` values, and never overwrite the user's `.env`.
 - `./manage.sh --blow-away` and `docker compose down -v` destroy ingested data.
-  Run them only when the user asks. `run_tests.sh` removes only the volumes of
-  its own `eip-mmdpp-test` project.
+  Run them only when the user asks.
+- `run_tests.sh`, in every mode including `unit`, ends with `down -v` on the
+  `eip-mmdpp-test` project, which all worktrees share. Run one at a time, and
+  never name a worktree `test`: its stack would get that project name.
 - Leave running stacks you did not start.
 
 ## Worktrees

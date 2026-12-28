@@ -118,7 +118,9 @@
       "Bash(sudo *)",
       "Bash(./manage.sh --blow-away*)",
       "Bash(docker compose *down*--volumes*)",
-      "Bash(docker compose *down*-v*)"
+      "Bash(docker compose *down*-v*)",
+      "Bash(docker-compose *down*--volumes*)",
+      "Bash(docker-compose *down*-v*)"
     ],
     "deny": [
       "Read(.env)",
@@ -142,7 +144,10 @@
       "Bash(git push *--for*)",
       "Bash(git push *--mir*)",
       "Bash(git push *--del*)",
-      "EnterPlanMode"
+      "EnterPlanMode",
+      "Read(.envrc)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)"
     ]
   },
   "env": {

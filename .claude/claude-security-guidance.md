@@ -19,7 +19,8 @@ plain language. Never put secrets here: the file is sent with every review.
 
 - ArcadeDB queries take parameters. Where the query language cannot (type and
   property names), validate the identifier against an allow list.
-- Graph mutations keep their dual-curator approval.
+- Changes must not weaken curator approval of patches. The graph ingest routes
+  currently write without it.
 - Never log document content, credentials, or tokens at info level.
 - Secrets come from the environment, never from code or images.
 - Database access goes through parameterized queries or the ORM.
