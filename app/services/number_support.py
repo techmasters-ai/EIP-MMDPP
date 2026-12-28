@@ -169,7 +169,10 @@ _SI_BASE = {"km": 0.001, "m": 1.0, "kg": 1.0, "mps": 1.0, "sec": 1.0}
 _ALL_UNITS = sorted({u for table in _UNITS.values() for u in table}, key=len, reverse=True)
 _UNIT = (
     "(?:"
-    + "|".join(re.escape(u) + (r"(?!\w|/[^\W\d_])" if u[-1].isalnum() else "") for u in _ALL_UNITS)
+    + "|".join(
+        re.escape(u) + (r"(?!\w|/[^\W\d_])" if u[-1].isalnum() else r"(?!/[^\W\d_])")
+        for u in _ALL_UNITS
+    )
     + ")"
 )
 # Thousands are grouped by a comma or a space; "0,125" is a decimal. A plain space

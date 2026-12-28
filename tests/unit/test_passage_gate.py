@@ -444,3 +444,54 @@ def test_only_the_emissions_of_the_held_relation_are_moved_to_rejected():
     counts = merged.per_pass_edge_metrics["system_links"]
     assert (counts.accepted, counts.rejected) == (4, 2)
     assert counts.rejections_by_reason == {"no_passage_names_both_ends": 2}
+
+
+@pytest.mark.parametrize(
+    "text,kept",
+    [
+        # A sentence that opens with a system passes it on to the ones after it.
+        ("Bravo-2 is older.\nThe Alpha-1 is a missile. It is new. Its range is 45 km.", True),
+        ("Bravo-2\nRange 20 km\nAlpha-1\nRange 45 km", True),
+        ("- Bravo-2 is older.\n- Alpha-1 is new.\nIts range is 45 km.", True),
+        # ... until another system is named, whatever its place in the sentence.
+        ("Alpha-1 is a missile. Bravo-2 is older. Its range is 45 km.", False),
+        ("Alpha-1 is new. It was developed after the Bravo-2. Its range is 45 km.", False),
+        # A system that is only mentioned is not what the next sentence is about.
+        ("Bravo-2 is new. It replaced the Alpha-1. Its range is 45 km.", False),
+        ("Bravo-2 is new. Like the Alpha-1, it is mobile. Its range is 45 km.", False),
+        ("The Alpha-1 replaced the Bravo-2. Its range is 45 km.", False),
+        # A designation nobody extracted still starts a new subject.
+        ("Bravo-2 is older. Alpha-1 is new.\nThe 9X99 launcher\nRange 45 km", False),
+    ],
+)
+def test_sentences_after_the_one_that_opens_with_the_system(text, kept):
+    alpha = _entity("Alpha-1", max_intercept_km=45.0)
+    _gate([alpha, _entity("Bravo-2")], text)
+    assert ("max_intercept_km" in alpha.properties) is kept
+
+
+def test_a_passage_naming_no_system_belongs_to_the_documents_only_one():
+    alpha = _entity("Alpha-1", max_intercept_km=45.0)
+    radar = _entity("Echo-5", entity_type="RADAR_SYSTEM")
+    passages = ["Alpha-1 is a missile.", "Echo-5 guides the Alpha-1.", "Range: 45 km"]
+    _gate([alpha, radar], *passages)
+    assert alpha.properties["max_intercept_km"] == 45.0
+    assert alpha.field_evidence["max_intercept_km"][0].chunk_id == "c2"
+
+
+@pytest.mark.parametrize(
+    "passages",
+    [
+        # another system of the same kind is named somewhere
+        ["Alpha-1 is a missile.", "Bravo-2 is a missile.", "Range: 45 km"],
+        # the passage is about something else that has a name
+        ["Alpha-1 is a missile.", "Echo-5 is a radar. Range: 45 km"],
+        # the document hardly speaks of the system
+        ["Alpha-1 is a missile.", "Range: 45 km", "Theory.", "More theory.", "The end."],
+    ],
+)
+def test_an_unnamed_value_is_held_when_the_document_is_not_about_one_system(passages):
+    alpha = _entity("Alpha-1", max_intercept_km=45.0)
+    radar = _entity("Echo-5", entity_type="RADAR_SYSTEM")
+    _gate([alpha, _entity("Bravo-2"), radar], *passages)
+    assert "max_intercept_km" not in alpha.properties

@@ -264,3 +264,8 @@ def test_wordings_from_real_documents(value, field_name, text, expected):
 def test_a_pulse_interval_may_be_stated_as_its_frequency(value, field_name, text, expected):
     """The schema tells the model to convert: PRI_usec = 1_000_000 / PRF_Hz."""
     assert supports(value, field_name, text) is expected
+
+
+@pytest.mark.parametrize("text", ["slew rate is 20°/sec", "20 °/s", "20 deg/sec"])
+def test_a_turning_rate_is_not_an_angle(text):
+    assert not supports(20, "coverage_limits_el_deg", text)

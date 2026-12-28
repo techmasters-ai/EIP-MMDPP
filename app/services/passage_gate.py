@@ -4,8 +4,11 @@ Runs in the worker after the per-pass merge and before the graph import, so it
 covers every source of a value (LLM, table overlay, post-processing).
 
 A passage is split into rows and sentences. The one that holds the value must
-name this system and no other. If it names no system (a table row under a
-heading), the whole passage must name this system and no other.
+name this system and no other. If it names no system, one of these must hold:
+- the whole passage names this system and no other (a table row under a heading);
+- the last sentence before it that names a system opens with this one, and names
+  no other;
+- the passage names no system, and the document is about this one only.
 """
 
 from __future__ import annotations
@@ -43,6 +46,12 @@ _SEGMENT_RE = re.compile(
     rf"(?:{_NOT_ABBREVIATION}(?<!(?i:e\.g\.))|(?!\s+\d)|(?=\s+\d+[^\W\d_]{{1,3}}\d))"
     r"\s+(?=[^\W_a-zа-я])"
 )
+# What may stand before the name that a sentence opens with: a bullet, an article.
+_OPENING_RE = re.compile(r"[\W_]*(?:the\s+)?[\W_]*", re.I)
+# A designation, perhaps of a system nobody extracted: letters and digits.
+_DESIGNATION_RE = re.compile(r"(?=[\w\-]*\d)(?=[\w\-]*[A-ZА-ЯЁ])[\w\-]+")
+# A document about one system names it in at least this share of its passages.
+_MAIN_SUBJECT_SHARE = 0.25
 _CYRILLIC_WORD_RE = re.compile(r"[А-Яа-яЁё]+")
 # Russian designations are written in Latin by transliteration: С-75 is S-75.
 _TRANSLITERATION = str.maketrans(
@@ -148,7 +157,7 @@ class _Index:
     patterns: list[tuple[str, re.Pattern[str], frozenset[int]]]
     systems: list[str]
     listed: list[set[str]]  # every name each entity bears
-    _found: dict[str, list[frozenset[int]]] = dataclass_field(default_factory=dict)
+    _found: dict[str, list[tuple[int, frozenset[int]]]] = dataclass_field(default_factory=dict)
 
     @classmethod
     def build(cls, names: list[set[str]], own_names: list[str]) -> _Index:
@@ -194,11 +203,28 @@ class _Index:
 
     def mentions(self, text: str) -> list[frozenset[int]]:
         """One owner set per name found; a longer name hides the ones inside it."""
+        return [ids for _, ids in self._spans(text)]
+
+    def subject(self, segment: str, before: list[frozenset[int]]) -> list[frozenset[int]]:
+        """The systems the text after *segment* is about; *before* was so until it.
+
+        Only a name that opens the segment is its subject. One further on ("it
+        replaced the Alpha-1") leaves the subject unknown, which is no system.
+        """
+        opening = _OPENING_RE.match(segment)
+        start = opening.end() if opening else 0
+        spans = self._spans(segment)
+        if spans:
+            first = min(at for at, _ in spans)
+            return self.mentions(segment) if first <= len(_fold(segment[:start])) else []
+        return [] if _DESIGNATION_RE.match(segment, start) else before
+
+    def _spans(self, text: str) -> list[tuple[int, frozenset[int]]]:
         if text not in self._found:
             self._found[text] = self._search(text)
         return self._found[text]
 
-    def _search(self, text: str) -> list[frozenset[int]]:
+    def _search(self, text: str) -> list[tuple[int, frozenset[int]]]:
         folded = _fold(text)
         spans = [
             (m.start(), m.end(), ids)
@@ -211,24 +237,41 @@ class _Index:
         for start, end, ids in spans:
             if all(end <= s or start >= e for s, e, _ in kept):
                 kept.append((start, end, ids))
-        return [ids for _, _, ids in kept]
+        return [(start, ids) for start, _, ids in kept]
 
 
 def _attributed(passages, index: _Index, owner: int, holds) -> tuple[str, str] | None:
     """First (chunk_id, segment) where ``holds(segment, passage)`` is about *owner*.
 
-    ``passages`` are (chunk_id, text, mentions) that name *owner*.
+    ``passages`` are (chunk_id, text, mentions) that name *owner*, or that name no
+    system in a document about *owner* only.
     """
     for chunk_id, passage, whole in passages:
         if not holds(passage, passage):
             continue
+        sole = not whole or index.is_about(whole, owner)
+        subject: list[frozenset[int]] = []
         for segment in _SEGMENT_RE.split(passage):
+            named = index.mentions(segment)
+            subject = index.subject(segment, subject)
             if not holds(segment, passage):
                 continue
-            named = index.mentions(segment) or whole
-            if index.is_about(named, owner):
+            if index.is_about(named or subject, owner) or (not named and sole):
                 return chunk_id, segment.strip()
     return None
+
+
+def _main_subject(entities, index: _Index, scanned, naming: dict[int, list]) -> set[int]:
+    """The records of the only system of its type that the document speaks of."""
+    kinds: dict[str, set[str]] = {}
+    for i in naming:
+        kinds.setdefault(entities[i].identity.entity_type, set()).add(index.systems[i])
+    return {
+        i
+        for i, passages in naming.items()
+        if len(kinds[entities[i].identity.entity_type]) == 1
+        and len(passages) >= _MAIN_SUBJECT_SHARE * len(scanned)
+    }
 
 
 def _holder(field: str, value: Any):
@@ -348,14 +391,17 @@ def _apply(merged, passages: dict[str, str]) -> list[dict[str, Any]]:
     for entry in scanned:
         for owner in set().union(*entry[2]):
             naming.setdefault(owner, []).append(entry)
+    unnamed = [entry for entry in scanned if not entry[2]]
+    main = _main_subject(entities, index, scanned, naming)
     kept: dict[tuple[str, str, Any], list[Any]] = {}
 
     for owner, entity in enumerate(entities):
+        candidates = naming.get(owner, []) + (unnamed if owner in main else [])
         for field, value in list(entity.properties.items()):
             holds = _holder(field, value)
             if holds is None:
                 continue
-            found = _attributed(naming.get(owner, ()), index, owner, holds)
+            found = _attributed(candidates, index, owner, holds)
             if found is None:
                 why = _diagnose(naming.get(owner, ()), holds)
                 held.append(_held(entity, field, "no_supporting_passage", *why))
