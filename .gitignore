@@ -243,3 +243,23 @@ docker/docling-graph/repo/
 
 # Local-only truncation diagnostic dumps (host bind-mount target)
 tmp/truncation_diag/
+
+# Secrets and local agent files (swe-framework)
+.env.*
+!.env*.example
+!.env.test
+secrets/
+credentials/
+*.pem
+*.key
+.claude/settings.local.json
+.claude/claude-security-guidance.local.md
+
+# Local tooling
+.serena/
+.DS_Store
+.idea/
+.vscode/
+coverage/
+playwright-report/
+test-results/

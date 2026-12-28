@@ -1,0 +1,66 @@
+# Review policy gate. Make "Review gate" a required status check.
+#
+# Uses pull_request_target so GitHub runs this workflow definition and the
+# gate script from the BASE branch: a pull request can modify neither the
+# workflow nor the script that judges it. For the same reason this workflow
+# must never check out, build, or run code from the pull request head. It
+# reads only the PR body (through an environment variable, never interpolated
+# into the script), the head SHA, and the PR's changed-file list (GitHub API).
+# The token is read-only.
+#
+# The Codex review record in the PR body is an attestation bound to the head
+# commit; see standards/workflow.md for what it does and does not prove.
+
+name: Review Gate
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  review-gate:
+    name: Review gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      # Includes the previous name of renamed files (a rename out of a
+      # protected path is a change to it), and fails closed if the list is
+      # incomplete: the files API returns at most 3000 entries.
+      - name: List changed files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EXPECTED: ${{ github.event.pull_request.changed_files }}
+        run: |
+          gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" \
+            --jq '.[] | [.filename, (.previous_filename // "")] | @tsv' >"$RUNNER_TEMP/entries"
+          got="$(wc -l <"$RUNNER_TEMP/entries")"
+          if [[ "$got" -ne "$EXPECTED" || "$got" -ge 3000 ]]; then
+            echo "::error::Listed $got changed files but the PR reports $EXPECTED (or the 3000-file API limit was reached); split the pull request."
+            exit 1
+          fi
+          tr '\t' '\n' <"$RUNNER_TEMP/entries" | sed '/^$/d' | sort -u >"$RUNNER_TEMP/changed-files"
+          echo "$got changed file(s)"
+
+      - name: Check review policy
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          CHANGED_FILES="$(cat "$RUNNER_TEMP/changed-files")"
+          export CHANGED_FILES
+          if [[ ! -x ./scripts/check-review-gate.sh ]]; then
+            echo "::warning::The base branch has no scripts/check-review-gate.sh yet (bootstrap PR); the gate applies once it is merged."
+            exit 0
+          fi
+          ./scripts/check-review-gate.sh

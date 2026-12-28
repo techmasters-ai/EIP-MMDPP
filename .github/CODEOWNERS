@@ -1,0 +1,35 @@
+# Code owners: required reviewers for the paths below (enable "Require review
+# from Code Owners" in branch protection). Replace the placeholder team and
+# uncomment. Entries are active only once uncommented.
+#
+# Changes to quality gates and agent configuration need an owner's review:
+# /.github/                   @your-org/engineering-standards
+# /scripts/                   @your-org/engineering-standards
+# /.claude/                   @your-org/engineering-standards
+# /AGENTS.md                  @your-org/engineering-standards
+# /CLAUDE.md                  @your-org/engineering-standards
+# Verification also depends on manifests and runner/lint/type configuration.
+# Basename patterns cover every component, not just backend/ and frontend/.
+# Add equivalent owners for any other configs used by the project.
+# package.json                @your-org/engineering-standards
+# pyproject.toml              @your-org/engineering-standards
+# setup.cfg                   @your-org/engineering-standards
+# setup.py                    @your-org/engineering-standards
+# tox.ini                     @your-org/engineering-standards
+# *pytest.ini                 @your-org/engineering-standards
+# *pytest.toml                @your-org/engineering-standards
+# conftest.py                 @your-org/engineering-standards
+# tsconfig*.json              @your-org/engineering-standards
+# jsconfig*.json              @your-org/engineering-standards
+# *vitest*config*              @your-org/engineering-standards
+# vitest.workspace.*          @your-org/engineering-standards
+# vite.config.*               @your-org/engineering-standards
+# jest.config.*               @your-org/engineering-standards
+# playwright.config.*         @your-org/engineering-standards
+# *eslint*                    @your-org/engineering-standards
+# *ruff.toml                  @your-org/engineering-standards
+# pyrightconfig.json          @your-org/engineering-standards
+# *mypy.ini                   @your-org/engineering-standards
+# .coveragerc                 @your-org/engineering-standards
+# .nycrc*                     @your-org/engineering-standards
+# *prettier*                  @your-org/engineering-standards
