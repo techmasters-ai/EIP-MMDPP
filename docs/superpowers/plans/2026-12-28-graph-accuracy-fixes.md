@@ -1,7 +1,7 @@
 # Graph accuracy fixes: plan
 
 Source list: `FIXES_NOT_DONE_BY_CLAUDE.txt` (FIX 1-10, Q1-Q7).
-Status: **Phase 1 implemented, uncommitted. See Handoff at the end.**
+Status: **Phase 1 implemented and committed, not deployed. See Handoff at the end.**
 
 ## Code review findings (2026-12-28)
 
@@ -65,6 +65,11 @@ that are present, so reprocessing keeps old values on shared system vertices.
 Measure on a fresh graph copy rebuilt from all documents.
 
 ## Later phases (each discussed before it starts)
+
+Order: 4, 2, 3, 5 (developer's decision, 2026-12-28). Tables hold most of the
+missing values and are a main reason the passage gate holds right ones. To settle when
+Phase 4 is discussed: which parts need the variant names of FIX 5 (Phase 2) or
+the extra fields of FIX 3 (Phase 3), since a table column often is a variant.
 
 - Phase 2: FIX 5, 8, Q1-Q3 (names, lookup, "not in the graph", sources)
 - Phase 3: FIX 3, 4, 9, Q4 (data model change, one reprocessing)
