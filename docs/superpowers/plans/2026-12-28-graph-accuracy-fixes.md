@@ -79,7 +79,7 @@ above). Any reprocessing needs the developer's go-ahead.
 ## Handoff (2026-12-28, after the cleanup pass)
 
 Worktree `.worktrees/graph-accuracy`, branch `feat/graph-accuracy-phase1`, base
-ff8ed26 (`main`). Nothing committed, pushed, rebuilt or reprocessed.
+ff8ed26 (`main`). Committed; nothing rebuilt or reprocessed.
 
 Done: Phase 1 steps 1-4, then the cleanup pass with four fixes the developer
 approved: names replaced by canonicalization count in the passage gate; missing
@@ -88,10 +88,25 @@ units added to the matcher; `designation` and `dieqp` count as system names;
 (`app/services/enum_support.py`). Gate-cited rows now carry `document_id`.
 
 Next:
-1. Commit when the developer asks. Only the two deletions are staged.
+1. Developer decides how the passage gate should tie a value to a system (see
+   "Replay on stored runs"). Do not set `enforce` before that.
 2. With the developer's go-ahead: rebuild the docling-graph image (new COPY
    lines), run the workers on this code, process real documents in shadow mode.
-3. Judge the open items below from the shadow records, then decide on `enforce`.
+
+Replay on stored runs (2026-12-28, read-only, no model calls): the pass outputs of
+the latest run of 17 ingested documents were merged and gated with this code.
+- 183 of 216 values and 4 of 31 relations would be held. Many are wrong, such as
+  one 200 kg weight on 50 systems of the S-75 wiki page, but about half of the
+  held values outside that page are right.
+- Right values are held because the document names the system once, then states
+  its values in later sentences ("The 9S32 ... The transmitter is rated at 150
+  kW"), a page is about one system ("Weight: 4,850 lbs."), or a comparison table
+  has one column per system ("35km B/F, 44km C, 50km D/E").
+- The number matcher rejected 15 of the 216 values everywhere in their document.
+  Fixed: "18 miles/5 miles", a unit in its own table cell, `300 \text{ kW}`, "six
+  seconds", and an interval stated as its PRF. Now 0. This was measured on whole
+  documents; the live check sees one batch at a time.
+- Also fixed: a long chain of numbers made the matcher run exponentially long.
 
 Reviews done: cleanup, both Codex reviews, Opus 5.5 after each round. Codex did not
 see the fixes made after it. Final suites match the base: 112 unit failures (with a
@@ -198,7 +213,5 @@ Deviations and gaps:
   a disposable Postgres after `alembic upgrade head`, all of them run, the
   merge-task tests pass, and failures match the base (one Ollama stream-watchdog
   test is flaky on both).
-- Opus 5.5 review of every piece of work, besides the Codex reviews
-  (developer's instruction).
 - `run_tests.sh` names none of the evidence-gate test files, including the two
   new ones.
